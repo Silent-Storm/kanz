@@ -617,7 +617,7 @@ function normalize(s){
   if(s.acc&&!ACCS[s.acc])s.acc='';if(s.theme&&!THEMES[s.theme])s.theme='';
   if(s.goal&&!s.rewards.some(r=>r.id===s.goal))s.goal=null;
   s.room=s.room.filter(k=>X.room[k]);
-  s.drawings.forEach(d=>{if(!Array.isArray(d.fills))d.fills=d.fills&&typeof d.fills==='object'?Object.values(d.fills):[];});
+  s.drawings.forEach(d=>{if(d.seeds&&!Array.isArray(d.seeds))d.seeds=Object.values(d.seeds);if(!Array.isArray(d.fills))d.fills=d.fills&&typeof d.fills==='object'?Object.values(d.fills):[];});
   if(!s.hwMove){s.hwMove=true;s.tasks.forEach(t=>{if(t.type==='daily'&&/^حل+ّ?\s*الواجب/.test((t.title||'').replace('ّ','')))t.active=false;});}
   { const cut=new Date();cut.setDate(cut.getDate()-3);const ck=dkey(cut);s.tasks=s.tasks.filter(t=>!(t.type==='today'&&t.date<ck)); }
   s.redeems=s.redeems.filter(r=>r&&Date.now()-r.at<1000*86400*14);
@@ -1608,12 +1608,14 @@ function coloringOpen(){
 function drawColorPick(){
   const el=$('.game');if(!el)return;C.page='';el.classList.remove('cmode');
   let g='<div class="cpick">';for(const [k,n,svg] of X.coloring)g+='<button class="card cp-it tap" data-act="colorPage" data-k="'+k+'"><div class="cp-th">'+svg+'</div><b>'+n+'</b></button>';
+  for(const [k,n] of CIMG)g+='<button class="card cp-it tap" data-act="colorPage" data-k="'+k+'"><div class="cp-th">'+imgThumbHTML(k)+'</div><b>'+n+'</b></button>';
   g+='</div>';
   const gal=S.drawings.slice().reverse();
-  let gh='';if(gal.length){gh='<h2 class="h2" style="width:100%;max-width:640px">معرض رسوماتي</h2><div class="cpick">'+gal.map(d=>'<button class="card cp-it tap" data-act="colorOpenSaved" data-id="'+d.id+'"><div class="cp-th">'+filledSvg(d.page,d.fills)+'</div><b class="small">'+fmtTime(d.at)+'</b></button>').join('')+'</div>';}
+  let gh='';if(gal.length){gh='<h2 class="h2" style="width:100%;max-width:640px">معرض رسوماتي</h2><div class="cpick">'+gal.map(d=>'<button class="card cp-it tap" data-act="colorOpenSaved" data-id="'+d.id+'"><div class="cp-th">'+filledSvg(d.page,d.fills,d.thumb)+'</div><b class="small">'+fmtTime(d.at)+'</b></button>').join('')+'</div>';}
   el.innerHTML=gHead('التلوين','')+'<p class="g-sub">اختاري رسمة ولوّنيها</p>'+g+gh;
 }
-function filledSvg(page,fills){
+function filledSvg(page,fills,thumb){
+  if(thumb)return '<img src="'+thumb+'" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:12px;background:#fff">';
   const p=X.coloring.find(x=>x[0]===page);if(!p)return '';let i=-1;
   return p[2].replace(/data-r="(\d+)" fill="#fff"/g,(m,r)=>'data-r="'+r+'" fill="'+((fills&&fills[r])||'#fff')+'"');
 }
@@ -1629,6 +1631,12 @@ function fillRegion(r){
   C.fills[r]=C.color;el.setAttribute('fill',C.color);chime('tap');
 }
 function colorSave(){
+  if(isImgPage(C.page)){
+    if(!IMGC.seeds.length){toast('لوّني شي أول');return;}
+    const id=C.savedId||uid(),page=C.page,seeds=IMGC.seeds.slice(),thumb=imgThumbData();
+    mutate(s=>{s.drawings=s.drawings.filter(d=>d.id!==id);s.drawings.push({id,page,seeds,thumb,at:Date.now()});if(s.drawings.length>12)s.drawings=s.drawings.slice(-12);});
+    C.savedId=id;toast('انحفظت بالمعرض!');speak('واو! رسمة حلوة كتير');chime();return;
+  }
   if(!C.fills.some(Boolean)){toast('لوّني شي أول');return;}
   const id=C.savedId||uid(),page=C.page;const fills=[];const n=document.querySelectorAll('#cboard [data-r]').length;for(let i=0;i<n;i++)fills.push(C.fills[i]||'#fff');
   mutate(s=>{s.drawings=s.drawings.filter(d=>d.id!==id);s.drawings.push({id,page,fills,at:Date.now()});if(s.drawings.length>12)s.drawings=s.drawings.slice(-12);});
@@ -1640,7 +1648,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='gradeRange')se
 /* ---- parent: drawings + moods summary in today tab ---- */
 function pDrawings(){
   if(!S.drawings.length)return '';
-  return '<div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 class="h2">رسومات '+esc(S.childName)+'</h2><div class="cpick small-g">'+S.drawings.slice().reverse().slice(0,6).map(d=>'<div class="cp-th" style="border-radius:14px;overflow:hidden">'+filledSvg(d.page,d.fills)+'</div>').join('')+'</div></div>';
+  return '<div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 class="h2">رسومات '+esc(S.childName)+'</h2><div class="cpick small-g">'+S.drawings.slice().reverse().slice(0,6).map(d=>'<div class="cp-th" style="border-radius:14px;overflow:hidden">'+filledSvg(d.page,d.fills,d.thumb)+'</div>').join('')+'</div></div>';
 }
 
 /* =================== v5: homework of the day, bedtime =================== */
@@ -1728,6 +1736,71 @@ function limField(m){
   const key=l=>l?l.n+l.per:'none';const cur=key(m.lim||null);
   return '<div class="field"><label>كم مرة مسموح؟</label><div class="qchips">'+LIM_OPTS.map((l,i)=>'<button type="button" class="'+(key(l)===cur?'on':'')+'" data-act="mLim" data-v="'+i+'">'+limitTxt(l)+'</button>').join('')+'</div></div>';
 }
+
+/* =================== v6: picture coloring pages ("paint bucket") =================== */
+// pages that are line-art images; files live next to index.html in coloring/
+const CIMG=[['butterfly2','الفراشة والورود','coloring/butterfly2.png']];
+const IMGC={key:'',img:null,mask:null,seeds:[],W:1024};
+function isImgPage(k){return CIMG.some(p=>p[0]===k);}
+function imgThumbHTML(k){const p=CIMG.find(x=>x[0]===k);return '<img src="'+p[2]+'" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">';}
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});}
+async function imgColorPage(k,seeds,savedId){
+  const p=CIMG.find(x=>x[0]===k);if(!p)return;
+  C.page=k;C.savedId=savedId||null;IMGC.key=k;IMGC.seeds=(seeds||[]).slice();
+  const el=$('.game');el.classList.add('cmode');
+  el.innerHTML=gHead('لوّني '+p[1],'')+'<div class="cwrap"><div class="cboard" id="cboard"><canvas id="ccv" width="1024" height="1024" style="width:100%;height:100%;display:block;touch-action:manipulation"></canvas></div><div class="cside"><div class="pal">'+
+    X.palette.map(c=>'<button class="pc'+(c===C.color?' on':'')+'" style="background:'+c+'" data-act="pickColor" data-c="'+c+'" aria-label="لون"></button>').join('')+'</div>'+
+    '<div class="cbtns"><button class="btn btn-g" data-act="imgUndo">رجّعي</button><button class="btn btn-w" data-act="colorBack">رسمة تانية</button><button class="btn btn-v" data-act="colorSave">احفظي</button></div></div></div>';
+  try{
+    if(!IMGC.img||IMGC.imgKey!==k){IMGC.img=await loadImg(p[2]);IMGC.imgKey=k;IMGC.mask=null;}
+    buildMask();replayImg();
+  }catch(e){toast('ما قدرت أفتح الرسمة، جرّبي كمان مرة');}
+}
+function buildMask(){
+  // wall pixels = dark line pixels, grown by 1px so small gaps in the lines are closed
+  const W=IMGC.W,cv=document.createElement('canvas');cv.width=cv.height=W;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,W);x.drawImage(IMGC.img,0,0,W,W);
+  const d=x.getImageData(0,0,W,W).data;const m=new Uint8Array(W*W);
+  for(let i=0;i<W*W;i++)if(d[i*4]<170)m[i]=1;
+  const g=new Uint8Array(m);
+  for(let y=1;y<W-1;y++)for(let xx=1;xx<W-1;xx++){const i=y*W+xx;if(m[i]){g[i-1]=g[i+1]=g[i-W]=g[i+W]=1;}}
+  IMGC.mask=g;
+}
+function hexRGB(h){const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];}
+function floodInto(px,owner,sx,sy,color){
+  // scanline flood fill over non-wall pixels, writes colour into px (RGBA) and region id into owner
+  const W=IMGC.W,m=IMGC.mask;let s=sy*W+sx;
+  if(m[s]){ // tapped on a line: look for the nearest open pixel
+    let best=-1;for(let r=1;r<=8&&best<0;r++)for(let dy=-r;dy<=r&&best<0;dy++)for(let dx=-r;dx<=r;dx++){const xx=sx+dx,yy=sy+dy;if(xx<0||yy<0||xx>=W||yy>=W)continue;const j=yy*W+xx;if(!m[j]){best=j;break;}}
+    if(best<0)return false;s=best;
+  }
+  const [r,g,b]=hexRGB(color);const seen=new Uint8Array(W*W);const st=[s];
+  while(st.length){
+    let i=st.pop();if(seen[i]||m[i])continue;
+    let y=(i/W)|0,x0=i-y*W;let l=x0,rr=x0;
+    while(l>0&&!m[y*W+l-1]&&!seen[y*W+l-1])l--;
+    while(rr<W-1&&!m[y*W+rr+1]&&!seen[y*W+rr+1])rr++;
+    for(let x=l;x<=rr;x++){const j=y*W+x;seen[j]=1;px[j*4]=r;px[j*4+1]=g;px[j*4+2]=b;px[j*4+3]=255;
+      if(y>0&&!m[j-W]&&!seen[j-W])st.push(j-W);if(y<W-1&&!m[j+W]&&!seen[j+W])st.push(j+W);}
+  }
+  return true;
+}
+function replayImg(){
+  const cv=$('#ccv');if(!cv||!IMGC.mask)return;const W=IMGC.W,x=cv.getContext('2d');
+  const id=x.createImageData(W,W);const px=id.data;for(let i=0;i<px.length;i+=4){px[i]=px[i+1]=px[i+2]=255;px[i+3]=255;}
+  for(const s of IMGC.seeds){const [a,b,c]=s.split(',');floodInto(px,null,+a,+b,c);}
+  x.putImageData(id,0,0);
+  x.globalCompositeOperation='multiply';x.drawImage(IMGC.img,0,0,W,W);x.globalCompositeOperation='source-over';
+}
+function imgTap(ev){
+  const cv=$('#ccv');if(!cv||!IMGC.mask)return;const r=cv.getBoundingClientRect();
+  const sx=Math.round((ev.clientX-r.left)/r.width*IMGC.W),sy=Math.round((ev.clientY-r.top)/r.height*IMGC.W);
+  if(sx<0||sy<0||sx>=IMGC.W||sy>=IMGC.W)return;
+  IMGC.seeds.push(sx+','+sy+','+C.color);if(IMGC.seeds.length>400)IMGC.seeds.shift();
+  replayImg();chime('tap');
+}
+function imgThumbData(){const cv=$('#ccv');if(!cv)return '';const t=document.createElement('canvas');t.width=t.height=220;t.getContext('2d').drawImage(cv,0,0,220,220);try{return t.toDataURL('image/jpeg',.7);}catch(e){return '';}}
+document.addEventListener('pointerup',ev=>{if(!C.open||!isImgPage(C.page))return;if(ev.target&&ev.target.id==='ccv')imgTap(ev);});
 
 /* =================== modals =================== */
 function openModal(html){$('#layer').innerHTML='<div class="modal-bg" data-act="closeBg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';}
@@ -2001,8 +2074,8 @@ const A={
   troInfo:d=>{const e=S.exams.find(x=>x.id===d.id);if(e){const t=TIERS2.find(x=>x[0]===e.tier);toast(e.subject+' · '+e.grade+' · '+(t?t[1]:''));speak('امتحان '+e.subject+'، علامتك '+e.grade);}},
   certPrint:d=>certPrint(d.id),togSp:()=>{const v=S.settings.specialDays===false;mutate(s=>{s.settings.specialDays=v;});render();},
   albumPg:d=>{ui.albumPage=Number(d.v);render();},
-  coloring:()=>coloringOpen(),colorPage:d=>colorPage(d.k),colorBack:()=>drawColorPick(),
-  colorOpenSaved:d=>{const x=S.drawings.find(z=>z.id===d.id);if(x){colorPage(x.page,x.fills);C.savedId=x.id;}},
+  coloring:()=>coloringOpen(),colorPage:d=>isImgPage(d.k)?imgColorPage(d.k):colorPage(d.k),imgUndo:()=>{if(IMGC.seeds.length){IMGC.seeds.pop();replayImg();}},colorBack:()=>drawColorPick(),
+  colorOpenSaved:d=>{const x=S.drawings.find(z=>z.id===d.id);if(!x)return;if(isImgPage(x.page))imgColorPage(x.page,x.seeds,x.id);else{colorPage(x.page,x.fills);C.savedId=x.id;}},
   pickColor:(d,el)=>{C.color=d.c;document.querySelectorAll('.pc').forEach(b=>b.classList.toggle('on',b===el));},
   colorClear:()=>{C.fills=[];document.querySelectorAll('#cboard [data-r]').forEach(e=>e.setAttribute('fill','#fff'));},
   colorSave:()=>colorSave(),
