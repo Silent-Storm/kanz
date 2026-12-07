@@ -400,9 +400,15 @@ input,select,textarea{font-family:inherit;font-size:16px;-webkit-user-select:tex
 }
 
 .qchips button.on{background:var(--violet);color:#fff}
-/* nav sticks to the very bottom: fill any gap under it with the nav colour */
-.nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:300px;background:#fff;pointer-events:none}
-@media (min-width:1000px) and (orientation:landscape){.nav::after{display:none}}
+/* bottom bar: part of the page flow and stuck to the bottom (no fixed-position gaps on iPad/iPhone Safari) */
+html,body{height:auto;min-height:100%}
+#app{min-height:100vh;min-height:100dvh}
+body.has-nav .screen{padding-bottom:24px}
+.nav{position:sticky;bottom:0;left:auto;right:auto;width:100%;box-sizing:border-box;margin-top:auto}
+@media (min-width:1000px) and (orientation:landscape){
+  .nav{position:fixed;top:20px;bottom:20px;right:20px;left:auto;width:118px;margin:0}
+  body.has-nav .screen{padding-bottom:40px}
+}
 
 /* characters can bounce above their frame without being cut */
 svg[role="img"]{overflow:visible}
