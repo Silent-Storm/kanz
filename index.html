@@ -452,6 +452,16 @@ svg[role="img"]{overflow:visible}
   .game.cmode .pal{grid-template-columns:repeat(3,1fr);gap:10px}
   .cbtns{flex-direction:column}
 }
+/* ===== v7 ===== */
+.deed-ban{display:flex;align-items:center;gap:12px;width:100%;border:2px dashed #F9A8D4;background:#FFF7FB}
+.deed-ban b{font-family:var(--head);font-size:18px;color:var(--pink-d)}
+.deed-ic{width:46px;height:46px;border-radius:50%;background:var(--pink-l);color:var(--pink-d);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.deed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.deed-it{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:3px solid transparent}
+.deed-it b{font-size:13px}.deed-it.on{border-color:var(--pink);background:#FFF7FB}
+.deed-amts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.deed-amts .btn{min-height:46px;padding:0 4px}
+.deed-amts .btn-w,.deed-amts .btn-g{grid-column:span 2}
 
 </style>
 </head>
@@ -574,7 +584,7 @@ function blank(){
     settings:{requireApproval:true,sound:true,backupDays:7,dailyBonus:10,streakBonus:true,birthday:'',specialDays:true,bedOn:true,bedtime:'20:30',lateBy:60},character:'lamaa',acc:'',theme:'',goal:null,dailyBonusDay:null,lastLevel:1,
     tasks:[],rewards:[],log:{},pending:[],history:[],badges:[],celebrations:[],activeDays:[],dayCount:{},keep:[],
     forms:{},formSel:{},run:{c:'',n:0,last:''},pet:{food:80,foodAt:0,joy:80,joyAt:0},room:[],roomHide:[],
-    wheelDay:null,moodLog:{},games:{day:'',plays:0,stars:0},exams:[],special:{},stickers:{},albumDone:[],drawings:[],redeems:[],
+    wheelDay:null,moodLog:{},games:{day:'',plays:0,stars:0},exams:[],special:{},stickers:{},albumDone:[],drawings:[],redeems:[],cpages:[],deedNo:[],
     stats:{tasksDone:0,rewardsTaken:0,bestStreak:0,challenges:0,maxGems:0,cat:{},feeds:0,plays:0,playDay:'',playToday:0,gamesPlayed:0,gamesWon:0,moods:0,spins:0},
     lastBackup:null,createdAt:Date.now(),savedAt:0};
 }
@@ -586,7 +596,7 @@ function defaults(){
   s.rewards=[R('آيباد 30 دقيقة','ipad',40,null,30),R('تلفاز ساعة','tv',50,null,60),R('حلوى من اختيارك','candy',30,5),R('بيضة كندر','kinder',30,null),R('آيس كريم','icecream',30,3),R('كيس بطاقات','cards',60,2),R('طلعة للحديقة','park',150),R('سهرة متأخرة','latenight',200)];
   return s;
 }
-const ARR=['tasks','rewards','pending','history','badges','celebrations','activeDays','keep','room','roomHide','exams','albumDone','drawings','redeems'];
+const ARR=['tasks','rewards','pending','history','badges','celebrations','activeDays','keep','room','roomHide','exams','albumDone','drawings','redeems','cpages','deedNo'];
 function normalize(s){
   const b=blank();
   for(const k in b){if(s[k]===undefined||s[k]===null)s[k]=b[k];}
@@ -876,7 +886,7 @@ function render(){
   if(MODE==='child'&&!Sync.code){app.innerHTML=renderLink();return;}
   if(MODE==='parent'){
     if(!S.pinHash||(askPin()&&!ui.parent))app.innerHTML=renderPin();
-    else{ui.parent=true;app.innerHTML=renderParent();}
+    else{ui.parent=true;app.innerHTML=renderParent();setTimeout(fillPageThumbs,0);}
     return;
   }
   if(isBedtime(S)){app.innerHTML=renderSleep();document.body.classList.remove('has-nav');return;}
@@ -885,6 +895,7 @@ function render(){
   const V={tasks:renderTasks,pet:renderPet,shop:renderShop,games:renderGames,treasure:renderTreasure};
   app.innerHTML=(V[ui.view]||renderTasks)()+renderNav();
   checkSpecial();
+  setTimeout(fillPageThumbs,0);
   if(S.celebrations.length&&!$('.cele')&&!G.open&&!W.open)showCelebration();
   renderTimerPill();
 }
@@ -941,7 +952,7 @@ function renderTasks(){
       '<button class="spk" data-act="say" data-t="'+esc(t.title)+'" aria-label="اسمعي">'+ic('sound',20)+'</button>'+
       (st==='pending'?'<span class="chip chip-wait">بانتظار بابا</span>':'<button class="btn btn-v" data-act="done" data-id="'+t.id+'">خلصت</button>')+'</div>';
   });
-  return '<main class="screen home"><div class="home-side">'+side+'</div><div class="home-main">'+main+'</div></div></main>';
+  return '<main class="screen home"><div class="home-side">'+side+'</div><div class="home-main">'+main+'</div>'+deedCard()+'</div></main>';
 }
 function renderShop(){
   const av=available(S);
@@ -1128,6 +1139,7 @@ function pApprove(){
   let h=stockBanner()+backupBanner()+'<h2 class="h2">بانتظار موافقتك'+(S.pending.length?' ('+S.pending.length+')':'')+'</h2>';
   if(!S.pending.length)h+='<div class="card empty">ما في شي بانتظارك هلّأ</div>';
   for(const p of S.pending){
+    if(p.kind==='deed'){h+=pDeedCard(p);continue;}
     const isT=p.kind==='task';const item=isT?S.tasks.find(t=>t.id===p.refId):S.rewards.find(r=>r.id===p.refId);
     h+='<div class="card" style="display:flex;flex-direction:column;gap:10px;animation:rise .3s both"><div class="row">'+pic(item||{icon:isT?'homework':'newtoy'},48)+'<div style="flex:1"><b style="font-size:16px">'+esc(p.title)+'</b><p class="small" style="font-size:13px">'+(isT?'مهمة':'طلب جائزة')+' · '+fmtTime(p.at)+'</p></div><span class="'+(isT?'plus':'minus')+'">'+(isT?'+':'−')+p.amount+'</span></div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px"><button class="btn btn-m" data-act="approve" data-id="'+p.id+'">موافق</button><button class="btn btn-g" data-act="reject" data-id="'+p.id+'">'+(isT?'لسّا مش منيح':'مش هلّأ')+'</button><button class="icon-btn" data-act="decide" data-id="'+p.id+'" aria-label="مع رسالة">'+ic('msg',20)+'</button></div></div>';
@@ -1137,7 +1149,7 @@ function pApprove(){
 }
 function daysLabel(t){if(!t.days||!t.days.length||t.days.length===7)return'كل يوم';return t.days.slice().sort().map(d=>DAYS[d]).join('، ');}
 function pTasks(){
-  let h=pExams()+'<button class="btn btn-v btn-block" data-act="editTask">'+ic('plus',20)+'إضافة مهمة</button>';
+  let h=pExams()+pPages()+'<button class="btn btn-v btn-block" data-act="editTask">'+ic('plus',20)+'إضافة مهمة</button>';
   if(!S.tasks.length)h+='<div class="card empty">ما في مهام</div>';
   for(const t of S.tasks)h+='<div class="card list-item" style="'+(t.active?'':'opacity:.55')+'">'+pic(t,48)+'<div class="t"><b>'+esc(t.title)+(t.bonus?' ⭐':'')+'</b><p class="small" style="font-size:12px">+'+pts(t)+' · '+(t.type==='daily'?daysLabel(t):'مرة وحدة')+(t.active?'':' · موقوفة')+'</p></div><button class="icon-btn" data-act="toggleTask" data-id="'+t.id+'" aria-label="'+(t.active?'إيقاف':'تشغيل')+'">'+ic(t.active?'pause':'play',20)+'</button><button class="icon-btn" data-act="editTask" data-id="'+t.id+'" aria-label="تعديل">'+ic('edit',20)+'</button></div>';
   return h;
@@ -1608,11 +1620,11 @@ function coloringOpen(){
 function drawColorPick(){
   const el=$('.game');if(!el)return;C.page='';el.classList.remove('cmode');
   let g='<div class="cpick">';for(const [k,n,svg] of X.coloring)g+='<button class="card cp-it tap" data-act="colorPage" data-k="'+k+'"><div class="cp-th">'+svg+'</div><b>'+n+'</b></button>';
-  for(const [k,n] of CIMG)g+='<button class="card cp-it tap" data-act="colorPage" data-k="'+k+'"><div class="cp-th">'+imgThumbHTML(k)+'</div><b>'+n+'</b></button>';
+  for(const [k,n] of allImgPages())g+='<button class="card cp-it tap" data-act="colorPage" data-k="'+k+'"><div class="cp-th">'+imgThumbHTML(k)+'</div><b>'+n+'</b></button>';
   g+='</div>';
   const gal=S.drawings.slice().reverse();
   let gh='';if(gal.length){gh='<h2 class="h2" style="width:100%;max-width:640px">معرض رسوماتي</h2><div class="cpick">'+gal.map(d=>'<button class="card cp-it tap" data-act="colorOpenSaved" data-id="'+d.id+'"><div class="cp-th">'+filledSvg(d.page,d.fills,d.thumb)+'</div><b class="small">'+fmtTime(d.at)+'</b></button>').join('')+'</div>';}
-  el.innerHTML=gHead('التلوين','')+'<p class="g-sub">اختاري رسمة ولوّنيها</p>'+g+gh;
+  el.innerHTML=gHead('التلوين','')+'<p class="g-sub">اختاري رسمة ولوّنيها</p>'+g+gh;fillPageThumbs();
 }
 function filledSvg(page,fills,thumb){
   if(thumb)return '<img src="'+thumb+'" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:12px;background:#fff">';
@@ -1741,18 +1753,18 @@ function limField(m){
 // pages that are line-art images; files live next to index.html in coloring/
 const CIMG=[['butterfly2','الفراشة والورود','coloring/butterfly2.png']];
 const IMGC={key:'',img:null,mask:null,seeds:[],W:1024};
-function isImgPage(k){return CIMG.some(p=>p[0]===k);}
-function imgThumbHTML(k){const p=CIMG.find(x=>x[0]===k);return '<img src="'+p[2]+'" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">';}
+function isImgPage(k){return typeof allImgPages==='function'?allImgPages().some(p=>p[0]===k):CIMG.some(p=>p[0]===k);}
+function imgThumbHTML(k){const p=allImgPages().find(x=>x[0]===k);if(!p[2])return '<img data-pk="'+k+'" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">';return '<img src="'+p[2]+'" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px">';}
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});}
 async function imgColorPage(k,seeds,savedId){
-  const p=CIMG.find(x=>x[0]===k);if(!p)return;
+  const p=allImgPages().find(x=>x[0]===k);if(!p)return;
   C.page=k;C.savedId=savedId||null;IMGC.key=k;IMGC.seeds=(seeds||[]).slice();
   const el=$('.game');el.classList.add('cmode');
   el.innerHTML=gHead('لوّني '+p[1],'')+'<div class="cwrap"><div class="cboard" id="cboard"><canvas id="ccv" width="1024" height="1024" style="width:100%;height:100%;display:block;touch-action:manipulation"></canvas></div><div class="cside"><div class="pal">'+
     X.palette.map(c=>'<button class="pc'+(c===C.color?' on':'')+'" style="background:'+c+'" data-act="pickColor" data-c="'+c+'" aria-label="لون"></button>').join('')+'</div>'+
     '<div class="cbtns"><button class="btn btn-g" data-act="imgUndo">رجّعي</button><button class="btn btn-w" data-act="colorBack">رسمة تانية</button><button class="btn btn-v" data-act="colorSave">احفظي</button></div></div></div>';
   try{
-    if(!IMGC.img||IMGC.imgKey!==k){IMGC.img=await loadImg(p[2]);IMGC.imgKey=k;IMGC.mask=null;}
+    if(!IMGC.img||IMGC.imgKey!==k){IMGC.img=await loadImg(await pageSrc(k));IMGC.imgKey=k;IMGC.mask=null;}
     buildMask();replayImg();
   }catch(e){toast('ما قدرت أفتح الرسمة، جرّبي كمان مرة');}
 }
@@ -1801,6 +1813,116 @@ function imgTap(ev){
 }
 function imgThumbData(){const cv=$('#ccv');if(!cv)return '';const t=document.createElement('canvas');t.width=t.height=220;t.getContext('2d').drawImage(cv,0,0,220,220);try{return t.toDataURL('image/jpeg',.7);}catch(e){return '';}}
 document.addEventListener('pointerup',ev=>{if(!C.open||!isImgPage(C.page))return;if(ev.target&&ev.target.id==='ccv')imgTap(ev);});
+
+/* =================== v7: coloring pages uploaded by dad, "I did something nice" =================== */
+
+/* ---------- coloring pages from dad ---------- */
+// The image itself lives at families/<code>/pages/<id> (written once), the state only keeps {id,name,at}.
+const PAGE_CACHE={};
+function pageKey(id){return 'cp_'+id;}
+function allImgPages(){return CIMG.concat((S&&S.cpages||[]).map(p=>[pageKey(p.id),p.name,null,p.id]));}
+async function pageSrc(k){
+  const p=allImgPages().find(x=>x[0]===k);if(!p)throw new Error('no page');
+  if(p[2])return p[2];const id=p[3];
+  if(PAGE_CACHE[id])return PAGE_CACHE[id];
+  try{const c=localStorage.getItem('kanz-page-'+id);if(c){PAGE_CACHE[id]=c;return c;}}catch(e){}
+  if(!Sync.code)throw new Error('offline');
+  await Sync.loadSdk();const snap=await Sync.db().ref('families/'+Sync.code+'/pages/'+id).once('value');const v=snap.val();
+  if(!v)throw new Error('missing');PAGE_CACHE[id]=v;try{localStorage.setItem('kanz-page-'+id,v);}catch(e){}
+  return v;
+}
+function fillPageThumbs(){
+  document.querySelectorAll('img[data-pk]').forEach(im=>{if(im.src)return;pageSrc(im.dataset.pk).then(src=>{im.src=src;}).catch(()=>{im.alt='؟';});});
+}
+function cleanLineArt(file){
+  // photo or image -> square 1024 black lines on pure white, returned as PNG data URL
+  return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+    const W=1024,c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W);
+    const s=Math.min(W/im.width,W/im.height)*0.96;const w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2,(W-h)/2,w,h);
+    const d=x.getImageData(0,0,W,W);const p=d.data;
+    // adaptive threshold: anything clearly darker than the paper becomes a black line
+    let sum=0;for(let i=0;i<p.length;i+=4)sum+=p[i]*.3+p[i+1]*.59+p[i+2]*.11;const paper=sum/(p.length/4);const cut=Math.min(170,paper-55);
+    for(let i=0;i<p.length;i+=4){const v=p[i]*.3+p[i+1]*.59+p[i+2]*.11;const o=v<cut?0:255;p[i]=p[i+1]=p[i+2]=o;p[i+3]=255;}
+    x.putImageData(d,0,0);res(c.toDataURL('image/png'));};im.src=fr.result;};fr.readAsDataURL(file);});
+}
+function pPages(){
+  const ps=S.cpages||[];
+  let h='<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="between"><h2 class="h2">رسمات التلوين</h2><span class="small">'+ps.length+' من 10</span></div>'+
+    '<p class="small" style="font-size:13px;line-height:1.6">ارفع رسمة خطوط (من جيميناي أو صورة لصفحة من كتاب تلوين)، والبرنامج بينظّفها وبتطلع عندها بالتلوين.</p>';
+  if(ps.length<10)h+='<label class="btn btn-v btn-block" style="cursor:pointer">'+ic('plus',18)+'رفع رسمة<input type="file" accept="image/*" id="pgUp" style="display:none"></label>';
+  if(ps.length){h+='<div class="cpick small-g">';for(const p of ps.slice().reverse())h+='<div class="cp-it card" style="position:relative;padding:4px"><div class="cp-th"><img data-pk="'+pageKey(p.id)+'" alt="" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:10px"></div><b style="font-size:12px">'+esc(p.name)+'</b><button class="icon-btn" style="position:absolute;top:2px;left:2px;width:32px;height:32px" data-act="pgDel" data-id="'+p.id+'" aria-label="احذف">'+ic('x',16)+'</button></div>';h+='</div>';}
+  return h+'</div>';
+}
+async function pageUpload(file){
+  if(!Sync.code){toast('اربط الأجهزة أول من الإعدادات');return;}
+  if((S.cpages||[]).length>=10){toast('وصلت 10 رسمات، احذف وحدة أول');return;}
+  toast('عم ينظّف الرسمة…');
+  let png;try{png=await cleanLineArt(file);}catch(e){toast('ما قدرت أقرأ الصورة');return;}
+  modalState={kind:'page',png};
+  openModal('<div class="between"><h2 class="h2">رسمة تلوين جديدة</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div>'+
+    '<div style="background:#fff;border-radius:16px;padding:6px;box-shadow:inset 0 0 0 2px #EDE9FE"><img src="'+png+'" alt="" style="width:100%;display:block"></div>'+
+    '<p class="small" style="font-size:13px;line-height:1.6">هيك رح تطلع عندها. إذا الخطوط مقطّعة أو في بقع سودا كبيرة، جرّب صورة أوضح.</p>'+
+    '<div class="field"><label>اسم الرسمة</label><input id="pgName" class="input" maxlength="24" value="رسمة '+((S.cpages||[]).length+1)+'"></div>'+
+    '<button class="btn btn-v btn-block" style="min-height:52px" data-act="pgSave">ضيفها لجواهر</button>');
+}
+async function pageSave(){
+  const m=modalState;if(!m||!m.png)return;const name=(($('#pgName').value||'').trim())||'رسمة';const id=uid();
+  const b=$('[data-act=pgSave]');if(b){b.disabled=true;b.textContent='عم يرفع…';}
+  try{await Sync.loadSdk();await Sync.db().ref('families/'+Sync.code+'/pages/'+id).set(m.png);}catch(e){toast('ما قدرت أرفعها، جرّب كمان مرة');if(b){b.disabled=false;b.textContent='ضيفها لجواهر';}return;}
+  PAGE_CACHE[id]=m.png;
+  mutate(s=>{s.cpages=s.cpages||[];if(s.cpages.length>=10)return;s.cpages.push({id,name,at:Date.now()});});
+  closeModal();render();toast('صارت عندها بالتلوين');
+}
+function pageDel(id){confirmBox('تحذف هالرسمة؟ الرسومات الملوّنة منها بتنحذف كمان.',()=>{
+  mutate(s=>{s.cpages=(s.cpages||[]).filter(p=>p.id!==id);s.drawings=s.drawings.filter(d=>d.page!==pageKey(id));});
+  try{Sync.db().ref('families/'+Sync.code+'/pages/'+id).set(null);}catch(e){}
+  try{localStorage.removeItem('kanz-page-'+id);}catch(e){}
+  render();},'احذف');}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='pgUp'){const f=e.target.files[0];e.target.value='';if(f)pageUpload(f);}});
+
+/* ---------- "I did something nice" ---------- */
+const DEEDS=[['ساعدت ماما','helpmom'],['ساعدت بابا','helpdad'],['رتّبت لحالي','toys'],['شاركت أغراضي','share'],['قرأت لحالي','story'],['خلّصت أكلي','cleanplate']];
+const DEED_MAX=3;
+function deedsToday(s){const t0=periodStart('day');return s.pending.filter(p=>p.kind==='deed').length+s.history.filter(h=>h.kind==='deed'&&h.at>=t0).length+(s.deedNo||[]).filter(t=>t>=t0).length;}
+function deedIcon(title){const d=DEEDS.find(x=>x[0]===title);const k=d?d[1]:suggestIcon(title,'task');return LIB[k]?k:'star';}
+function deedCard(){
+  const left=DEED_MAX-deedsToday(S);
+  return '<button class="card deed-ban tap" data-act="deedOpen"><span class="deed-ic">'+ic('heart',26)+'</span><div style="flex:1;text-align:right"><b>عملتِ إشي حلو؟</b><p class="small" style="font-size:13px">احكي لبابا، وممكن ياخدك جواهر</p></div>'+(left>0?'<span class="btn btn-p" style="min-height:40px">احكي</span>':'<span class="small">بكرة كمان</span>')+'</button>';
+}
+function deedModal(){
+  if(DEED_MAX-deedsToday(S)<=0){toast('حكيتِ لبابا 3 مرات اليوم، بكرة كمان');return;}
+  modalState={kind:'deed',title:'',img:''};
+  openModal('<div class="between"><h2 class="h2">شو عملتِ؟</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div>'+
+    '<div class="deed-grid">'+DEEDS.map(([t,k])=>'<button type="button" class="card deed-it tap" data-act="deedPick" data-v="'+t+'">'+sized((LIB[k]||LIB.toys).svg,52)+'<b>'+t+'</b></button>').join('')+'</div>'+
+    '<div class="field"><label>أو اكتبي</label><input id="deedT" class="input" maxlength="40" placeholder="مثلاً: سقيت الزرع"></div>'+
+    '<label class="btn btn-g btn-block" style="cursor:pointer">'+ic('camera',20)+'صوّري اللي عملتيه (إذا بدك)<input type="file" accept="image/*" capture="environment" id="deedPh" style="display:none"></label><div id="deedPrev"></div>'+
+    '<button class="btn btn-v btn-block" style="min-height:54px" data-act="deedSend">ابعتي لبابا</button>');
+  $('#deedPh').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;shrinkPhoto(f).then(d=>{modalState.img=d;$('#deedPrev').innerHTML='<img src="'+d+'" alt="" style="width:120px;border-radius:14px;display:block;margin:auto">';}).catch(()=>toast('ما قدرت أقرأ الصورة'));});
+}
+function deedSend(){
+  const m=modalState;const typed=($('#deedT').value||'').trim();const title=typed||m.title;
+  if(!title){toast('اختاري شو عملتِ');return;}
+  const pid=uid(),img=m.img||'';closeModal();
+  mutate(s=>{if(DEED_MAX-deedsToday(s)<=0)return;s.pending.push({id:pid,kind:'deed',title,img,amount:0,at:Date.now()});});
+  render();toast('وصلت لبابا!');speak('برافو! بعتّها لبابا');
+}
+function deedApprove(pid,amount){
+  const hid=uid();
+  mutate(s=>{const p=s.pending.find(x=>x.id===pid);if(!p)return;s.pending=s.pending.filter(x=>x.id!==pid);
+    if(amount>0){earn(s,amount);}addHistory(s,hid,'إشي حلو: '+p.title,amount,'deed');
+    const c={id:hid,type:'deed',title:p.title,amount,badges:[]};s.celebrations.push(c);finish(s,hid,c);});
+  render();toast(amount?'وصلها +'+amount:'وصلها شكرك');
+}
+function deedReject(pid){
+  mutate(s=>{const p=s.pending.find(x=>x.id===pid);if(!p)return;s.pending=s.pending.filter(x=>x.id!==pid);s.deedNo=(s.deedNo||[]).filter(t=>Date.now()-t<86400000*2);s.deedNo.push(Date.now());});
+  render();
+}
+function pDeedCard(p){
+  return '<div class="card" style="display:flex;flex-direction:column;gap:10px;animation:rise .3s both;border:2px solid #FBCFE8"><div class="row">'+(p.img?'<img src="'+p.img+'" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover">':pic({icon:deedIcon(p.title)},48))+
+    '<div style="flex:1"><b style="font-size:16px">'+esc(p.title)+'</b><p class="small" style="font-size:12px">'+esc(S.childName)+' عملت إشي حلو · '+fmtTime(p.at)+'</p></div></div>'+
+    '<p class="small" style="font-size:13px">كم جوهرة بدك تعطيها؟</p><div class="deed-amts">'+[5,10,15,20].map(a=>'<button class="btn btn-m" data-act="deedOk" data-id="'+p.id+'" data-v="'+a+'">+'+a+'</button>').join('')+
+    '<button class="btn btn-w" data-act="deedOk" data-id="'+p.id+'" data-v="0">شكراً بس</button><button class="btn btn-g" data-act="deedNo" data-id="'+p.id+'">لا</button></div></div>';
+}
 
 /* =================== modals =================== */
 function openModal(html){$('#layer').innerHTML='<div class="modal-bg" data-act="closeBg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';}
@@ -1969,12 +2091,13 @@ function showCelebration(){
   else if(c.type==='exam'){if(c.tier){const t=TIERS2.find(x=>x[0]===c.tier);head='برافو '+name+'!';big='+'+c.amount+' جوهرة';sub='نجحتِ بامتحان '+esc(c.subject)+' بعلامة '+c.grade+'<br><b style="color:#FDE68A">'+t[1]+'!</b>';btn='حطّيه عالرف';centre='<div class="dance">'+trophySvg(c.tier,170)+'</div>';}
     else{head='ولا يهمك!';sub='علامتك بامتحان '+esc(c.subject)+': '+c.grade+'<br>المرة الجاية بتجيبي الكأس، أنتِ قدّها!';btn='حاضر';fun=false;centre=charSvg(S.character,150,undefined,'happy');}}
   else if(c.type==='special'){head=esc(c.title);big='+'+c.amount+' جوهرة';sub=esc(c.sub);btn='يااااي!';centre='<div class="dance sp-big">'+(c.kind==='ramadan'?X.special.lantern:X.special[c.art])+'</div>';}
+  else if(c.type==='deed'){head='بابا فخور فيكِ!';big=c.amount?'+'+c.amount+' جوهرة':'';sub='شكراً لأنك '+esc(c.title.replace(/^(.)/,'$1'))+'<br>بابا شاف اللي عملتيه';btn='يااااي!';centre='<div class="dance">'+charSvg(S.character,170,undefined,'laugh')+'</div>';}
   else if(c.type==='album'){head='كمّلتِ الصفحة!';big='+'+c.amount+' جوهرة';sub='صفحة "'+esc(c.title)+'" بالألبوم صارت كاملة';btn='يااااي!';}
   else if(c.type==='retry'){head='كمان شوي!';sub='بابا بدّه تحاولي "'+esc(c.title)+'" كمان مرة، أنتِ قدّها';btn='حاضر';fun=false;centre=charSvg(S.character,150);}
   else{head='مش هلّأ';sub='بابا أجّل "'+esc(c.title)+'"، والجواهر رجعت لكنزك';btn='تمام';fun=false;centre=charSvg(S.character,150);}
   el.innerHTML=(fun?RAYS+confettiHTML():'')+'<div class="z" style="animation:pop .6s cubic-bezier(.2,1.6,.4,1)">'+centre+'</div><h1 class="z" style="font-family:var(--head);font-weight:800;font-size:40px;line-height:1.15">'+head+'</h1>'+(big?'<p class="z" style="font-family:var(--head);font-weight:800;font-size:32px;color:#FDE68A">'+big+'</p>':'')+'<p class="z" style="font-size:18px;line-height:1.6;color:#EDE9FE">'+sub+'</p>'+msgHTML(c)+medalsHTML(c)+'<button class="btn btn-gold btn-block z" style="min-height:58px;font-family:var(--head);font-size:22px;max-width:360px" data-act="celeNext">'+btn+'</button>';
   document.body.appendChild(el);
-  if(fun){chime();speak(c.type==='task'?'برافو '+S.childName+'! '+c.amount+' جوهرة':c.type==='badge'?'وسام جديد! برافو':c.type==='form'?'شكل نادر جديد!':c.type==='exam'?'برافو! نجحتِ بامتحان '+c.subject:c.type==='special'?c.title:c.type==='album'?'كمّلتِ صفحة بالألبوم':'مفاجأة!');}
+  if(fun){chime();speak(c.type==='task'?'برافو '+S.childName+'! '+c.amount+' جوهرة':c.type==='badge'?'وسام جديد! برافو':c.type==='form'?'شكل نادر جديد!':c.type==='exam'?'برافو! نجحتِ بامتحان '+c.subject:c.type==='special'?c.title:c.type==='album'?'كمّلتِ صفحة بالألبوم':c.type==='deed'?'بابا فخور فيكِ!':'مفاجأة!');}
 }
 function giftStage(c){
   const isLv=c.type==='level',isCh=c.type==='chest';
@@ -2061,6 +2184,9 @@ const A={
   sayBubble:()=>{const l=buddyLines();const x=l[ui.bubble%l.length];speak(x[0]+'، '+x[1]);},
   pickChar:d=>{if(!unlocked(S,'char',d.id)){const c=CHARS.find(x=>x.id===d.id);toast(c.name+' بتنفتح بالمستوى '+c.lvl);return;}mutate(s=>{s.character=d.id;});closeModal();render();chime('tap');speak('صارت '+charName(d.id)+' صاحبتك');},
   charInfo:d=>charModal(d.id),
+  deedOpen:()=>deedModal(),deedSend:()=>deedSend(),deedOk:d=>deedApprove(d.id,Number(d.v)),deedNo:d=>confirmBox('ما بدك تعطيها شي على هاد؟',()=>deedReject(d.id),'لا'),
+  deedPick:(d,el)=>{modalState.title=d.v;$('#deedT').value='';document.querySelectorAll('.deed-it').forEach(b=>b.classList.toggle('on',b===el));},
+  pgSave:()=>pageSave(),pgDel:d=>pageDel(d.id),
   hwNew:()=>hwModal(),hwSave:()=>hwSave(),hwDel:d=>confirmBox('تحذف هالواجب؟',()=>{mutate(s=>{s.tasks=s.tasks.filter(t=>t.id!==d.id);s.pending=s.pending.filter(p=>p.refId!==d.id);});render();},'احذف'),
   hwSub:(d,el)=>{const a=modalState.subs;const i=a.indexOf(d.v);if(i>=0)a.splice(i,1);else a.push(d.v);el.classList.toggle('on',i<0);},
   togBed:()=>{const v=S.settings.bedOn===false;mutate(s=>{s.settings.bedOn=v;});render();},
