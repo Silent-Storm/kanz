@@ -419,6 +419,22 @@ svg[role="img"]{overflow:visible}
 .bob.slp{animation:breathe 3.6s ease-in-out infinite;transform-origin:60px 110px}
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.97)}}
 @media (prefers-reduced-motion:reduce){.zz{animation:none;opacity:1}.bob.slp{animation:none}}
+/* ===== v5: bedtime ===== */
+.sleep-screen{min-height:100dvh;min-height:100vh;box-sizing:border-box;background:linear-gradient(#1E1B4B,#312E81 60%,#4C1D95);color:#EDE9FE;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding-bottom:40px}
+.sleep-screen h1{font-family:var(--head);font-weight:800;font-size:30px;color:#fff;margin:0}
+.sleep-screen p{font-size:18px;line-height:1.7}
+.sleep-moon{position:absolute;top:calc(30px + env(safe-area-inset-top));left:30px}.sleep-moon svg{width:90px;height:90px}
+.sleep-char{filter:drop-shadow(0 10px 30px rgba(167,139,250,.35))}
+.stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.7;animation:twinkle 3s ease-in-out infinite}
+.stars i:nth-child(1){top:8%;left:62%}.stars i:nth-child(2){top:14%;left:84%;animation-delay:.6s}.stars i:nth-child(3){top:22%;left:40%;animation-delay:1.2s}.stars i:nth-child(4){top:30%;left:12%;animation-delay:.3s}
+.stars i:nth-child(5){top:6%;left:30%;animation-delay:1.8s}.stars i:nth-child(6){top:40%;left:90%;animation-delay:.9s}.stars i:nth-child(7){top:70%;left:8%;animation-delay:2.1s}.stars i:nth-child(8){top:80%;left:88%;animation-delay:1.5s}
+.stars i:nth-child(9){top:60%;left:94%;animation-delay:.4s}.stars i:nth-child(10){top:88%;left:30%;animation-delay:2.4s}.stars i:nth-child(11){top:18%;left:6%;animation-delay:1s}.stars i:nth-child(12){top:50%;left:4%;animation-delay:2.7s}
+.stars i:nth-child(13){top:92%;left:70%;animation-delay:.2s}.stars i:nth-child(14){top:4%;left:50%;animation-delay:1.4s}
+@keyframes twinkle{50%{opacity:.15;transform:scale(.6)}}
+.bed-ban{display:flex;align-items:center;gap:12px;border-radius:22px;padding:10px 14px;background:#312E81;color:#fff;animation:rise .4s both}
+.bed-ban svg{width:44px;height:44px;flex-shrink:0}.bed-ban b{font-family:var(--head);font-size:19px}.bed-ban p{font-size:13px;opacity:.9}
+.bed-ban.warn{background:linear-gradient(90deg,#312E81,#6D28D9)}
+.sleep-char .zz{fill:#FDE68A}
 
 </style>
 </head>
@@ -538,10 +554,10 @@ const RUN_FORMS=[[7,'silver'],[21,'gold']];
 function prand(seed){return parseInt(cyrb53(String(seed),7).slice(-8),16)/4294967296;}
 function blank(){
   return {app:'kanz-jawaher',v:5,childName:'جواهر',gems:0,totalEarned:0,pinHash:null,pinSalt:null,
-    settings:{requireApproval:true,sound:true,backupDays:7,dailyBonus:10,streakBonus:true,birthday:'',specialDays:true},character:'lamaa',acc:'',theme:'',goal:null,dailyBonusDay:null,lastLevel:1,
+    settings:{requireApproval:true,sound:true,backupDays:7,dailyBonus:10,streakBonus:true,birthday:'',specialDays:true,bedOn:true,bedtime:'20:30',lateBy:60},character:'lamaa',acc:'',theme:'',goal:null,dailyBonusDay:null,lastLevel:1,
     tasks:[],rewards:[],log:{},pending:[],history:[],badges:[],celebrations:[],activeDays:[],dayCount:{},keep:[],
     forms:{},formSel:{},run:{c:'',n:0,last:''},pet:{food:80,foodAt:0,joy:80,joyAt:0},room:[],roomHide:[],
-    wheelDay:null,moodLog:{},games:{day:'',plays:0,stars:0},exams:[],special:{},stickers:{},albumDone:[],drawings:[],
+    wheelDay:null,moodLog:{},games:{day:'',plays:0,stars:0},exams:[],special:{},stickers:{},albumDone:[],drawings:[],redeems:[],
     stats:{tasksDone:0,rewardsTaken:0,bestStreak:0,challenges:0,maxGems:0,cat:{},feeds:0,plays:0,playDay:'',playToday:0,gamesPlayed:0,gamesWon:0,moods:0,spins:0},
     lastBackup:null,createdAt:Date.now(),savedAt:0};
 }
@@ -549,11 +565,11 @@ function defaults(){
   const s=blank();
   const T=(title,icon,points,days)=>({id:uid(),title,icon,points,type:'daily',days:days||[],active:true});
   const R=(title,icon,cost,stock,minutes)=>({id:uid(),title,icon,cost,stock:stock==null?null:stock,minutes:minutes||0,active:true});
-  s.tasks=[T('حلّ الواجب','book',15,[0,1,2,3,4]),T('ترتيب السرير','bed',10),T('تنظيف الأسنان','teeth',5),T('قراءة قصة','story',10),T('ترتيب الألعاب','toys',10)];
+  s.tasks=[T('ترتيب السرير','bed',10),T('تنظيف الأسنان','teeth',5),T('قراءة قصة','story',10),T('ترتيب الألعاب','toys',10)];
   s.rewards=[R('آيباد 30 دقيقة','ipad',40,null,30),R('تلفاز ساعة','tv',50,null,60),R('حلوى من اختيارك','candy',30,5),R('بيضة كندر','kinder',30,null),R('آيس كريم','icecream',30,3),R('كيس بطاقات','cards',60,2),R('طلعة للحديقة','park',150),R('سهرة متأخرة','latenight',200)];
   return s;
 }
-const ARR=['tasks','rewards','pending','history','badges','celebrations','activeDays','keep','room','roomHide','exams','albumDone','drawings'];
+const ARR=['tasks','rewards','pending','history','badges','celebrations','activeDays','keep','room','roomHide','exams','albumDone','drawings','redeems'];
 function normalize(s){
   const b=blank();
   for(const k in b){if(s[k]===undefined||s[k]===null)s[k]=b[k];}
@@ -585,6 +601,9 @@ function normalize(s){
   if(s.goal&&!s.rewards.some(r=>r.id===s.goal))s.goal=null;
   s.room=s.room.filter(k=>X.room[k]);
   s.drawings.forEach(d=>{if(!Array.isArray(d.fills))d.fills=d.fills&&typeof d.fills==='object'?Object.values(d.fills):[];});
+  if(!s.hwMove){s.hwMove=true;s.tasks.forEach(t=>{if(t.type==='daily'&&/^حل+ّ?\s*الواجب/.test((t.title||'').replace('ّ','')))t.active=false;});}
+  { const cut=new Date();cut.setDate(cut.getDate()-3);const ck=dkey(cut);s.tasks=s.tasks.filter(t=>!(t.type==='today'&&t.date<ck)); }
+  s.redeems=s.redeems.filter(r=>r&&Date.now()-r.at<1000*86400*14);
   if(!s.addKinder){s.addKinder=true;if(!s.rewards.some(r=>r.icon==='kinder'))s.rewards.push({id:'kinder1',title:'بيضة كندر',icon:'kinder',cost:30,stock:null,minutes:0,active:true});}
   return s;
 }
@@ -687,7 +706,7 @@ window.addEventListener('online',()=>{if(Sync.code&&!Sync.ref)Sync.start();});
 function level(s){let i=0;for(let k=0;k<LEVELS.length;k++)if(s.totalEarned>=LEVELS[k][0])i=k;const cur=LEVELS[i][0],next=LEVELS[i+1]?LEVELS[i+1][0]:null;return{n:i+1,name:LEVELS[i][1],cur,next,pct:next?Math.round((s.totalEarned-cur)/(next-cur)*100):100,left:next?next-s.totalEarned:0};}
 function streak(s){const set=new Set(s.activeDays);let n=0;const d=new Date();if(!set.has(dkey(d)))d.setDate(d.getDate()-1);while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function taskStatus(s,t){const l=s.log[t.id];if(!l)return'open';if(t.type==='once')return l.status;return l.date===dkey()?l.status:'open';}
-function isToday(t){return !t.days||!t.days.length||t.days.includes(new Date().getDay());}
+function isToday(t){if(t.type==='today')return t.date===dkey();return !t.days||!t.days.length||t.days.includes(new Date().getDay());}
 function reserved(s){return s.pending.filter(p=>p.kind==='reward').reduce((a,p)=>a+p.amount,0);}
 function available(s){return s.gems-reserved(s);}
 function stockLeft(s,r){if(r.stock==null)return Infinity;return r.stock-s.pending.filter(p=>p.kind==='reward'&&p.refId===r.id).length;}
@@ -702,7 +721,13 @@ function metricVal(s,m){
 }
 function doneToday(s,withPending){const k=dkey();for(const id in s.log){const l=s.log[id];if(l&&l.date===k&&(l.status==='done'||(withPending&&l.status==='pending')))return true;}return false;}
 function pts(t){return t.points*(t.bonus?2:1);}
-function todaysDaily(s){return s.tasks.filter(t=>t.active&&t.type==='daily'&&isToday(t));}
+function todaysDaily(s){return s.tasks.filter(t=>t.active&&(t.type==='daily'||t.type==='today')&&isToday(t));}
+/* reward limits: how many times per day / week */
+function periodStart(per){const d=new Date();d.setHours(0,0,0,0);if(per==='week')d.setDate(d.getDate()-d.getDay());return d.getTime();}
+function limitUsed(s,r){if(!r.lim)return 0;const t0=periodStart(r.lim.per);return s.redeems.filter(x=>x.rid===r.id&&x.at>=t0).length+s.pending.filter(p=>p.kind==='reward'&&p.refId===r.id).length;}
+function limitLeft(s,r){return r.lim?Math.max(0,r.lim.n-limitUsed(s,r)):Infinity;}
+function limitBack(r){return r.lim&&r.lim.per==='week'?'بترجع يوم الأحد':'بكرة بترجع';}
+function limitTxt(lim){if(!lim)return 'بلا حد';const n=lim.n===1?'مرة':lim.n===2?'مرتين':lim.n+' مرات';return n+(lim.per==='week'?' بالأسبوع':' باليوم');}
 function addHistory(s,id,title,amount,kind){if(s.history.some(h=>h.id===id))return;s.history.unshift({id,at:Date.now(),title,amount,kind});}
 function earn(s,amt){s.gems+=amt;s.totalEarned+=amt;}
 function checkBadges(s){s.stats.maxGems=Math.max(s.stats.maxGems||0,s.gems);const nb=[];for(const b of BADGES){if(!s.badges.includes(b.id)&&metricVal(s,b.metric)>=b.need){s.badges.push(b.id);nb.push(b.id);}}return nb;}
@@ -773,12 +798,14 @@ function childRequest(id){
   const r=S.rewards.find(x=>x.id===id);if(!r)return;
   if(S.pending.some(p=>p.kind==='reward'&&p.refId===id))return;
   if(stockLeft(S,r)<=0){toast('خلصت! استني بابا يجيب كمان');return;}
+  if(limitLeft(S,r)<=0){toast('خلصت '+(r.lim.per==='week'?'هالأسبوع':'اليوم')+'، '+limitBack(r));return;}
+  if(isBedtime(S)){toast('وقت النوم!');return;}
   if(available(S)<r.cost){toast('ناقصك '+(r.cost-available(S))+' جوهرة');return;}
   const pid=uid();
   mutate(s=>{
     const rr=s.rewards.find(x=>x.id===id);if(!rr)return;
     if(s.pending.some(p=>p.kind==='reward'&&p.refId===id))return;
-    if(available(s)<rr.cost||stockLeft(s,rr)<=0)return;
+    if(available(s)<rr.cost||stockLeft(s,rr)<=0||limitLeft(s,rr)<=0)return;
     s.pending.push({id:pid,kind:'reward',refId:rr.id,title:rr.title,amount:rr.cost,at:Date.now()});
   });
   render();toast('طلبتِ "'+r.title+'"، بانتظار بابا');chime('tap');
@@ -802,6 +829,7 @@ function approve(pid,msg,voice){
       s.gems-=q.amount;s.stats.rewardsTaken++;
       addHistory(s,hid,'جائزة: '+q.title,-q.amount,'reward');
       s.pending=s.pending.filter(x=>x.id!==pid);
+      s.redeems.push({rid:q.refId,at:Date.now()});if(s.redeems.length>300)s.redeems=s.redeems.slice(-300);
       const cele={id:hid,type:'reward',title:q.title,amount:q.amount,badges:[],rid:q.refId,minutes:r?r.minutes||0:0,icon:r?r.icon:'newtoy',img:r&&r.img?r.img:'',msg:msg||''};
       if(voice)cele.voice=voice;
       s.celebrations.push(cele);finish(s,hid,cele);
@@ -834,6 +862,7 @@ function render(){
     else{ui.parent=true;app.innerHTML=renderParent();}
     return;
   }
+  if(isBedtime(S)){app.innerHTML=renderSleep();document.body.classList.remove('has-nav');return;}
   if(needMood()){app.innerHTML=renderMood();document.body.classList.remove('has-nav');return;}
   document.body.classList.add('has-nav');
   const V={tasks:renderTasks,pet:renderPet,shop:renderShop,games:renderGames,treasure:renderTreasure};
@@ -882,7 +911,7 @@ function renderTasks(){
   '<div class="bubble" data-act="sayBubble"><b>'+line[0]+'</b><span style="font-size:15px;line-height:1.5">'+line[1]+'</span></div></div>'+
   '<div class="balance" id="bal"><div class="row">'+gem(48)+'<div><p style="font-size:14px;color:#EDE9FE">كنزك فيه</p><p class="big-num">'+S.gems+' <span style="font-size:19px">جوهرة</span></p></div></div>'+
   '<div class="between" style="font-size:13px;color:#EDE9FE"><span>المستوى '+L.n+' · '+L.name+'</span><span>'+(L.next?'باقي '+L.left:'أعلى مستوى!')+'</span></div><div class="bar"><i style="width:'+L.pct+'%"></i></div></div>'+goalCard();
-  let main=specialBanner()+examCards();
+  let main=bedBanner()+specialBanner()+examCards();
   if(canSpin(S))main+='<button class="banner wheel-ban tap" data-act="openWheel"><span>'+ic('star',28,2.4)+'</span><div style="flex:1;text-align:right"><b style="font-size:17px">دولاب الحظ جاهز!</b><p style="font-size:13px">لفّة وحدة اليوم، شو رح يطلعلك؟</p></div><span class="btn btn-gold" style="min-height:42px">لفّي</span></button>';
   main+=challengeStrip()+'<div class="between" style="margin-top:2px"><h2 class="h2">مهام اليوم</h2>'+(daily.length?'<p class="small">'+doneCount+' من '+daily.length+' خلصوا</p>':'')+'</div>';
   if(!list.length)main+='<div class="card empty">ما في مهام اليوم. استمتعي!</div>';
@@ -891,7 +920,7 @@ function renderTasks(){
     const st=taskStatus(S,t);const d='style="animation-delay:'+(i*.05)+'s'+(t.bonus&&st!=='done'?';border:3px solid var(--gold);background:#FFFBEB':'')+'"';
     const bonusChip=t.bonus?'<span class="chip" style="background:var(--gold);color:var(--ink);padding:3px 8px;font-size:12px">×2</span>':'';
     if(st==='done')main+='<div class="card task done" '+d+'>'+pic(t,56)+'<div class="t"><b style="color:#065F46">'+esc(t.title)+'</b><span style="font-size:14px;color:var(--mint-d)">تمّت · +'+pts(t)+' جوهرة</span></div><span style="color:var(--mint)">'+ic('check',30,3)+'</span></div>';
-    else main+='<div class="card task" '+d+'>'+pic(t,56)+'<div class="t"><b>'+esc(t.title)+'</b><span class="pts">'+gem(15)+'+'+pts(t)+' '+bonusChip+(t.type==='once'?' · مرة وحدة':'')+'</span></div>'+
+    else main+='<div class="card task" '+d+'>'+pic(t,56)+'<div class="t"><b>'+esc(t.title)+'</b><span class="pts">'+gem(15)+'+'+pts(t)+' '+bonusChip+(t.type==='once'?' · مرة وحدة':'')+(t.type==='today'?' <span class="chip" style="background:var(--sky-l,#E0F2FE);color:#0369A1;padding:3px 8px;font-size:12px">واجب اليوم</span>':'')+'</span></div>'+
       '<button class="spk" data-act="say" data-t="'+esc(t.title)+'" aria-label="اسمعي">'+ic('sound',20)+'</button>'+
       (st==='pending'?'<span class="chip chip-wait">بانتظار بابا</span>':'<button class="btn btn-v" data-act="done" data-id="'+t.id+'">خلصت</button>')+'</div>';
   });
@@ -907,14 +936,15 @@ function renderShop(){
   if(!list.length)h+='<div class="card empty">ما في جوائز لسّا</div>';
   h+='<div class="grid2 shop-g">';
   list.forEach((r,i)=>{
-    const isPend=pend.some(p=>p.refId===r.id);const left=stockLeft(S,r);const out=left<=0&&!isPend;const can=av>=r.cost;
-    const stock=r.stock==null?'':'<span class="stock'+(out?' out':'')+'">'+(out?'خلصت':'باقي '+Math.max(0,left))+'</span>';
+    const isPend=pend.some(p=>p.refId===r.id);const left=stockLeft(S,r);const lleft=limitLeft(S,r);const limOut=lleft<=0&&!isPend;const out=(left<=0||limOut)&&!isPend;const can=av>=r.cost;
+    const stock=r.stock==null?(r.lim?'<span class="stock'+(limOut?' out':'')+'">'+(limOut?limitBack(r):'ضايل '+lleft+(r.lim.per==='week'?' هالأسبوع':' اليوم'))+'</span>':''):'<span class="stock'+(left<=0?' out':'')+'">'+(left<=0?'خلصت':'باقي '+Math.max(0,left))+'</span>';
     const d='style="animation-delay:'+(i*.05)+'s"';
     const art='<div class="art" style="'+(out?'opacity:.5;filter:grayscale(1)':'')+'">'+pic(r,76)+'</div>';
     const isGoal=S.goal===r.id;
     const title='<div class="between" style="gap:4px"><b style="font-size:16px">'+esc(r.title)+'</b><div style="display:flex;gap:4px"><button class="spk" style="width:34px;height:34px;'+(isGoal?'background:var(--gold);color:var(--ink)':'')+'" data-act="setGoal" data-id="'+r.id+'" aria-label="هدفي">'+ic('star',16)+'</button><button class="spk" style="width:34px;height:34px" data-act="say" data-t="'+esc(r.title)+'" aria-label="اسمعي">'+ic('sound',16)+'</button></div></div>';
     let btn;
     if(isPend)btn='<span class="chip chip-wait" style="min-height:44px;display:flex;align-items:center;justify-content:center">بانتظار بابا</span>';
+    else if(limOut&&left>0)btn='<div class="btn" style="background:#E9E4F2;color:var(--grey-d);font-size:13px;line-height:1.3;padding:0 6px">خلصت '+(r.lim.per==='week'?'هالأسبوع':'اليوم')+'، '+limitBack(r)+'</div>';
     else if(out)btn='<div class="btn" style="background:#E9E4F2;color:var(--grey-d);font-size:13px;line-height:1.3;padding:0 6px">خلصت! استني بابا يجيب</div>';
     else if(can)btn='<button class="btn btn-p" data-act="req" data-id="'+r.id+'">بدّي ياها · '+r.cost+'</button>';
     else btn='<div class="btn" style="background:#E9E4F2;color:var(--grey-d);font-size:14px">ناقصك '+(r.cost-av)+' · '+r.cost+'</div>';
@@ -1052,6 +1082,7 @@ function pToday(){
   let h='<div class="card row" style="gap:12px">'+charSvg(S.character,76,undefined,petMood(S))+'<div style="flex:1;display:flex;flex-direction:column;gap:4px"><b style="font-family:var(--head);font-size:22px">'+esc(S.childName)+'</b><span class="small">المستوى '+L.n+' · '+L.name+'</span><div class="bar" style="background:#EDE9FE"><i style="width:'+L.pct+'%"></i></div></div><div style="text-align:center"><div style="display:flex;align-items:center;gap:4px;font-family:var(--head);font-weight:800;font-size:26px;color:var(--gold-d)">'+gem(22)+S.gems+'</div><span class="small" style="font-size:12px">🔥 '+st+' يوم</span></div></div>';
   if(pc)h+='<button class="banner" style="background:var(--violet);color:#fff;width:100%;text-align:right" data-act="ptab" data-v="approve">'+ic('clock',24)+'<div style="flex:1"><b style="font-size:16px">'+pc+(pc===1?' طلب':' طلبات')+' بانتظارك</b><p style="font-size:13px;color:#EDE9FE">اضغط حتى توافق</p></div></button>';
   h+=stockBanner();
+  h+=pHomework()+bedLine();
   const MN={};X.moodsCheck.forEach(m=>MN[m[0]]=m);
   const tm=S.moodLog[dkey()];let wk='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const m=MN[S.moodLog[dkey(d)]];wk+='<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1">'+(m?sized(m[2],30):'<span style="width:30px;height:30px;border-radius:50%;background:#EEE8FA;display:block"></span>')+'<span style="font-size:11px">'+DAYS[d.getDay()]+'</span></div>';}
   h+='<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row">'+(tm?sized(MN[tm][2],48):'<span style="width:48px;height:48px;border-radius:50%;background:#EEE8FA;display:block;flex-shrink:0"></span>')+'<div style="flex:1"><b style="font-size:16px">شعور '+esc(S.childName)+' اليوم</b><p class="small">'+(tm?MN[tm][1]:'لسّا ما حكت')+'</p></div></div><div style="display:flex;gap:2px">'+wk+'</div></div>';
@@ -1130,7 +1161,7 @@ function pSettings(){
   '<div class="switch"><div><b>صندوق تحدّي اليوم</b><p class="small" style="font-size:13px">لما تخلّص كل مهام اليوم (0 = مطفي)</p></div><div class="mini-step"><button data-act="dailyB" data-d="-5" aria-label="أقل">−</button><b>'+(S.settings.dailyBonus||0)+'</b><button data-act="dailyB" data-d="5" aria-label="أكثر">+</button></div></div>'+
   '<div class="switch"><div><b>اطلب الرمز السري لما أفتح ملفي</b><p class="small" style="font-size:13px">على هالجهاز بس</p></div><button class="tog'+(askPin()?' on':'')+'" data-act="askPinTog" role="switch" aria-checked="'+askPin()+'" aria-label="الرمز السري"></button></div>'+
   '<div class="switch"><div><b>الأيام المميزة</b><p class="small" style="font-size:13px">عيد الميلاد +50، العيدين +30، أول رمضان +20</p></div><button class="tog'+(S.settings.specialDays!==false?' on':'')+'" data-act="togSp" role="switch" aria-checked="'+(S.settings.specialDays!==false)+'" aria-label="الأيام المميزة"></button></div>'+
-  bdField()+
+  bedFields()+bdField()+
   '<button class="btn btn-g" data-act="changePin">'+ic('lock',20)+'تغيير الرمز السري</button></div>'+
   '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 class="h2" style="color:#B91C1C">منطقة الخطر</h2><button class="btn btn-red" data-act="resetGems">تصفير الجواهر والسجل (المهام بتضل)</button><button class="btn btn-red" data-act="resetAll">مسح كل شي والبدء من جديد</button></div>';
 }
@@ -1145,7 +1176,6 @@ function petNow(s){
   const joy=clamp((p.joy==null?80:p.joy)-(p.joyAt?(now-p.joyAt)/3600000*2:0));
   return {food:Math.round(food),joy:Math.round(joy)};
 }
-function isNight(){const h=new Date().getHours();return h>=20||h<6;}
 function lastActiveAgo(s){if(!s.activeDays.length)return 0;const last=s.activeDays.slice().sort().pop();const d=new Date(last+'T12:00:00');return Math.floor((Date.now()-d.getTime())/86400000);}
 function petMood(s){
   if(ui.laughUntil&&ui.laughUntil>Date.now())return 'laugh';
@@ -1169,7 +1199,7 @@ function renderPet(){
   '<div class="pet-side"><h2 class="h2">أطعميها</h2><div class="food-grid">';
   for(const k in X.food){const f=X.food[k];h+='<button class="card food tap'+(available(S)<f.c?' poor':'')+'" data-act="feed" data-k="'+k+'">'+f.svg+'<b>'+f.n+'</b><span class="pts" style="justify-content:center">'+gem(13)+f.c+'</span></button>';}
   h+='</div><div class="grid2"><button class="btn btn-p" style="min-height:54px" data-act="tickle">'+ic('heart',20)+'دغدغيها</button><button class="btn" style="min-height:54px;background:#38BDF8;color:#fff" data-act="ball">العبي بالكرة</button></div>'+
-  '<p class="small" style="font-size:13px">كل ما تهتمي فيها بتنبسط أكتر. بالليل بتنام من 8 لـ 6 الصبح.</p></div></div>';
+  '<p class="small" style="font-size:13px">كل ما تهتمي فيها بتنبسط أكتر. بتنام معك وقت النوم، وبتصحى الساعة 6 الصبح.</p></div></div>';
   h+='<h2 class="h2">غرفة '+esc(nm)+'</h2>'+roomScene(S)+'<p class="small" style="font-size:13px;margin-top:-4px">اشتري أغراض للغرفة. اضغطي على غرض عندك حتى تخبيه أو ترجعيه.</p><div class="room-grid">';
   for(const k in X.room){const it=X.room[k];const own=S.room.includes(k),hid=S.roomHide.includes(k);
     h+='<button class="card room-it tap'+(own?' own':'')+'" data-act="roomItem" data-k="'+k+'">'+sized(it.svg,48)+'<b>'+it.n+'</b><span class="'+(own?'okc':'pts')+'" style="justify-content:center">'+(own?(hid?'مخبّى':'عندها'):gem(12)+it.c)+'</span></button>';}
@@ -1595,6 +1625,92 @@ function pDrawings(){
   return '<div class="card" style="display:flex;flex-direction:column;gap:8px"><h2 class="h2">رسومات '+esc(S.childName)+'</h2><div class="cpick small-g">'+S.drawings.slice().reverse().slice(0,6).map(d=>'<div class="cp-th" style="border-radius:14px;overflow:hidden">'+filledSvg(d.page,d.fills)+'</div>').join('')+'</div></div>';
 }
 
+/* =================== v5: homework of the day, bedtime =================== */
+function hm(str){const [h,m]=(str||'20:30').split(':').map(Number);return (h||0)*60+(m||0);}
+function fmtHM(min){min=((min%1440)+1440)%1440;const h=Math.floor(min/60),m=min%60;const h12=h>12?h-12:h;return h12+':'+String(m).padStart(2,'0');}
+function isLateReward(r){return r&&(r.icon==='latenight'||/سهر/.test(r.title||''));}
+function lateTonight(s){
+  // a late-night reward approved since this morning (6:00) moves bedtime later tonight
+  const d=new Date();d.setHours(6,0,0,0);if(Date.now()<d.getTime())d.setDate(d.getDate()-1);
+  return s.redeems.some(x=>x.at>=d.getTime()&&isLateReward(s.rewards.find(r=>r.id===x.rid)));
+}
+function bedMin(s){return hm(s.settings.bedtime)+(lateTonight(s)?(s.settings.lateBy||60):0);}
+function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes();}
+function isBedtime(s){if(!s||s.settings.bedOn===false)return false;const n=nowMin();return n>=bedMin(s)||n<360;}
+function minsToBed(s){if(!s||s.settings.bedOn===false)return null;const n=nowMin();if(n<360)return null;const d=bedMin(s)-n;return d>0?d:null;}
+function isNight(){return isBedtime(S);}
+
+/* child: sleep screen */
+function renderSleep(){
+  const late=lateTonight(S);
+  return '<main class="screen sleep-screen"><div class="stars">'+'<i></i>'.repeat(14)+'</div>'+
+    '<div class="sleep-moon">'+X.special.moon+'</div>'+
+    '<div class="sleep-char">'+charSvg(S.character,200,undefined,'sleep')+'</div>'+
+    '<h1>تصبحي على خير يا '+esc(S.childName)+'</h1>'+
+    '<p>'+esc(charName(S.character))+' نامت'+(late?' بعد السهرة':'')+'، ونامي إنتِ كمان.<br>بنشوفك الصبح الساعة 6</p></main>';
+}
+/* child: banner on home before bedtime */
+function bedBanner(){
+  const left=minsToBed(S);const late=lateTonight(S);
+  if(left!=null&&left<=15)return '<div class="bed-ban warn">'+X.special.moon+'<div><b>باقي '+left+' دقيقة للنوم</b><p>خلّصي اللي بإيدك وجهّزي حالك</p></div></div>';
+  if(late&&left!=null)return '<div class="bed-ban">'+X.special.moon+'<div><b>الليلة سهرة!</b><p>وقت النوم '+fmtHM(bedMin(S))+'</p></div></div>';
+  return '';
+}
+/* watch the clock so the screen switches by itself */
+let bedState='';
+setInterval(()=>{
+  if(!S||MODE!=='child')return;
+  const left=minsToBed(S);const st=isBedtime(S)?'sleep':(left!=null&&left<=15?'warn'+left:'day');
+  if(st===bedState)return;const prev=bedState;bedState=st;
+  if(st==='sleep'){if(G.open)gameQuit();if(W.open)wheelClose();const c=$('.cele');if(c)c.remove();if(prev)speak('تصبحي على خير يا '+S.childName);}
+  if(st.indexOf('warn')===0&&prev&&prev.indexOf('warn')!==0){speak('باقي ربع ساعة للنوم');toast('باقي '+left+' دقيقة للنوم');}
+  render();
+},20000);
+
+/* parent: homework of the day */
+function pHomework(){
+  const hw=S.tasks.filter(t=>t.type==='today'&&t.date===dkey());
+  let h='<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="between"><h2 class="h2">واجب اليوم</h2><button class="btn btn-v" style="min-height:42px" data-act="hwNew">'+ic('plus',18)+'واجب اليوم</button></div>';
+  if(!hw.length)h+='<p class="small" style="font-size:13px">لما يكون عندها وظيفة، ضيفها هون. بتطلع عندها اليوم بس، وبكرة بتختفي لحالها.</p>';
+  for(const t of hw){const st=taskStatus(S,t);h+='<div class="list-item" style="padding:4px 0">'+pic(t,40)+'<div class="t"><b>'+esc(t.title)+'</b><p class="small" style="font-size:12px">+'+pts(t)+' · '+(st==='done'?'خلّصته ✓':st==='pending'?'بانتظار موافقتك':'لسّا')+'</p></div><button class="icon-btn" data-act="hwDel" data-id="'+t.id+'" aria-label="احذف">'+ic('x',18)+'</button></div>';}
+  return h+'</div>';
+}
+function hwModal(){
+  modalState={kind:'hw',subs:[],points:15};
+  openModal('<div class="between"><h2 class="h2">واجب اليوم</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div>'+
+    '<div class="field"><label>بأي مادة؟ (فيك تختار أكتر من وحدة)</label><div class="qchips" id="hwS">'+SUBJECTS.map(x=>'<button type="button" data-act="hwSub" data-v="'+x+'">'+x+'</button>').join('')+'</div><input id="hwX" class="input" maxlength="24" placeholder="أو اكتب مادة تانية"></div>'+
+    '<div class="field"><label>كم جوهرة لكل واجب</label><div class="stepper"><button type="button" data-act="mStep" data-k="points" data-d="-5" aria-label="أقل">−</button><span class="v" id="mv-points">15</span><button type="button" data-act="mStep" data-k="points" data-d="5" aria-label="أكثر">+</button></div></div>'+
+    '<button class="btn btn-v btn-block" style="min-height:52px" data-act="hwSave">أرسل لجواهر</button>');
+}
+function hwSave(){
+  const m=modalState;const extra=($('#hwX').value||'').trim();const subs=m.subs.slice();if(extra)subs.push(extra);
+  if(!subs.length){toast('اختار المادة');return;}
+  const day=dkey(),ids=subs.map(()=>uid());
+  mutate(s=>{subs.forEach((sub,i)=>{if(s.tasks.some(t=>t.type==='today'&&t.date===day&&t.title==='واجب '+sub))return;
+    s.tasks.push({id:ids[i],title:'واجب '+sub,icon:'book',points:m.points,type:'today',date:day,days:[],active:true,hw:true});});});
+  closeModal();render();toast('وصل الواجب لجواهر');
+}
+
+/* parent: bedtime settings */
+function bedFields(){
+  const opts=[];for(let m=19*60;m<=22*60;m+=15)opts.push(m);const cur=S.settings.bedtime||'20:30';
+  return '<div class="switch"><div><b>وقت النوم</b><p class="small" style="font-size:13px">البرنامج بيتسكّر عندها لحد 6 الصبح</p></div><button class="tog'+(S.settings.bedOn!==false?' on':'')+'" data-act="togBed" role="switch" aria-checked="'+(S.settings.bedOn!==false)+'" aria-label="وقت النوم"></button></div>'+
+  (S.settings.bedOn!==false?'<div class="field"><label>الساعة</label><select class="input" data-chg="bedtime" aria-label="ساعة النوم">'+opts.map(m=>{const v=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');return '<option value="'+v+'"'+(v===cur?' selected':'')+'>'+fmtHM(m)+' بالليل</option>';}).join('')+'</select></div>'+
+  '<div class="field"><label>جائزة السهرة بتأخّر النوم</label><div class="seg">'+[30,60,90].map(v=>'<button type="button" class="'+((S.settings.lateBy||60)===v?'on':'')+'" data-act="lateBy" data-v="'+v+'">'+(v===30?'نص ساعة':v===60?'ساعة':'ساعة ونص')+'</button>').join('')+'</div></div>':'');
+}
+function bedLine(){
+  if(S.settings.bedOn===false)return '';
+  const late=lateTonight(S);
+  return '<div class="card row" style="gap:12px">'+sized(X.special.moon,40)+'<div style="flex:1"><b>وقت النوم الليلة: '+fmtHM(bedMin(S))+'</b><p class="small" style="font-size:13px">'+(late?'سهرة! أخدت جائزة السهرة اليوم':'الساعة العادية')+'</p></div></div>';
+}
+
+/* reward editor: limit field */
+const LIM_OPTS=[null,{n:1,per:'day'},{n:2,per:'day'},{n:3,per:'day'},{n:1,per:'week'},{n:2,per:'week'},{n:3,per:'week'}];
+function limField(m){
+  const key=l=>l?l.n+l.per:'none';const cur=key(m.lim||null);
+  return '<div class="field"><label>كم مرة مسموح؟</label><div class="qchips">'+LIM_OPTS.map((l,i)=>'<button type="button" class="'+(key(l)===cur?'on':'')+'" data-act="mLim" data-v="'+i+'">'+limitTxt(l)+'</button>').join('')+'</div></div>';
+}
+
 /* =================== modals =================== */
 function openModal(html){$('#layer').innerHTML='<div class="modal-bg" data-act="closeBg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';}
 const COST_MAX=5000;
@@ -1621,7 +1737,7 @@ function editTask(id){
 }
 function editReward(id){
   const r=id?S.rewards.find(x=>x.id===id):null;
-  modalState={kind:'reward',id:r?r.id:null,title:r?r.title:'',points:r?r.cost:50,stock:r?r.stock:null,minutes:r?r.minutes||0:0,icon:r?libKey(r.icon):'newtoy',img:r&&r.img?r.img:'',manual:!!r,cat:'reward'};
+  modalState={kind:'reward',id:r?r.id:null,title:r?r.title:'',points:r?r.cost:50,stock:r?r.stock:null,lim:r&&r.lim?r.lim:null,minutes:r?r.minutes||0:0,icon:r?libKey(r.icon):'newtoy',img:r&&r.img?r.img:'',manual:!!r,cat:'reward'};
   drawItemModal();
 }
 function drawItemModal(){
@@ -1637,7 +1753,7 @@ function drawItemModal(){
     if(m.type==='daily')h+='<div class="field"><label>بأي أيام؟ <span class="small" style="font-weight:500">(بدون اختيار = كل يوم)</span></label><div class="days">'+DAYS.map((d,i)=>'<button type="button" class="'+(m.days.includes(i)?'on':'')+'" data-act="mDay" data-v="'+i+'">'+d+'</button>').join('')+'</div></div>';
   }else{
     h+='<div class="field"><label>الكمية بالبيت</label><div class="seg"><button type="button" class="'+(m.stock==null?'on':'')+'" data-act="mStock" data-v="inf">بدون حد</button><button type="button" class="'+(m.stock!=null?'on':'')+'" data-act="mStock" data-v="num">عدد محدد</button></div>'+(m.stock!=null?'<div class="stepper"><button type="button" data-act="mStep" data-k="stock" data-d="-1" aria-label="أقل">−</button><span class="v" id="mv-stock">'+m.stock+'</span><button type="button" data-act="mStep" data-k="stock" data-d="1" aria-label="أكثر">+</button></div>':'')+'</div>'+
-      '<div class="field"><label>مؤقّت بالدقائق <span class="small" style="font-weight:500">(0 = بدون مؤقّت)</span></label><div class="stepper"><button type="button" data-act="mStep" data-k="minutes" data-d="-5" aria-label="أقل">−</button><span class="v" id="mv-minutes">'+m.minutes+'</span><button type="button" data-act="mStep" data-k="minutes" data-d="5" aria-label="أكثر">+</button></div></div>';
+      limField(m)+'<div class="field"><label>مؤقّت بالدقائق <span class="small" style="font-weight:500">(0 = بدون مؤقّت)</span></label><div class="stepper"><button type="button" data-act="mStep" data-k="minutes" data-d="-5" aria-label="أقل">−</button><span class="v" id="mv-minutes">'+m.minutes+'</span><button type="button" data-act="mStep" data-k="minutes" data-d="5" aria-label="أكثر">+</button></div></div>';
   }
   h+='<div class="field"><label>الرسمة</label><div class="lib-tabs">'+cats.map(c=>'<button type="button" class="'+(m.cat===c[0]?'on':'')+'" data-act="mCat" data-v="'+c[0]+'">'+c[1]+'</button>').join('')+'</div><div class="lib-grid">'+
     Object.keys(LIB).filter(k=>LIB[k].c===m.cat).map(k=>'<button type="button" class="'+(!m.img&&m.icon===k?'on':'')+'" data-act="mIcon" data-v="'+k+'">'+sized(LIB[k].svg,52)+LIB[k].n+'</button>').join('')+'</div>'+
@@ -1666,7 +1782,7 @@ function saveItem(){
       if(t){Object.assign(t,fields);s.pending.forEach(p=>{if(p.kind==='task'&&p.refId===m.id){p.title=title;p.amount=m.points*(m.bonus?2:1);}});}
       else if(!m.id&&!s.tasks.some(x=>x.id===nid))s.tasks.push(Object.assign({id:nid,active:true},fields));
     }else{
-      const fields={title,cost:m.points,stock:m.stock,minutes:m.minutes,icon:m.icon,img};
+      const fields={title,cost:m.points,stock:m.stock,lim:m.lim||null,minutes:m.minutes,icon:m.icon,img};
       const r=m.id&&s.rewards.find(x=>x.id===m.id);
       if(r)Object.assign(r,fields);
       else if(!m.id&&!s.rewards.some(x=>x.id===nid))s.rewards.push(Object.assign({id:nid,active:true},fields));
@@ -1854,6 +1970,11 @@ const A={
   sayBubble:()=>{const l=buddyLines();const x=l[ui.bubble%l.length];speak(x[0]+'، '+x[1]);},
   pickChar:d=>{if(!unlocked(S,'char',d.id)){const c=CHARS.find(x=>x.id===d.id);toast(c.name+' بتنفتح بالمستوى '+c.lvl);return;}mutate(s=>{s.character=d.id;});closeModal();render();chime('tap');speak('صارت '+charName(d.id)+' صاحبتك');},
   charInfo:d=>charModal(d.id),
+  hwNew:()=>hwModal(),hwSave:()=>hwSave(),hwDel:d=>confirmBox('تحذف هالواجب؟',()=>{mutate(s=>{s.tasks=s.tasks.filter(t=>t.id!==d.id);s.pending=s.pending.filter(p=>p.refId!==d.id);});render();},'احذف'),
+  hwSub:(d,el)=>{const a=modalState.subs;const i=a.indexOf(d.v);if(i>=0)a.splice(i,1);else a.push(d.v);el.classList.toggle('on',i<0);},
+  togBed:()=>{const v=S.settings.bedOn===false;mutate(s=>{s.settings.bedOn=v;});render();},
+  lateBy:d=>{mutate(s=>{s.settings.lateBy=Number(d.v);});render();},
+  mLim:(d,el)=>{syncTitle();modalState.lim=LIM_OPTS[Number(d.v)];el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));},
   examNew:()=>examNewModal(),examSave:()=>examSave(),examGrade:d=>examGradeModal(d.id),examGradeOk:()=>examGradeOk(),examDel:d=>examDel(d.id),
   exSubj:(d,el)=>{modalState.subject=d.v;$('#exS').value='';document.querySelectorAll('#subj button').forEach(b=>b.classList.toggle('on',b===el));},
   exDay:(d,el)=>{modalState.date=d.v;document.querySelectorAll('#exD button').forEach(b=>b.classList.toggle('on',b===el));},
@@ -1927,6 +2048,7 @@ document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');
 document.addEventListener('change',ev=>{
   const el=ev.target;const k=el.dataset&&el.dataset.chg;if(!k)return;
   const val=el.value;mutate(s=>{if(k==='childName')s.childName=val.trim()||'جواهر';if(k==='backupDays')s.settings.backupDays=Number(val);
+    if(k==='bedtime')s.settings.bedtime=val;
     if(k==='bdM'||k==='bdD'){const cur=(s.settings.birthday||'-').split('-');const m=k==='bdM'?val:cur[0],d=k==='bdD'?val:cur[1];s.settings.birthday=(m&&d)?m+'-'+d:(m||'')+'-'+(d||'');if(!(m&&d))s.settings.birthday=(m||'')+'-'+(d||'');}});
   render();toast('تم الحفظ');
 });
