@@ -1924,6 +1924,10 @@ function floodInto(px,owner,sx,sy,color){
     for(let x=l;x<=rr;x++){const j=y*W+x;seen[j]=1;px[j*4]=r;px[j*4+1]=g;px[j*4+2]=b;px[j*4+3]=255;
       if(y>0&&!m[j-W]&&!seen[j-W])st.push(j-W);if(y<W-1&&!m[j+W]&&!seen[j+W])st.push(j+W);}
   }
+  // creep up to 4px into the line pixels so no white gap is left between the colour and the black line
+  let fr=[];for(let i=0;i<W*W;i++)if(seen[i]){const x=i%W;if((x>0&&m[i-1])||(x<W-1&&m[i+1])||(i>=W&&m[i-W])||(i<W*W-W&&m[i+W]))fr.push(i);}
+  for(let k=0;k<4&&fr.length;k++){const nx=[];for(const i of fr){const x=i%W;const nb=[x>0?i-1:-1,x<W-1?i+1:-1,i>=W?i-W:-1,i<W*W-W?i+W:-1];
+      for(const j of nb){if(j<0||seen[j]||!m[j])continue;seen[j]=1;px[j*4]=r;px[j*4+1]=g;px[j*4+2]=b;px[j*4+3]=255;nx.push(j);}}fr=nx;}
   return true;
 }
 function replayImg(){
@@ -1964,15 +1968,26 @@ function fillPageThumbs(){
   document.querySelectorAll('img[data-pk]').forEach(im=>{if(im.src)return;pageSrc(im.dataset.pk).then(src=>{im.src=src;}).catch(()=>{im.alt='؟';});});
 }
 function cleanLineArt(file){
-  // photo or image -> square 1024 black lines on pure white, returned as PNG data URL
+  // photo or image -> square 1024, black smooth lines on pure white, paper margins cropped
   return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
-    const W=1024,c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W);
-    const s=Math.min(W/im.width,W/im.height)*0.96;const w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2,(W-h)/2,w,h);
-    const d=x.getImageData(0,0,W,W);const p=d.data;
-    // adaptive threshold: anything clearly darker than the paper becomes a black line
-    let sum=0;for(let i=0;i<p.length;i+=4)sum+=p[i]*.3+p[i+1]*.59+p[i+2]*.11;const paper=sum/(p.length/4);const cut=Math.min(170,paper-55);
-    for(let i=0;i<p.length;i+=4){const v=p[i]*.3+p[i+1]*.59+p[i+2]*.11;const o=v<cut?0:255;p[i]=p[i+1]=p[i+2]=o;p[i+3]=255;}
-    x.putImageData(d,0,0);res(c.toDataURL('image/png'));};im.src=fr.result;};fr.readAsDataURL(file);});
+    const sc=Math.min(1,2048/Math.max(im.width,im.height));const iw=Math.round(im.width*sc),ih=Math.round(im.height*sc);
+    const a=document.createElement('canvas');a.width=iw;a.height=ih;const ax=a.getContext('2d');ax.fillStyle='#fff';ax.fillRect(0,0,iw,ih);ax.drawImage(im,0,0,iw,ih);
+    const d=ax.getImageData(0,0,iw,ih);const p=d.data;const n=iw*ih;
+    // paper brightness = bright end of the histogram (robust to big dark areas)
+    const hist=new Uint32Array(256);for(let i=0;i<n;i++){const v=(p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11)|0;hist[v]++;}
+    let acc=0,paper=255;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>n*.25){paper=v;break;}}
+    const hi=Math.max(90,paper-28),lo=Math.max(0,Math.min(hi-70,paper-150));
+    let x0=iw,y0=ih,x1=-1,y1=-1;
+    for(let i=0;i<n;i++){const v=p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11;let o=(v-lo)/(hi-lo);o=o<0?0:o>1?1:o;o=Math.round(255*o*o*(3-2*o));
+      p[i*4]=p[i*4+1]=p[i*4+2]=o;p[i*4+3]=255;
+      if(o<128){const x=i%iw,y=(i/iw)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+    ax.putImageData(d,0,0);
+    if(x1<0){x0=0;y0=0;x1=iw-1;y1=ih-1;}
+    // ignore a frame touching the photo border? keep it: it is part of the drawing
+    const bw=x1-x0+1,bh=y1-y0+1;const W=1024,pad=Math.round(W*.03);
+    const c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W);
+    x.imageSmoothingQuality='high';const s=Math.min((W-2*pad)/bw,(W-2*pad)/bh);const w=bw*s,h=bh*s;
+    x.drawImage(a,x0,y0,bw,bh,(W-w)/2,(W-h)/2,w,h);res(c.toDataURL('image/png'));};im.src=fr.result;};fr.readAsDataURL(file);});
 }
 function pPages(){
   const ps=S.cpages||[];
