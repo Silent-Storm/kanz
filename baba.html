@@ -514,6 +514,20 @@ body.dark .screen>.between .small,body.dark .screen>p.small,body.dark .home-main
 .crown-in{animation:crownDrop 1.2s .35s both;transform-box:fill-box;transform-origin:center}
 @keyframes crownDrop{0%{transform:translateY(-140px) rotate(-25deg);opacity:0}15%{opacity:1}55%{transform:translateY(6px) rotate(8deg)}75%{transform:translateY(-4px) rotate(-3deg)}100%{transform:none}}
 .fame-chipb{width:76px;height:76px;border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;margin:-14px auto 0;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.fame-rw{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.fame-rw button{flex:0 0 92px;scroll-snap-align:start;background:#F5F3FF;border-radius:18px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid transparent;color:var(--ink)}
+.fame-rw button b{font-size:12px;line-height:1.3;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:31px}
+.fame-rw button i{font-style:normal;font-size:11px;font-weight:800;color:var(--grey-d)}
+.fame-rw button.on{border-color:#F59E0B;background:#FFFBEB}
+.fame-rw button[disabled]{opacity:.45}
+.fr-none{width:46px;height:46px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--grey-d)}
+.fame-prow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #F1ECFB}
+.fame-prow:first-of-type{border-top:0}
+.fame-prow .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fame-prow .t b{font-size:15px}.fame-prow .t .small{font-size:12px}
+.fame-prow .seen,.fame-prow .unseen{font-size:11px;font-weight:800;border-radius:8px;padding:1px 7px;align-self:flex-start}
+.fame-prow .seen{background:var(--mint-l);color:var(--mint-d)}.fame-prow .unseen{background:#FEF3C7;color:#B45309}
+.fame-prow .btn{min-height:40px;padding:0 12px;font-size:14px;gap:4px}
 
 </style>
 </head>
@@ -2174,7 +2188,7 @@ function showCelebration(){
 function giftStage(c){
   const isLv=c.type==='level',isCh=c.type==='chest';
   const head=isLv?'مستوى جديد!':isCh?'صندوق تحدّي اليوم!':'هدية إلك!';
-  const sub=isLv?'وصلتِ المستوى '+c.level+' · '+LEVELS[c.level-1][1]+(c.level%10===0?'<br><b style="color:#FDE68A">صندوق بطلة!</b>':''):isCh?c.title:'بابا وافق على جائزتك';
+  const sub=isLv?'وصلتِ المستوى '+c.level+' · '+LEVELS[c.level-1][1]+(c.level%10===0?'<br><b style="color:#FDE68A">صندوق بطلة!</b>':''):isCh?c.title:c.gift?'هدية من بابا على إنجازك!':'بابا وافق على جائزتك';
   let dots='';for(let i=0;i<3;i++)dots+='<i class="'+(i<giftTaps?'f':'')+'"></i>';
   return '<h1 class="z" style="font-family:var(--head);font-weight:800;font-size:36px">'+(giftTaps===0?head:giftTaps===1?'كمان!':'كمان مرة!')+'</h1><p class="z" style="font-size:17px;color:#EDE9FE">'+sub+'</p>'+
   '<button class="gift-btn z" data-act="giftTap" aria-label="افتحي الهدية"><span id="giftBox" style="display:block">'+GIFT_SVG+'</span></button>'+
@@ -2375,22 +2389,31 @@ function famePosG(p){p=Number(p);if(p<=500)return Math.round(p/500*100/5)*5;if(p
 function fameGPos(g){if(g<=100)return g/100*500;if(g<=300)return 500+(g-100)/200*250;return 750+(g-300)/700*250;}
 
 /* ---- parent ---- */
-function fameModal(){
-  modalState={kind:'fame',t:'',b:'crown',g:20};
-  const chip=t=>'<button type="button" data-act="fameT" data-v="'+esc(t)+'">'+esc(t)+'</button>';
+function fameModal(editId){
+  const f=editId&&S.fame.find(x=>x.id===editId);
+  modalState=f?{kind:'fame',edit:f.id,t:f.t,b:f.b,g:f.g||0,r:f.r||''}:{kind:'fame',t:'',b:'crown',g:20,r:''};
+  const m=modalState;
+  const chip=t=>'<button type="button" data-act="fameT" data-v="'+esc(t)+'"'+(t===m.t?' class="on"':'')+'>'+esc(t)+'</button>';
   let groups='';
   for(const g of FAME_P)groups+='<p class="fame-gl">'+g[0]+'</p><div class="qchips">'+g[1].map(p=>chip(p[0])).join('')+'</div>';
   const mine=(S.fameMine||[]).filter(x=>!fameFind(x.t));
   if(mine.length)groups+='<p class="fame-gl">اللي كتبتها قبل</p><div class="qchips">'+mine.map(x=>chip(x.t)).join('')+'</div>';
-  openModal('<div class="between"><h2 class="h2">إنجاز جديد</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div>'+
-    '<div class="field"><label>شو الإنجاز؟</label><div id="fameChips">'+groups+'</div><input id="fameIn" class="input" maxlength="30" placeholder="أو اكتب إنجاز من عندك"></div>'+
-    '<div class="field"><label>الشارة</label><div class="bdg-pick" id="fameB">'+FB_LIST.map(x=>'<button type="button" data-act="fameB" data-v="'+x[0]+'"'+(x[0]==='crown'?' class="on"':'')+'>'+fbSvg(x[0],40)+x[1]+'</button>').join('')+'</div></div>'+
-    '<div class="field"><label>جواهر هدية</label><div class="fame-g"><b id="fameGv">20</b> <span>جوهرة</span></div>'+
-    '<input type="range" class="range" id="fameRange" min="0" max="1000" step="1" value="'+fameGPos(20)+'" aria-label="عدد الجواهر">'+
+  const typed=f&&!fameFind(f.t)&&!mine.some(x=>x.t===f.t)?f.t:'';
+  const rw=S.rewards.filter(r=>r.active!==false);
+  const rHTML='<div class="fame-rw" id="fameR"><button type="button" data-act="fameR" data-v=""'+(!m.r?' class="on"':'')+'><span class="fr-none">'+ic('x',26)+'</span><b>بدون</b></button>'+
+    rw.map(r=>{const out=r.stock!=null&&r.stock<=0&&r.id!==(f&&f.r);return '<button type="button" data-act="fameR" data-v="'+r.id+'"'+(m.r===r.id?' class="on"':'')+(out?' disabled':'')+'>'+pic(r,46)+'<b>'+esc(r.title)+'</b>'+(out?'<i>خلصت</i>':r.minutes?'<i>'+r.minutes+' د</i>':'')+'</button>';}).join('')+'</div>';
+  openModal('<div class="between"><h2 class="h2">'+(f?'عدّل الإنجاز':'إنجاز جديد')+'</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div>'+
+    '<div class="field"><label>شو الإنجاز؟</label><div id="fameChips">'+groups+'</div><input id="fameIn" class="input" maxlength="30" placeholder="أو اكتب إنجاز من عندك" value="'+esc(typed)+'"></div>'+
+    '<div class="field"><label>الشارة</label><div class="bdg-pick" id="fameB">'+FB_LIST.map(x=>'<button type="button" data-act="fameB" data-v="'+x[0]+'"'+(x[0]===m.b?' class="on"':'')+'>'+fbSvg(x[0],40)+x[1]+'</button>').join('')+'</div></div>'+
+    '<div class="field"><label>جواهر هدية</label><div class="fame-g"><b id="fameGv">'+m.g+'</b> <span>جوهرة</span></div>'+
+    '<input type="range" class="range" id="fameRange" min="0" max="1000" step="1" value="'+fameGPos(m.g)+'" aria-label="عدد الجواهر">'+
     '<div class="between small" style="font-size:12px"><span>0</span><span>100</span><span>300</span><span>1000</span></div>'+
     '<div class="qchips" style="justify-content:center;margin-top:6px">'+[20,50,100,500].map(n=>'<button type="button" data-act="fameG" data-v="'+n+'">'+n+'</button>').join('')+'</div></div>'+
-    '<button class="btn btn-gold btn-block" style="min-height:54px;font-size:18px" data-act="fameSave">أرسل لـ'+esc(S.childName)+'</button>');
+    '<div class="field"><label>جائزة هدية (اختياري)</label><p class="small" style="font-size:12px;margin-top:-2px">ببلاش، ما بتنقص من جواهرها</p>'+rHTML+'</div>'+
+    '<button class="btn btn-gold btn-block" style="min-height:54px;font-size:18px" data-act="fameSave">'+(f?'احفظ التعديل':'أرسل لـ'+esc(S.childName))+'</button>');
 }
+function fameSeen(f){return !S.celebrations.some(c=>c.id===f.id);}
+function fameGiftCele(s,id,r){return {id:'fr'+id,type:'reward',gift:true,title:r.title,amount:0,badges:[],rid:r.id,minutes:r.minutes||0,icon:r.icon,img:r.img||''};}
 function fameSetT(t){
   const m=modalState;m.t=t;const p=fameFind(t)||(S.fameMine||[]).find(x=>x.t===t);
   if(p){m.b=p[1]||p.b;fameDrawB();}
@@ -2401,27 +2424,55 @@ function fameSetG(g,fromRange){modalState.g=g;const v=$('#fameGv');if(v)v.textCo
 function fameSave(){
   const m=modalState;const t=(($('#fameIn').value||'').trim())||m.t;
   if(!t){toast('اختار الإنجاز أو اكتبه');return;}
-  const id=uid(),b=m.b,g=m.g||0,d=dkey();
+  const b=m.b,g=m.g||0,rid=m.r||'';
+  if(m.edit){
+    const id=m.edit;let ok=false;
+    mutate(s=>{
+      const f=s.fame.find(x=>x.id===id);const ci=s.celebrations.findIndex(c=>c.id===id);if(!f||ci<0)return;ok=true;
+      const dg=g-(f.g||0);if(dg){s.gems+=dg;s.totalEarned=Math.max(0,s.totalEarned+dg);}
+      if((f.r||'')!==rid){
+        const or=f.r&&s.rewards.find(x=>x.id===f.r);if(or&&or.stock!=null)or.stock++;
+        s.celebrations=s.celebrations.filter(c=>c.id!=='fr'+id);s.history=s.history.filter(h=>h.id!=='fr'+id);
+        const nr=rid&&s.rewards.find(x=>x.id===rid);
+        if(nr){if(nr.stock!=null)nr.stock=Math.max(0,nr.stock-1);const ci2=s.celebrations.findIndex(c=>c.id===id);s.celebrations.splice(ci2+1,0,fameGiftCele(s,id,nr));addHistory(s,'fr'+id,'هدية مع الإنجاز: '+nr.title,0,'reward');}
+      }
+      Object.assign(f,{t,b,g,r:rid});
+      const h=s.history.find(x=>x.id===id);if(h){h.title='لوحة الشرف: '+t;h.amount=g;}
+      const c=s.celebrations.find(x=>x.id===id);Object.assign(c,{title:t,b,amount:g});
+      if(!fameFind(t)){s.fameMine=(s.fameMine||[]).filter(x=>x.t!==t);s.fameMine.unshift({t,b});s.fameMine=s.fameMine.slice(0,12);}
+    });
+    closeModal();render();toast(ok?'انحفظ التعديل':'فتحته هلّق، ما عاد في تعديل');return;
+  }
+  const id=uid(),d=dkey();
   mutate(s=>{
-    s.fame.push({id,t,b,g,d,at:Date.now()});if(s.fame.length>400)s.fame=s.fame.slice(-400);
+    s.fame.push({id,t,b,g,d,at:Date.now(),r:rid});if(s.fame.length>400)s.fame=s.fame.slice(-400);
     if(!fameFind(t)){s.fameMine=(s.fameMine||[]).filter(x=>x.t!==t);s.fameMine.unshift({t,b});s.fameMine=s.fameMine.slice(0,12);}
     if(g>0)earn(s,g);addHistory(s,id,'لوحة الشرف: '+t,g,'fame');
-    const c={id,type:'fame',title:t,b,amount:g,badges:[]};s.celebrations.push(c);finish(s,id,c);
+    const c={id,type:'fame',title:t,b,amount:g,badges:[]};s.celebrations.push(c);
+    const r=rid&&s.rewards.find(x=>x.id===rid);
+    if(r){if(r.stock!=null)r.stock=Math.max(0,r.stock-1);s.celebrations.push(fameGiftCele(s,id,r));addHistory(s,'fr'+id,'هدية مع الإنجاز: '+r.title,0,'reward');}
+    finish(s,id,c);
   });
   closeModal();render();toast('وصلها الإنجاز');
 }
 function fameDel(id){
   confirmBox('تحذف هالإنجاز؟ الجواهر اللي معه بترجع تنشال',()=>{
-    mutate(s=>{const f=s.fame.find(x=>x.id===id);if(!f)return;s.fame=s.fame.filter(x=>x.id!==id);
+    mutate(s=>{const f=s.fame.find(x=>x.id===id);if(!f)return;const unseen=s.celebrations.some(c=>c.id===id||c.id==='fr'+id);
+      s.fame=s.fame.filter(x=>x.id!==id);
       if(f.g>0){s.gems-=f.g;s.totalEarned=Math.max(0,s.totalEarned-f.g);}
-      s.history=s.history.filter(h=>h.id!==id);s.celebrations=s.celebrations.filter(c=>c.id!==id);});
+      if(f.r&&s.celebrations.some(c=>c.id==='fr'+id)){const r=s.rewards.find(x=>x.id===f.r);if(r&&r.stock!=null)r.stock++;}
+      s.history=s.history.filter(h=>h.id!==id&&h.id!=='fr'+id);s.celebrations=s.celebrations.filter(c=>c.id!==id&&c.id!=='fr'+id);});
     render();},'احذف');
 }
+function fameRName(f){const r=f.r&&S.rewards.find(x=>x.id===f.r);return r?r.title:'';}
 function pFame(){
   const list=(S.fame||[]).slice().reverse();
   let h='<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="between"><h2 class="h2">لوحة الشرف</h2><span class="small">'+list.length+'</span></div>';
   if(!list.length)h+='<p class="small" style="font-size:13px;line-height:1.6">لما '+esc(S.childName)+' تعمل إشي حلو بالمدرسة، اضغط «إنجاز بالمدرسة» من شاشة اليوم.</p>';
-  for(const f of list.slice(0,15))h+='<div class="list-item" style="padding:4px 0"><span>'+fbSvg(f.b,34)+'</span><div class="t" style="display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">'+esc(f.t)+'</b><span class="small" style="font-size:12px">'+fmtDay(f.d)+(f.g?' · +'+f.g:'')+'</span></div><button class="btn btn-w" style="min-height:40px" data-act="certPrint" data-id="f'+f.id+'">شهادة</button><button class="icon-btn" data-act="fameDel" data-id="'+f.id+'" aria-label="احذف">'+ic('x',18)+'</button></div>';
+  for(const f of list.slice(0,15)){const seen=fameSeen(f),rn=fameRName(f);
+    h+='<div class="fame-prow"><span>'+fbSvg(f.b,34)+'</span><div class="t"><b>'+esc(f.t)+'</b><span class="small">'+fmtDay(f.d)+(f.g?' · +'+f.g+' جوهرة':'')+(rn?' · 🎁 '+esc(rn):'')+'</span><span class="'+(seen?'seen':'unseen')+'">'+(seen?'شافته ✓':'لسّا ما شافته')+'</span></div>'+
+    (seen?'<button class="btn btn-w" data-act="certPrint" data-id="f'+f.id+'">شهادة</button>':'<button class="btn btn-v" data-act="fameEdit" data-id="'+f.id+'">'+ic('edit',16)+'عدّل</button>')+
+    '<button class="icon-btn" data-act="fameDel" data-id="'+f.id+'" aria-label="احذف">'+ic('x',18)+'</button></div>';}
   return h+'</div>';
 }
 function pFameBtn(){
@@ -2442,7 +2493,7 @@ function fameBoard(){
   let h='<div class="between"><h2 class="h2">لوحة الشرف</h2><span class="small">'+all.length+' '+(all.length===1?'إنجاز':'إنجازات')+'</span></div>';
   if(!rows.length)return h+'<div class="card fame-empty">'+fbSvg('crown',48)+'<p>لما تعملي إشي حلو بالمدرسة، بابا بيحطّه هون</p></div>';
   const show=ui.fameAll?rows:rows.slice(0,5);
-  h+='<div class="fame-list">'+show.map(r=>'<div class="card fame-it'+(r.last.d===dkey()?' today':'')+'"><span class="fi">'+fbSvg(r.last.b,44)+'</span><div style="flex:1;min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap"><b>'+esc(r.t)+'</b>'+(r.n>1?'<span class="x" dir="ltr">×'+r.n+'</span>':'')+'</div><p class="small" style="font-size:13px">'+(r.last.d===dkey()?'اليوم':fmtDay(r.last.d))+'</p></div></div>').join('')+'</div>';
+  h+='<div class="fame-list">'+show.map(r=>'<div class="card fame-it'+(r.last.d===dkey()?' today':'')+'"><span class="fi">'+fbSvg(r.last.b,44)+'</span><div style="flex:1;min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap"><b>'+esc(r.t)+'</b>'+(r.n>1?'<span class="x" dir="ltr">×'+r.n+'</span>':'')+'</div><p class="small" style="font-size:13px">'+(r.last.d===dkey()?'اليوم':fmtDay(r.last.d))+(fameRName(r.last)?' · ومعه: '+esc(fameRName(r.last)):'')+'</p></div></div>').join('')+'</div>';
   if(rows.length>5)h+='<button class="btn btn-w btn-block" data-act="fameAll">'+(ui.fameAll?'أقل':'شوفي الكل ('+rows.length+')')+'</button>';
   return h;
 }
@@ -2456,7 +2507,9 @@ Object.assign(A,{
   fameT:d=>{$('#fameIn').value='';fameSetT(d.v);},
   fameB:d=>{modalState.b=d.v;fameDrawB();},
   fameG:d=>fameSetG(Number(d.v)),
-  fameAll:()=>{ui.fameAll=!ui.fameAll;render();}
+  fameAll:()=>{ui.fameAll=!ui.fameAll;render();},
+  fameEdit:d=>{const f=S.fame.find(x=>x.id===d.id);if(!f||fameSeen(f)){toast('فتحته، ما عاد في تعديل');render();return;}fameModal(d.id);},
+  fameR:(d,el)=>{if(el.disabled)return;modalState.r=d.v;document.querySelectorAll('#fameR button').forEach(b=>b.classList.toggle('on',b===el));}
 });
 document.addEventListener('input',e=>{
   if(!e.target||!modalState||modalState.kind!=='fame')return;
