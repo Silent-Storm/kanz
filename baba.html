@@ -494,6 +494,26 @@ body.dark .screen>.between .small,body.dark .screen>p.small,body.dark .home-main
 @media (min-width:1000px) and (orientation:landscape){body .nav button.on .ni{transform:scale(1.12)}}
 @media (min-width:1000px) and (orientation:landscape){.task .t b{font-size:17px}.task .spk{display:none}}
 @media (max-width:420px){.task .t b{font-size:17px}}
+/* v9 لوحة الشرف */
+.fame-ban{display:flex;align-items:center;gap:12px;border-radius:24px;padding:12px 16px;background:linear-gradient(90deg,#F59E0B,#FBBF24 50%,#F59E0B);color:#3B0764;box-shadow:0 5px 0 #B45309,0 14px 24px -10px rgba(180,83,9,.6);position:relative;overflow:hidden;animation:rise .4s both}
+.fame-ban::after{content:"";position:absolute;top:-40%;right:-10%;width:40%;height:180%;background:rgba(255,255,255,.25);transform:rotate(20deg);pointer-events:none}
+.fame-ban b{font-family:var(--head);font-size:21px;line-height:1.25;display:block}.fame-ban p{font-size:13px;font-weight:700;opacity:.8}
+.fame-ic{width:56px;height:56px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.fame-list{display:flex;flex-direction:column;gap:10px}
+.fame-it{display:flex;align-items:center;gap:12px;padding:12px}
+.fame-it.today{border:3px solid #FBBF24}
+.fame-it .fi{width:60px;height:60px;border-radius:18px;background:linear-gradient(#FEF3C7,#FDE68A);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fame-it b{font-family:var(--head);font-size:18px}.fame-it .x{background:#7C3AED;color:#fff;border-radius:12px;padding:2px 9px;font-weight:800;font-size:13px}
+.fame-empty{display:flex;align-items:center;gap:12px;color:var(--grey-d);font-weight:700;font-size:14px;line-height:1.5}
+.fame-gl{font-size:12px;font-weight:800;color:var(--grey-d);margin:8px 0 4px}
+.fame-g{text-align:center}.fame-g b{font-family:var(--head);font-size:40px;color:var(--gold-d)}.fame-g span{font-weight:700}
+.bdg-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bdg-pick button{background:#F5F3FF;border-radius:18px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;border:3px solid transparent;color:var(--ink)}
+.bdg-pick button.on{border-color:#F59E0B;background:#FFFBEB}
+.fame-pbtn{min-height:56px;font-size:17px;gap:8px}
+.crown-in{animation:crownDrop 1.2s .35s both;transform-box:fill-box;transform-origin:center}
+@keyframes crownDrop{0%{transform:translateY(-140px) rotate(-25deg);opacity:0}15%{opacity:1}55%{transform:translateY(6px) rotate(8deg)}75%{transform:translateY(-4px) rotate(-3deg)}100%{transform:none}}
+.fame-chipb{width:76px;height:76px;border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;margin:-14px auto 0;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.15)}
 
 </style>
 </head>
@@ -556,7 +576,7 @@ const FORM_NAME={};FORMS.forEach(f=>FORM_NAME[f[0]]=f[1]);
 function charSvg(id,s,acc,mood,form){
   const c=CHARS.find(x=>x.id===id)||CHARS[0];
   const mine=typeof S!=='undefined'&&S&&id===S.character;
-  if(acc===undefined&&mine)acc=S.acc;
+  if(acc===undefined&&mine)acc=(typeof fameToday==='function'&&S.fame&&fameToday(S).length)?'crown':S.acc;
   if(form===undefined)form=(typeof S!=='undefined'&&S&&S.formSel&&S.formSel[c.id])||'normal';
   mood=mood&&c.m[mood]?mood:'happy';
   let svg=acc&&ACCS[acc]&&c.nc?c.nc[mood]:c.m[mood];
@@ -625,7 +645,7 @@ function blank(){
     settings:{requireApproval:true,sound:true,backupDays:7,dailyBonus:10,streakBonus:true,birthday:'',specialDays:true,bedOn:true,bedtime:'20:30',lateBy:60},character:'lamaa',acc:'',theme:'',goal:null,dailyBonusDay:null,lastLevel:1,
     tasks:[],rewards:[],log:{},pending:[],history:[],badges:[],celebrations:[],activeDays:[],dayCount:{},keep:[],
     forms:{},formSel:{},run:{c:'',n:0,last:''},pet:{food:80,foodAt:0,joy:80,joyAt:0},room:[],roomHide:[],
-    wheelDay:null,moodLog:{},games:{day:'',plays:0,stars:0},exams:[],special:{},stickers:{},albumDone:[],drawings:[],redeems:[],cpages:[],deedNo:[],
+    wheelDay:null,moodLog:{},games:{day:'',plays:0,stars:0},exams:[],special:{},stickers:{},albumDone:[],drawings:[],redeems:[],cpages:[],deedNo:[],fame:[],fameMine:[],
     stats:{tasksDone:0,rewardsTaken:0,bestStreak:0,challenges:0,maxGems:0,cat:{},feeds:0,plays:0,playDay:'',playToday:0,gamesPlayed:0,gamesWon:0,moods:0,spins:0},
     lastBackup:null,createdAt:Date.now(),savedAt:0};
 }
@@ -637,7 +657,7 @@ function defaults(){
   s.rewards=[R('آيباد 30 دقيقة','ipad',40,null,30),R('تلفاز ساعة','tv',50,null,60),R('حلوى من اختيارك','candy',30,5),R('بيضة كندر','kinder',30,null),R('آيس كريم','icecream',30,3),R('كيس بطاقات','cards',60,2),R('طلعة للحديقة','park',150),R('سهرة متأخرة','latenight',200)];
   return s;
 }
-const ARR=['tasks','rewards','pending','history','badges','celebrations','activeDays','keep','room','roomHide','exams','albumDone','drawings','redeems','cpages','deedNo'];
+const ARR=['tasks','rewards','pending','history','badges','celebrations','activeDays','keep','room','roomHide','exams','albumDone','drawings','redeems','cpages','deedNo','fame','fameMine'];
 function normalize(s){
   const b=blank();
   for(const k in b){if(s[k]===undefined||s[k]===null)s[k]=b[k];}
@@ -989,7 +1009,7 @@ function renderTasks(){
   '<div class="bubble" data-act="sayBubble"><b>'+line[0]+'</b><span style="font-size:15px;line-height:1.5">'+line[1]+'</span></div></div>'+
   '<div class="balance" id="bal"><div class="row">'+gem(48)+'<div><p style="font-size:14px;color:#EDE9FE">كنزك فيه</p><p class="big-num">'+S.gems+' <span style="font-size:19px">جوهرة</span></p></div></div>'+
   '<div class="between" style="font-size:13px;color:#EDE9FE"><span>المستوى '+L.n+' · '+L.name+'</span><span>'+(L.next?'باقي '+L.left:'أعلى مستوى!')+'</span></div><div class="bar"><i style="width:'+L.pct+'%"></i></div></div>'+goalCard();
-  let main=bedBanner()+specialBanner()+examCards();
+  let main=fameBanner()+bedBanner()+specialBanner()+examCards();
   if(canSpin(S))main+='<button class="banner wheel-ban tap" data-act="openWheel"><span>'+ic('star',28,2.4)+'</span><div style="flex:1;text-align:right"><b style="font-size:17px">دولاب الحظ جاهز!</b><p style="font-size:13px">لفّة وحدة اليوم، شو رح يطلعلك؟</p></div><span class="btn btn-gold" style="min-height:42px">لفّي</span></button>';
   main+=challengeStrip()+'<div class="between" style="margin-top:2px"><h2 class="h2">مهام اليوم</h2>'+(daily.length?'<p class="small">'+doneCount+' من '+daily.length+' خلصوا</p>':'')+'</div>';
   if(!list.length)main+='<div class="card empty">ما في مهام اليوم. استمتعي!</div>';
@@ -1035,7 +1055,7 @@ function renderTreasure(){
   const L=level(S);const st=streak(S);const own=ownedChars(S).length;
   let h='<main class="screen"><h1 class="h1">كنزي</h1>'+
   '<div class="balance"><div class="between"><div><p style="font-size:14px;color:#EDE9FE">المستوى '+L.n+' من '+LEVELS.length+'</p><p style="font-family:var(--head);font-weight:800;font-size:26px">'+L.name+'</p></div>'+charSvg(S.character,70)+'</div><div class="bar"><i style="width:'+L.pct+'%"></i></div>'+
-  '<div class="between" style="font-size:13px;color:#EDE9FE"><span>جمعتِ '+S.totalEarned+' جوهرة</span><span>'+S.stats.tasksDone+' مهمة</span><span>'+st+' يوم ورا بعض</span></div></div>'+trophyShelf()+
+  '<div class="between" style="font-size:13px;color:#EDE9FE"><span>جمعتِ '+S.totalEarned+' جوهرة</span><span>'+S.stats.tasksDone+' مهمة</span><span>'+st+' يوم ورا بعض</span></div></div>'+fameBoard()+trophyShelf()+
   '<div class="between"><h2 class="h2">أصحابي</h2><span class="small">'+own+' من 20 · '+raresOwned(S)+' نادرة</span></div><p class="small" style="margin-top:-6px">اضغطي على صاحبة حتى تشوفي شكلها الفضّي والذهبي</p><div class="chars">';
   for(const c of CHARS){const ok=unlocked(S,'char',c.id);h+='<button class="char tap'+(S.character===c.id?' on':'')+(ok?'':' lock')+'" data-act="charInfo" data-id="'+c.id+'">'+charSvg(c.id,76,S.character===c.id?S.acc:'')+'<b>'+c.name+'</b>'+(ok?formDots(c.id):'<span class="small" style="font-size:12px">المستوى '+c.lvl+'</span>')+'</button>';}
   h+='</div><h2 class="h2">إكسسوارات</h2><div class="chars"><button class="char tap'+(!S.acc?' on':'')+'" data-act="pickAcc" data-id="">'+charSvg(S.character,76,'')+'<b>بدون</b></button>';
@@ -1173,7 +1193,7 @@ function pToday(){
   h+='</div>';
   const g=S.goal&&S.rewards.find(r=>r.id===S.goal);
   if(g)h+='<div class="card row">'+pic(g,44)+'<div style="flex:1"><b>هدف '+esc(S.childName)+': '+esc(g.title)+'</b><div class="bar" style="background:#EDE9FE;margin-top:6px"><i style="width:'+Math.min(100,Math.round(Math.max(0,available(S))/g.cost*100))+'%"></i></div></div><span class="small">'+Math.min(Math.max(0,available(S)),g.cost)+'/'+g.cost+'</span></div>';
-  h+=weekReport()+backupBanner();
+  h+=pFameBtn()+weekReport()+backupBanner();
   h+='<div class="grid2"><button class="btn btn-w" style="min-height:56px" data-act="editTask">'+ic('plus',20)+'مهمة جديدة</button><button class="btn btn-w" style="min-height:56px;color:var(--gold-d)" data-act="bonus">بونص / خصم</button></div>';
   return h;
 }
@@ -1215,7 +1235,7 @@ function pRewards(){
 }
 function pHistory(){
   const earned=S.history.filter(x=>x.amount>0).reduce((a,x)=>a+x.amount,0);const spent=S.history.filter(x=>x.amount<0).reduce((a,x)=>a-x.amount,0);
-  let h=pCerts()+weekReport()+'<div class="grid3"><div class="card" style="text-align:center"><p class="small">الرصيد</p><b style="font-family:var(--head);font-size:24px">'+S.gems+'</b></div><div class="card" style="text-align:center"><p class="small">دخل</p><b class="plus" style="font-family:var(--head);font-size:24px">'+earned+'</b></div><div class="card" style="text-align:center"><p class="small">صرف</p><b class="minus" style="font-family:var(--head);font-size:24px">'+spent+'</b></div></div><div class="card">';
+  let h=pFame()+pCerts()+weekReport()+'<div class="grid3"><div class="card" style="text-align:center"><p class="small">الرصيد</p><b style="font-family:var(--head);font-size:24px">'+S.gems+'</b></div><div class="card" style="text-align:center"><p class="small">دخل</p><b class="plus" style="font-family:var(--head);font-size:24px">'+earned+'</b></div><div class="card" style="text-align:center"><p class="small">صرف</p><b class="minus" style="font-family:var(--head);font-size:24px">'+spent+'</b></div></div><div class="card">';
   if(!S.history.length)h+='<p class="empty">السجل فاضي</p>';
   for(const x of S.history.slice(0,300))h+='<div class="hist"><span>'+esc(x.title)+'<br><span class="small" style="font-size:12px">'+fmtTime(x.at)+'</span></span><span class="'+(x.amount>=0?'plus':'minus')+'">'+(x.amount>=0?'+':'')+x.amount+'</span></div>';
   return h+'</div>';
@@ -1591,17 +1611,18 @@ function certificates(s){
   STAGES.forEach(([n],i)=>{if(L>=(i+1)*10)out.push({id:'st'+i,title:'خلّصت مرحلة '+n,why:'لأنها وصلت المستوى '+((i+1)*10)+' وخلّصت مرحلة '+n+' بكنز جواهر',k:'stage'});});
   for(const id of s.badges){const b=BADGES.find(x=>x.id===id);if(b&&b.tier>=2)out.push({id:'b'+id,title:'وسام '+b.name,why:'لأنها حصلت على وسام "'+b.name+'": '+b.desc,k:'badge'});}
   for(const e of s.exams)if(e.status==='done'&&['diamond','goldstar','gold'].includes(e.tier))out.push({id:'x'+e.id,title:'امتحان '+e.subject+' · '+e.grade,why:'لأنها نجحت بامتحان '+e.subject+' بعلامة '+e.grade,k:'exam',at:e.at});
+  for(const f of (s.fame||[]))out.push({id:'f'+f.id,title:f.t,why:'تقديراً لإنجازها في المدرسة: '+f.t,k:'fame',at:f.at});
   return out.reverse();
 }
 function pCerts(){
-  const c=certificates(S);
+  const c=certificates(S).filter(x=>x.k!=='fame');
   let h='<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="between"><h2 class="h2">شهادات للطباعة</h2><span class="small">'+c.length+'</span></div>';
   if(!c.length)h+='<p class="small" style="font-size:13px;line-height:1.6">بتطلع هون شهادة لما تخلّص مرحلة، أو تاخد وسام ذهبي، أو تجيب 90 وفوق بامتحان. بتنطبع أبيض وأسود.</p>';
   for(const x of c.slice(0,12))h+='<div class="list-item" style="padding:4px 0"><span style="color:var(--violet)">'+ic('star',22)+'</span><div class="t"><b style="font-size:15px">'+esc(x.title)+'</b></div><button class="btn btn-w" style="min-height:40px" data-act="certPrint" data-id="'+x.id+'">اطبع</button></div>';
   return h+'</div>';
 }
 function certHTML(x){
-  const d=new Date();const date=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+  const d=x.at?new Date(x.at):new Date();const date=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
   const gemArt=X.coloring.find(p=>p[0]==='gem')[2];
   return '<div class="cert"><div class="cert-in"><div class="cert-stars">★ ★ ★</div><h1>شهادة تقدير</h1><p class="cert-sub">بكل فخر ومحبّة، تُمنح هذه الشهادة إلى</p><div class="cert-name">'+esc(S.childName)+'</div>'+
     '<p class="cert-why">'+esc(x.why)+'</p><div class="cert-art">'+gemArt+'</div><p class="cert-note">لوّني الجوهرة بألوانك!</p>'+
@@ -2142,12 +2163,13 @@ function showCelebration(){
     else{head='ولا يهمك!';sub='علامتك بامتحان '+esc(c.subject)+': '+c.grade+'<br>المرة الجاية بتجيبي الكأس، أنتِ قدّها!';btn='حاضر';fun=false;centre=charSvg(S.character,150,undefined,'happy');}}
   else if(c.type==='special'){head=esc(c.title);big='+'+c.amount+' جوهرة';sub=esc(c.sub);btn='يااااي!';centre='<div class="dance sp-big">'+(c.kind==='ramadan'?X.special.lantern:X.special[c.art])+'</div>';}
   else if(c.type==='deed'){head='بابا فخور فيكِ!';big=c.amount?'+'+c.amount+' جوهرة':'';sub='شكراً لأنك '+esc(c.title.replace(/^(.)/,'$1'))+'<br>بابا شاف اللي عملتيه';btn='يااااي!';centre='<div class="dance">'+charSvg(S.character,170,undefined,'laugh')+'</div>';}
+  else if(c.type==='fame'){head='مبروك يا '+name+'!<br><span style="color:#FDE68A;font-size:28px">'+esc(fameLine({t:c.title}))+'</span>';big=c.amount?'+'+c.amount+' جوهرة':'';sub='بابا كتير فخور فيكِ';btn='يااااي!';centre=fameCeleHTML(c);}
   else if(c.type==='album'){head='كمّلتِ الصفحة!';big='+'+c.amount+' جوهرة';sub='صفحة "'+esc(c.title)+'" بالألبوم صارت كاملة';btn='يااااي!';}
   else if(c.type==='retry'){head='كمان شوي!';sub='بابا بدّه تحاولي "'+esc(c.title)+'" كمان مرة، أنتِ قدّها';btn='حاضر';fun=false;centre=charSvg(S.character,150);}
   else{head='مش هلّأ';sub='بابا أجّل "'+esc(c.title)+'"، والجواهر رجعت لكنزك';btn='تمام';fun=false;centre=charSvg(S.character,150);}
   el.innerHTML=(fun?RAYS+confettiHTML():'')+'<div class="z" style="animation:pop .6s cubic-bezier(.2,1.6,.4,1)">'+centre+'</div><h1 class="z" style="font-family:var(--head);font-weight:800;font-size:40px;line-height:1.15">'+head+'</h1>'+(big?'<p class="z" style="font-family:var(--head);font-weight:800;font-size:32px;color:#FDE68A">'+big+'</p>':'')+'<p class="z" style="font-size:18px;line-height:1.6;color:#EDE9FE">'+sub+'</p>'+msgHTML(c)+medalsHTML(c)+'<button class="btn btn-gold btn-block z" style="min-height:58px;font-family:var(--head);font-size:22px;max-width:360px" data-act="celeNext">'+btn+'</button>';
   document.body.appendChild(el);
-  if(fun){chime();speak(c.type==='task'?'برافو '+S.childName+'! '+c.amount+' جوهرة':c.type==='badge'?'وسام جديد! برافو':c.type==='form'?'شكل نادر جديد!':c.type==='exam'?'برافو! نجحتِ بامتحان '+c.subject:c.type==='special'?c.title:c.type==='album'?'كمّلتِ صفحة بالألبوم':c.type==='deed'?'بابا فخور فيكِ!':'مفاجأة!');}
+  if(fun){chime();speak(c.type==='task'?'برافو '+S.childName+'! '+c.amount+' جوهرة':c.type==='badge'?'وسام جديد! برافو':c.type==='form'?'شكل نادر جديد!':c.type==='exam'?'برافو! نجحتِ بامتحان '+c.subject:c.type==='special'?c.title:c.type==='album'?'كمّلتِ صفحة بالألبوم':c.type==='deed'?'بابا فخور فيكِ!':c.type==='fame'?'مبروك يا '+S.childName+'! '+fameLine({t:c.title}):'مفاجأة!');}
 }
 function giftStage(c){
   const isLv=c.type==='level',isCh=c.type==='chest';
@@ -2324,6 +2346,123 @@ window.addEventListener('pagehide',()=>{if(S)saveLocal();});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 Sync.init();
 load();
+
+/* =================== لوحة الشرف (school achievements) =================== */
+function starPts(cx,cy,R,r){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;p+=(i?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1);}return p+'z';}
+const FB_SVG={
+  crown:'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><ellipse cx="32" cy="59" rx="20" ry="2.5" fill="#000" opacity=".08"/><path d="M11 46 7 19l14 11 11-17 11 17 14-11-4 27z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 40 13 27l8 6" fill="none" stroke="#FEF3C7" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><rect x="10" y="45" width="44" height="9" rx="3.5" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/><circle cx="7" cy="19" r="3.2" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/><circle cx="32" cy="13" r="3.6" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/><circle cx="57" cy="19" r="3.2" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/><circle cx="32" cy="36" r="4.6" fill="#EC4899"/><circle cx="20" cy="39" r="3" fill="#38BDF8"/><circle cx="44" cy="39" r="3" fill="#10B981"/></svg>',
+  star:'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><ellipse cx="32" cy="60" rx="18" ry="2.5" fill="#000" opacity=".08"/><path d="'+starPts(32,33,28,12.5)+'" fill="#FBBF24" stroke="#D97706" stroke-width="3" stroke-linejoin="round"/><path d="M24 26l5-1 3-7" fill="none" stroke="#FEF3C7" stroke-width="2.6" stroke-linecap="round" opacity=".85"/><circle cx="26.5" cy="35" r="2.2" fill="#78350F"/><circle cx="37.5" cy="35" r="2.2" fill="#78350F"/><path d="M28 40q4 3.5 8 0" fill="none" stroke="#78350F" stroke-width="2" stroke-linecap="round"/><circle cx="22.5" cy="39" r="2.4" fill="#F472B6" opacity=".55"/><circle cx="41.5" cy="39" r="2.4" fill="#F472B6" opacity=".55"/></svg>',
+  medal:null,cup:null,
+  cert:'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><ellipse cx="32" cy="60" rx="22" ry="2.5" fill="#000" opacity=".08"/><rect x="6" y="9" width="52" height="40" rx="5" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/><rect x="11" y="14" width="42" height="30" rx="3" fill="none" stroke="#FCD34D" stroke-width="1.6"/><path d="M19 22h26M17 29h30M21 36h14" stroke="#A78BFA" stroke-width="2.6" stroke-linecap="round"/><path d="M41 45l-4 14 6-4 4 5 2-14z" fill="#DC2626"/><path d="M51 45l4 14-6-4-4 5-2-14z" fill="#EF4444"/><circle cx="46" cy="43" r="8.5" fill="#F59E0B" stroke="#B45309" stroke-width="2"/><path d="'+starPts(46,43.3,5,2.2)+'" fill="#FEF3C7"/></svg>',
+  flower:'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><ellipse cx="32" cy="60" rx="14" ry="2.5" fill="#000" opacity=".08"/><path d="M32 38v20" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round"/><path d="M32 52q-12-1-14-10 10-1 14 10z" fill="#22C55E"/><path d="M32 48q10-1 12-9-9-1-12 9z" fill="#4ADE80"/>'+[0,72,144,216,288].map(a=>'<ellipse cx="32" cy="12.5" rx="8.5" ry="10.5" fill="#F472B6" stroke="#DB2777" stroke-width="1.6" transform="rotate('+a+' 32 25)"/>').join('')+'<circle cx="32" cy="25" r="8" fill="#FDE047" stroke="#EAB308" stroke-width="1.6"/><circle cx="29.5" cy="24" r="1.4" fill="#78350F"/><circle cx="34.5" cy="24" r="1.4" fill="#78350F"/><path d="M29.5 27.5q2.5 2 5 0" fill="none" stroke="#78350F" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  heart:'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><ellipse cx="32" cy="60" rx="17" ry="2.5" fill="#000" opacity=".08"/><path d="M32 55C10 41 5 30 5 21 5 12 12 6 20 6c5.5 0 9.5 3 12 7.5C34.5 9 38.5 6 44 6c8 0 15 6 15 15 0 9-5 20-27 34z" fill="#F43F5E" stroke="#BE123C" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 17q2-5 7-5" fill="none" stroke="#FFE4E6" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="27" r="2.3" fill="#4C0519"/><circle cx="39" cy="27" r="2.3" fill="#4C0519"/><path d="M28 32q4 3.5 8 0" fill="none" stroke="#4C0519" stroke-width="2.1" stroke-linecap="round"/></svg>',
+  rainbow:'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><ellipse cx="32" cy="58" rx="24" ry="2.5" fill="#000" opacity=".08"/>'+[['#EF4444',27],['#F97316',22.5],['#FACC15',18],['#22C55E',13.5],['#3B82F6',9]].map(x=>'<path d="M'+(32-x[1])+' 48a'+x[1]+' '+x[1]+' 0 0 1 '+(2*x[1])+' 0" fill="none" stroke="'+x[0]+'" stroke-width="4.8"/>').join('')+'<g fill="#fff" stroke="#CBD5E1" stroke-width="1.6"><path d="M2 54a6 6 0 0 1 5-8 7 7 0 0 1 12 1 5 5 0 0 1 1 9H4a3 3 0 0 1-2-2z"/><path d="M44 54a6 6 0 0 1 5-8 7 7 0 0 1 12 1 5 5 0 0 1 1 9H46a3 3 0 0 1-2-2z"/></g></svg>'
+};
+const FB_LIST=[['crown','تاج'],['star','نجمة'],['medal','ميدالية'],['cup','كأس'],['cert','شهادة'],['flower','وردة'],['heart','قلب'],['rainbow','قوس قزح']];
+function fbSvg(b,s){let v=b==='medal'?TROPHY.medal:b==='cup'?TROPHY.gold:(FB_SVG[b]||FB_SVG.star);if(b==='medal'||b==='cup')v=v.replace('viewBox="0 0 64 64"','viewBox="7 1 50 60"');return sized(v,s);}
+const FAME_P=[
+  ['دراسة',[['ملكة الحساب','crown','اليوم أنتِ ملكة الحساب!'],['بطلة القراءة','medal','اليوم أنتِ بطلة القراءة!'],['أحلى خط','star','خطّك اليوم أحلى خط!'],['ملكة الإملاء','crown','اليوم أنتِ ملكة الإملاء!'],['بطلة الإنجليزي','medal','اليوم أنتِ بطلة الإنجليزي!'],['بطلة العبري','medal','اليوم أنتِ بطلة العبري!'],['شاطرة بالعلوم','star','اليوم كنتِ شاطرة بالعلوم!'],['حفظت سورة','star','حفظتِ سورة جديدة!']]],
+  ['بالصف',[['نجمة الصف','star','اليوم أنتِ نجمة الصف!'],['قرأت قدام الصف','cup','قرأتِ قدام كل الصف!'],['جاوبت أول وحدة','medal','جاوبتِ أول وحدة بالصف!'],['مساعدة المعلمة','heart','اليوم أنتِ مساعدة المعلمة!'],['أهدى بنت بالصف','flower','اليوم أنتِ أهدى بنت بالصف!']]],
+  ['شهادات',[['شهادة تقدير','cert','أخدتِ شهادة تقدير!'],['شهادة تفوّق','cert','أخدتِ شهادة تفوّق!'],['لوحة الشرف بالمدرسة','cup','اسمك على لوحة الشرف بالمدرسة!']]],
+  ['مواهب',[['أحلى رسمة','rainbow','رسمتك اليوم أحلى رسمة!'],['بطلة الرياضة','cup','اليوم أنتِ بطلة الرياضة!'],['غنّت بالحفلة','star','غنّيتِ بالحفلة وكنتِ نجمة!']]],
+  ['أخلاق',[['ساعدت صاحبتها','flower','ساعدتِ صاحبتك، قلبك ذهب!'],['صاحبة القلب الطيب','heart','اليوم أنتِ صاحبة القلب الطيب!']]]
+];
+function fameFind(t){for(const g of FAME_P)for(const p of g[1])if(p[0]===t)return p;return null;}
+function fameLine(f){const p=fameFind(f.t);return p?p[2]:'اليوم: '+f.t+'!';}
+function fameToday(s){s=s||S;const k=dkey();return (s.fame||[]).filter(f=>f.d===k);}
+/* gems slider: 0-100 by 5 · 100-300 by 10 · 300-1000 by 50 */
+function famePosG(p){p=Number(p);if(p<=500)return Math.round(p/500*100/5)*5;if(p<=750)return 100+Math.round((p-500)/250*200/10)*10;return 300+Math.round((p-750)/250*700/50)*50;}
+function fameGPos(g){if(g<=100)return g/100*500;if(g<=300)return 500+(g-100)/200*250;return 750+(g-300)/700*250;}
+
+/* ---- parent ---- */
+function fameModal(){
+  modalState={kind:'fame',t:'',b:'crown',g:20};
+  const chip=t=>'<button type="button" data-act="fameT" data-v="'+esc(t)+'">'+esc(t)+'</button>';
+  let groups='';
+  for(const g of FAME_P)groups+='<p class="fame-gl">'+g[0]+'</p><div class="qchips">'+g[1].map(p=>chip(p[0])).join('')+'</div>';
+  const mine=(S.fameMine||[]).filter(x=>!fameFind(x.t));
+  if(mine.length)groups+='<p class="fame-gl">اللي كتبتها قبل</p><div class="qchips">'+mine.map(x=>chip(x.t)).join('')+'</div>';
+  openModal('<div class="between"><h2 class="h2">إنجاز جديد</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div>'+
+    '<div class="field"><label>شو الإنجاز؟</label><div id="fameChips">'+groups+'</div><input id="fameIn" class="input" maxlength="30" placeholder="أو اكتب إنجاز من عندك"></div>'+
+    '<div class="field"><label>الشارة</label><div class="bdg-pick" id="fameB">'+FB_LIST.map(x=>'<button type="button" data-act="fameB" data-v="'+x[0]+'"'+(x[0]==='crown'?' class="on"':'')+'>'+fbSvg(x[0],40)+x[1]+'</button>').join('')+'</div></div>'+
+    '<div class="field"><label>جواهر هدية</label><div class="fame-g"><b id="fameGv">20</b> <span>جوهرة</span></div>'+
+    '<input type="range" class="range" id="fameRange" min="0" max="1000" step="1" value="'+fameGPos(20)+'" aria-label="عدد الجواهر">'+
+    '<div class="between small" style="font-size:12px"><span>0</span><span>100</span><span>300</span><span>1000</span></div>'+
+    '<div class="qchips" style="justify-content:center;margin-top:6px">'+[20,50,100,500].map(n=>'<button type="button" data-act="fameG" data-v="'+n+'">'+n+'</button>').join('')+'</div></div>'+
+    '<button class="btn btn-gold btn-block" style="min-height:54px;font-size:18px" data-act="fameSave">أرسل لـ'+esc(S.childName)+'</button>');
+}
+function fameSetT(t){
+  const m=modalState;m.t=t;const p=fameFind(t)||(S.fameMine||[]).find(x=>x.t===t);
+  if(p){m.b=p[1]||p.b;fameDrawB();}
+  document.querySelectorAll('#fameChips button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));
+}
+function fameDrawB(){document.querySelectorAll('#fameB button').forEach(b=>b.classList.toggle('on',b.dataset.v===modalState.b));}
+function fameSetG(g,fromRange){modalState.g=g;const v=$('#fameGv');if(v)v.textContent=g;if(!fromRange){const r=$('#fameRange');if(r)r.value=fameGPos(g);}}
+function fameSave(){
+  const m=modalState;const t=(($('#fameIn').value||'').trim())||m.t;
+  if(!t){toast('اختار الإنجاز أو اكتبه');return;}
+  const id=uid(),b=m.b,g=m.g||0,d=dkey();
+  mutate(s=>{
+    s.fame.push({id,t,b,g,d,at:Date.now()});if(s.fame.length>400)s.fame=s.fame.slice(-400);
+    if(!fameFind(t)){s.fameMine=(s.fameMine||[]).filter(x=>x.t!==t);s.fameMine.unshift({t,b});s.fameMine=s.fameMine.slice(0,12);}
+    if(g>0)earn(s,g);addHistory(s,id,'لوحة الشرف: '+t,g,'fame');
+    const c={id,type:'fame',title:t,b,amount:g,badges:[]};s.celebrations.push(c);finish(s,id,c);
+  });
+  closeModal();render();toast('وصلها الإنجاز');
+}
+function fameDel(id){
+  confirmBox('تحذف هالإنجاز؟ الجواهر اللي معه بترجع تنشال',()=>{
+    mutate(s=>{const f=s.fame.find(x=>x.id===id);if(!f)return;s.fame=s.fame.filter(x=>x.id!==id);
+      if(f.g>0){s.gems-=f.g;s.totalEarned=Math.max(0,s.totalEarned-f.g);}
+      s.history=s.history.filter(h=>h.id!==id);s.celebrations=s.celebrations.filter(c=>c.id!==id);});
+    render();},'احذف');
+}
+function pFame(){
+  const list=(S.fame||[]).slice().reverse();
+  let h='<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="between"><h2 class="h2">لوحة الشرف</h2><span class="small">'+list.length+'</span></div>';
+  if(!list.length)h+='<p class="small" style="font-size:13px;line-height:1.6">لما '+esc(S.childName)+' تعمل إشي حلو بالمدرسة، اضغط «إنجاز بالمدرسة» من شاشة اليوم.</p>';
+  for(const f of list.slice(0,15))h+='<div class="list-item" style="padding:4px 0"><span>'+fbSvg(f.b,34)+'</span><div class="t" style="display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">'+esc(f.t)+'</b><span class="small" style="font-size:12px">'+fmtDay(f.d)+(f.g?' · +'+f.g:'')+'</span></div><button class="btn btn-w" style="min-height:40px" data-act="certPrint" data-id="f'+f.id+'">شهادة</button><button class="icon-btn" data-act="fameDel" data-id="'+f.id+'" aria-label="احذف">'+ic('x',18)+'</button></div>';
+  return h+'</div>';
+}
+function pFameBtn(){
+  const td=fameToday();
+  return '<button class="btn btn-gold btn-block fame-pbtn" data-act="fameNew">'+fbSvg('crown',30)+'إنجاز بالمدرسة'+(td.length?'<span class="small" style="font-size:12px;color:#78350F;margin-inline-start:6px">(اليوم: '+esc(td[td.length-1].t)+')</span>':'')+'</button>';
+}
+
+/* ---- child ---- */
+function fameBanner(){
+  const td=fameToday();if(!td.length)return '';
+  const f=td[td.length-1];
+  return '<div class="fame-ban"><span class="fame-ic">'+fbSvg(f.b,44)+'</span><div style="flex:1"><b>'+esc(fameLine(f))+'</b><p>من بابا'+(td.length>1?' · '+(td.length===2?'وإنجاز كمان':td.length===3?'وإنجازين كمان':'و'+(td.length-1)+' إنجازات كمان')+' اليوم!':' · بيضل التاج عليكِ طول اليوم')+'</p></div></div>';
+}
+function fameBoard(){
+  const all=S.fame||[];
+  const by={};for(const f of all){if(!by[f.t])by[f.t]={t:f.t,n:0,last:f};by[f.t].n++;if(f.at>=by[f.t].last.at)by[f.t].last=f;}
+  const rows=Object.values(by).sort((a,b)=>b.last.at-a.last.at);
+  let h='<div class="between"><h2 class="h2">لوحة الشرف</h2><span class="small">'+all.length+' '+(all.length===1?'إنجاز':'إنجازات')+'</span></div>';
+  if(!rows.length)return h+'<div class="card fame-empty">'+fbSvg('crown',48)+'<p>لما تعملي إشي حلو بالمدرسة، بابا بيحطّه هون</p></div>';
+  const show=ui.fameAll?rows:rows.slice(0,5);
+  h+='<div class="fame-list">'+show.map(r=>'<div class="card fame-it'+(r.last.d===dkey()?' today':'')+'"><span class="fi">'+fbSvg(r.last.b,44)+'</span><div style="flex:1;min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap"><b>'+esc(r.t)+'</b>'+(r.n>1?'<span class="x" dir="ltr">×'+r.n+'</span>':'')+'</div><p class="small" style="font-size:13px">'+(r.last.d===dkey()?'اليوم':fmtDay(r.last.d))+'</p></div></div>').join('')+'</div>';
+  if(rows.length>5)h+='<button class="btn btn-w btn-block" data-act="fameAll">'+(ui.fameAll?'أقل':'شوفي الكل ('+rows.length+')')+'</button>';
+  return h;
+}
+function fameCeleHTML(c){
+  const ch=charSvg(S.character,210,'crown','laugh').replace(ACCS.crown.svg,'<g class="crown-in">'+ACCS.crown.svg+'</g>');
+  return '<div class="dance">'+ch+'</div>'+(c.b&&c.b!=='crown'?'<div class="fame-chipb">'+fbSvg(c.b,52)+'</div>':'');
+}
+
+Object.assign(A,{
+  fameNew:()=>fameModal(),fameSave:()=>fameSave(),fameDel:d=>fameDel(d.id),
+  fameT:d=>{$('#fameIn').value='';fameSetT(d.v);},
+  fameB:d=>{modalState.b=d.v;fameDrawB();},
+  fameG:d=>fameSetG(Number(d.v)),
+  fameAll:()=>{ui.fameAll=!ui.fameAll;render();}
+});
+document.addEventListener('input',e=>{
+  if(!e.target||!modalState||modalState.kind!=='fame')return;
+  if(e.target.id==='fameRange')fameSetG(famePosG(e.target.value),true);
+  else if(e.target.id==='fameIn'){const v=e.target.value.trim();modalState.t=v;document.querySelectorAll('#fameChips button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));const p=(S.fameMine||[]).find(x=>x.t===v)||fameFind(v);if(p){modalState.b=p[1]||p.b;fameDrawB();}}
+});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
