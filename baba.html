@@ -640,6 +640,24 @@ html:has(.pin-wrap),html:has(.pin-wrap) body{background:var(--ink)!important}
 }
 .h-lock{position:absolute;transform:translate(-50%,-100%);z-index:3;background:#fff;border-radius:12px;padding:4px 8px;font-size:12px;font-weight:800;color:#9D174D;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.12)}
 .h-item.acc{background:#fff;border-radius:50%;padding:6px;box-shadow:0 3px 0 rgba(219,39,119,.25)}.h-item.acc svg{aspect-ratio:1}
+@media (max-width:599px) and (orientation:portrait){
+  .house{min-height:calc(100dvh - 100px)}
+  .h-hud{position:relative;top:auto;left:auto;right:auto;order:-1;width:100%;padding:8px 8px 6px;gap:6px;background:#2E1065}
+  .h-rooms{width:100%;justify-content:space-between}
+  .h-rooms button{flex:1;flex-direction:column;gap:0;padding:5px 2px;font-size:11px}
+  .h-rooms button span{font-size:22px}
+  .h-needs{width:100%;justify-content:space-between;flex-wrap:nowrap}
+  .h-need{padding:4px 6px;gap:3px}.h-need>span{font-size:16px}.h-need i{width:44px}.h-need b{font-size:11px}
+  .h-price{font-size:10px;padding:0 4px}
+  .h-owl{width:26%}
+  .h-bub{min-width:150px}.h-bub b{font-size:17px}
+  .h-deco{top:23%;font-size:12px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .h-hud{transform:scale(.72);transform-origin:top right;left:auto;right:6px;flex-direction:column;align-items:flex-end}
+  .h-tip{display:none}
+  .h-stage{width:min(100%,calc((100dvh - 96px)*1.2644))}
+}
 
 </style>
 </head>
@@ -2992,8 +3010,8 @@ const OWL_HOME={bed:[560,600],bath:[470,610],living:[300,610],kitchen:[650,600]}
 const HSPOT={bed:{x:880,y:470},bath:{x:835,y:505},living:{x:640,y:470}};
 function hNest(k,x,y,s){return LIB[k].svg.replace('<svg','<svg x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'"');}
 function hWF(w1,w2,pat,floor,base){return '<defs><linearGradient id="hwl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+w1+'"/><stop offset="1" stop-color="'+w2+'"/></linearGradient>'+pat+'</defs><rect y="-210" width="1100" height="710" fill="url(#hwl)"/><rect y="-210" width="1100" height="710" fill="url(#hpt)"/>'+floor+'<rect y="488" width="1100" height="14" fill="'+base+'"/>';}
-function hPlanks(){let h='<rect y="500" width="1100" height="620" fill="#B7794A"/>';for(let r=0;r<19;r++){const off=(r%2)*90;for(let c=-1;c<7;c++)h+='<rect x="'+(c*180+off)+'" y="'+(502+r*32)+'" width="178" height="30" rx="3" fill="'+((r+c)%2?'#E7B98A':'#DDAA78')+'"/>';}return h;}
-function hTiles(c1,c2){let h='';for(let r=0;r<16;r++)for(let c=0;c<14;c++)h+='<rect x="'+(c*80)+'" y="'+(500+r*40)+'" width="80" height="40" fill="'+((r+c)%2?c1:c2)+'"/>';return h;}
+function hPlanks(){let h='<rect y="500" width="1100" height="1200" fill="#B7794A"/>';for(let r=0;r<36;r++){const off=(r%2)*90;for(let c=-1;c<7;c++)h+='<rect x="'+(c*180+off)+'" y="'+(502+r*32)+'" width="178" height="30" rx="3" fill="'+((r+c)%2?'#E7B98A':'#DDAA78')+'"/>';}return h;}
+function hTiles(c1,c2){let h='';for(let r=0;r<30;r++)for(let c=0;c<14;c++)h+='<rect x="'+(c*80)+'" y="'+(500+r*40)+'" width="80" height="40" fill="'+((r+c)%2?c1:c2)+'"/>';return h;}
 function hWin(x,y){return '<g><rect x="'+x+'" y="'+y+'" width="200" height="170" rx="14" fill="#fff" stroke="#E2B58A" stroke-width="6"/><rect x="'+(x+12)+'" y="'+(y+12)+'" width="176" height="146" rx="8" fill="#7DD3FC"/><circle cx="'+(x+150)+'" cy="'+(y+48)+'" r="18" fill="#FDE047"/><path d="M'+(x+12)+' '+(y+130)+'q30-30 60-6 25-26 55 0 25-18 61 4v30H'+(x+12)+'z" fill="#86EFAC"/><path d="M'+(x+100)+' '+(y+12)+'v146M'+(x+12)+' '+(y+85)+'h176" stroke="#fff" stroke-width="6"/></g>';}
 function hFrame(x,y,w,h,inner){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8" fill="#fff" stroke="#F59E0B" stroke-width="6"/>'+inner;}
 const HROOM={
@@ -3061,7 +3079,7 @@ function cleanNow(s){const p=s.pet||{};return Math.round(clamp((p.clean==null?80
 function hNeeds(){const p=petNow(S);return [['🍎','شبع',p.food,'#F97316'],['🫧','نظافة',cleanNow(S),'#38BDF8'],['💛','فرح',p.joy,'#EC4899']];}
 /* ---- render ---- */
 function renderPet(){
-  const room=ui.room||'bed';const nm=charName(S.character);VBH=innerHeight>innerWidth*1.05?1300:870;
+  const room=ui.room||'bed';const nm=charName(S.character);const phone=innerWidth<600&&innerHeight>innerWidth;VBH=innerHeight>innerWidth*1.05?Math.round(Math.max(870,Math.min(1900,(innerHeight-(phone?240:150))/innerWidth*1100))):870;
   const pos=(ui.owlAt&&ui.owlAt[room])||OWL_HOME[room];
   const mood=H.sleeping&&room==='bed'?'sleep':(H.mood&&H.moodUntil>Date.now()?H.mood:petMood(S));
   let L='';
