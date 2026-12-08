@@ -690,6 +690,24 @@ html:has(.pin-wrap),html:has(.pin-wrap) body{background:var(--ink)!important}
 @keyframes fly{0%,100%{transform:translate(0,0)}25%{transform:translate(80px,-40px)}50%{transform:translate(160px,10px)}75%{transform:translate(60px,30px)}}
 .h-owl.on-swing{visibility:hidden}
 body.kid{overflow-x:hidden}html:has(body.kid){overflow-x:hidden}
+/* v13 الدكانة والمدرسة وبيت ستّي */
+.coin-pop{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-100%);font-family:var(--head);font-size:26px;font-weight:800;color:#B45309;text-shadow:0 2px 0 #fff;animation:plusUp 1.3s ease forwards}
+.h-need.coins b{font-size:16px}
+.h-basket{position:absolute;display:flex;align-items:flex-end;justify-content:center;font-size:12px;font-weight:800;color:#7C2D12;background:#FED7AA;border-radius:10px 10px 4px 4px;z-index:2;padding-bottom:2px}
+.h-cart{position:absolute;z-index:1}
+.h-board{position:absolute;z-index:3;touch-action:none;cursor:crosshair}
+.h-chalk{position:absolute;transform:translate(-50%,-50%);z-index:4;display:flex;gap:6px;background:rgba(255,255,255,.9);padding:4px 8px;border-radius:14px}
+.h-chalk button{width:clamp(18px,2.6vw,28px);height:clamp(18px,2.6vw,28px);border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #CBD5E1}
+.h-chalk button.on{box-shadow:0 0 0 3px var(--violet)}
+.h-chalk .er{background:#fff;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.h-abc{position:absolute;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4%;align-content:start}
+.h-abc button{aspect-ratio:1;border-radius:12px;background:#fff;font-family:var(--head);font-weight:800;font-size:clamp(14px,2.4vw,26px);color:var(--violet);box-shadow:0 3px 0 #A5F3FC}
+.h-abc button:nth-child(3n+1){color:#DB2777}.h-abc button:nth-child(3n+2){color:#0891B2}
+.h-granny.wave{animation:gWave .6s ease 2;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes gWave{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.h-rooms{max-width:100%;overflow-x:auto;scrollbar-width:none}.h-rooms::-webkit-scrollbar{display:none}
+.h-rooms button{flex:0 0 auto}
+@media (max-width:599px) and (orientation:portrait){.h-rooms{justify-content:flex-start}.h-rooms button{flex:0 0 auto;min-width:40px;padding:5px 6px}}
 
 </style>
 </head>
@@ -3151,7 +3169,7 @@ function renderPet(){
     '<div class="h-edge l" id="hEdgeL"></div><div class="h-edge r" id="hEdgeR"></div>'+hud+'<div class="h-tip">'+tip+'</div></div></main>';
 }
 /* ---- talking ---- */
-function hSay(a,b,sp,ms){H.bub=[a,b||''];H.bubUntil=Date.now()+(ms||3500);if(sp!==false)speak(a.replace(/[^؀-ۿ\s!،؟]/g,'')+(b?'، '+b:''));clearTimeout(H.bubT);H.bubT=setTimeout(()=>{if(ui.view==='pet')render();},(ms||3500)+50);}
+function hSay(a,b,sp,ms){a=a||'';H.bub=[a,b||''];H.bubUntil=Date.now()+(ms||3500);if(sp!==false)speak(a.replace(/[^؀-ۿ\s!،؟]/g,'')+(b?'، '+b:''));clearTimeout(H.bubT);H.bubT=setTimeout(()=>{if(ui.view==='pet')render();},(ms||3500)+50);}
 function hAnim(cls,ms,mood){H.anim=cls;if(mood){H.mood=mood;H.moodUntil=Date.now()+(ms||1200);}clearTimeout(H.animT);H.animT=setTimeout(()=>{H.anim='';if(ui.view==='pet')render();},ms||1200);}
 const TAP_SAY=[['هههه! 😆','بتدغدغيني'],['يااي! 🎉',''],['بحبك يا '+'X'+'! 💜',''],['شو بنعمل هلّق؟ 🤔','يلّا نروح للمطبخ؟'],['هوب! 🦘',''],['غمزة 😉','']];
 function hTapOwl(){
@@ -3211,7 +3229,7 @@ document.addEventListener('pointerup',hEnd);document.addEventListener('pointerca
 function hGoRoom(room,side){
   if(!H.drag)return;H.drag=null;H.edgeT=null;
   ui.room=room;ui.owlAt=ui.owlAt||{};ui.owlAt[room]=OWL_HOME[room].slice();H.slide=side;H.sleeping=false;H.bathing=false;H.at=null;
-  hSay({bed:'غرفتي! 💜',bath:'وقت الحمّام! 🛁',living:'الصالون! 📺',kitchen:'المطبخ! 😋'}[room],'',true,2200);
+  const HG=Object.assign({bed:'غرفتي! 💜',bath:'وقت الحمّام! 🛁',living:'الصالون! 📺',kitchen:'المطبخ! 😋',balcony:'البلكونة! 🪴',street:'طلعنا عالشارع! 🚦',garden:'الحديقة! 🌳'},window.HGO||{});const hr=HOUSE.find(r=>r[0]===room);hSay(HG[room]||(hr?hr[2]+'!':''),'',true,2200);
   if(navigator.vibrate)navigator.vibrate(20);render();
 }
 function flushRender(){if(H.pending){H.pending=false;render();}}
@@ -3447,6 +3465,163 @@ document.addEventListener('pointermove',e=>{
   const dx=Math.max(-1,Math.min(1,(e.clientX-cx)/400)),dy=Math.max(-1,Math.min(1,(e.clientY-cy)/400));
   el.style.setProperty('--lx',(dx*5).toFixed(1)+'px');el.style.setProperty('--ly',(dy*4).toFixed(1)+'px');el.style.setProperty('--lr',(dx*6).toFixed(1)+'deg');
 },{passive:true});
+
+/* =================== المرحلة 3: الدكانة، المدرسة، بيت ستّها + قروش اللعبة =================== */
+HOUSE.push(['shop','🏪','الدكانة'],['school','🏫','المدرسة'],['grandma','👵','بيت ستّي']);
+Object.assign(OWL_HOME,{shop:[520,630],school:[560,640],grandma:[430,630]});
+window.HGO={shop:'الدكانة! 🏪',school:'المدرسة! 🏫',grandma:'بيت ستّي! 💜'};
+/* goods bought with game coins (قروش), never with real gems */
+const SHOP={sh_fruit:['فواكه','fruit',2,10,2],sh_milk:['حليب','milk',2,10,1],sh_candy:['سكاكر','candy',2,4,8],sh_choc:['شوكولاتة','chocolate',3,6,8],sh_ice:['بوظة','icecream',4,8,12],sh_pizza:['بيتزا','pizza',5,25,4]};
+// [name, LIB icon, price in coins, food gain, joy gain]
+function coins(){return (S.pet&&S.pet.coins)||0;}
+function stock(){return (S.pet&&S.pet.fridge)||{};}
+function coinIc(n){return '<span class="h-coin">🪙</span>';}
+/* earn coins for caring actions, at most once per 20 min per action */
+function earnCoins(key,n){
+  const now=Date.now();let got=0;
+  mutate(s=>{s.pet=s.pet||{};const cd=Object.assign({},s.pet.cd||{});if(now-(cd[key]||0)<20*60000)return;cd[key]=now;s.pet.cd=cd;s.pet.coins=(s.pet.coins||0)+n;got=n;});
+  if(got)setTimeout(()=>{const c=document.createElement('div');c.className='coin-pop';c.textContent='+'+got+' 🪙';c.setAttribute('dir','ltr');const o=$('#house .h-owl');const r=o?o.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};c.style.left=(r.left+r.width/2)+'px';c.style.top=r.top+'px';document.body.appendChild(c);setTimeout(()=>c.remove(),1400);},120);
+  return got;
+}
+/* hook coins into existing caring actions */
+const __hWater0=hWater;hWater=function(i){const b=JSON.stringify((S.pet&&S.pet.water)||[]);__hWater0(i);if(JSON.stringify((S.pet&&S.pet.water)||[])!==b)earnCoins('water'+i,2);};
+const __hClean0=hClean;hClean=function(n){__hClean0(n);earnCoins(n>=30?'bath':'brush',2);};
+const __drop0=HDROP.street;HDROP.street=(x,y)=>{const r=__drop0(x,y);if(r&&H.at&&H.at.cls==='far')earnCoins('cross',3);return r;};
+
+function grandmaSVG(){
+  return '<g class="h-granny"><ellipse cx="0" cy="250" rx="90" ry="14" fill="#000" opacity=".1"/>'+
+  '<path d="M-70 250q-6-120 70-130 76 10 70 130z" fill="#7C3AED"/><path d="M-70 250q-6-120 70-130 76 10 70 130z" fill="url(#gdots)"/>'+
+  '<path d="M-52 150q52 40 104 0l-10-30h-84z" fill="#F9A8D4"/>'+
+  '<circle cx="0" cy="70" r="56" fill="#FCD9B6"/><path d="M-58 64q0-66 58-66t58 66q-14-34-58-36-44 2-58 36z" fill="#E5E7EB"/><circle cx="0" cy="2" r="24" fill="#E5E7EB"/><circle cx="0" cy="-2" r="10" fill="#F9A8D4"/>'+
+  '<circle cx="-20" cy="72" r="15" fill="none" stroke="#6B7280" stroke-width="4"/><circle cx="20" cy="72" r="15" fill="none" stroke="#6B7280" stroke-width="4"/><path d="M-5 72h10" stroke="#6B7280" stroke-width="4"/>'+
+  '<path d="M-26 72q6-6 12 0M14 72q6-6 12 0" stroke="#4C1D95" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M-14 98q14 12 28 0" stroke="#BE123C" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-34" cy="92" r="7" fill="#FDA4AF" opacity=".7"/><circle cx="34" cy="92" r="7" fill="#FDA4AF" opacity=".7"/>'+
+  '<path d="M-62 170q-30 30-14 60M62 170q30 30 14 60" stroke="#7C3AED" stroke-width="20" stroke-linecap="round" fill="none"/><circle cx="-76" cy="234" r="12" fill="#FCD9B6"/><circle cx="76" cy="234" r="12" fill="#FCD9B6"/></g>';
+}
+Object.assign(HROOM,{
+shop:()=>{
+  let s=hWF('#FEF9C3','#FEF3C7','<pattern id="hpt" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="25" height="50" fill="#FDE68A" opacity=".35"/></pattern>',hTiles('#E9D5FF','#F5F3FF'),'#F59E0B');
+  s+='<g><path d="M60 -170h980l-40 70H100z" fill="#EF4444"/>'+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>'<path d="M'+(80+i*80)+' -100q40 40 80 0" fill="'+(i%2?'#fff':'#EF4444')+'"/>').join('')+'<text x="300" y="-118" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" font-family="Arial">الدكانة</text></g>';
+  // shelves (right)
+  s+='<g><rect x="560" y="0" width="500" height="500" rx="14" fill="#D97706"/><rect x="576" y="14" width="468" height="472" rx="8" fill="#FEF3C7"/>'+[160,320].map(y=>'<rect x="576" y="'+y+'" width="468" height="14" fill="#B45309"/>').join('')+'</g>';
+  // counter + register + shopkeeper bear (left)
+  s+='<g><ellipse cx="200" cy="200" rx="0" ry="0"/>'+
+     '<g transform="translate(200 110)"><circle cx="-46" cy="-50" r="22" fill="#B45309"/><circle cx="46" cy="-50" r="22" fill="#B45309"/><circle cx="-46" cy="-50" r="11" fill="#FCD34D"/><circle cx="46" cy="-50" r="11" fill="#FCD34D"/><circle cx="0" cy="0" r="66" fill="#D97706"/><ellipse cx="0" cy="22" rx="30" ry="22" fill="#FDE68A"/><circle cx="0" cy="12" r="8" fill="#451A03"/><circle cx="-22" cy="-12" r="7" fill="#451A03"/><circle cx="22" cy="-12" r="7" fill="#451A03"/><path d="M-10 30q10 8 20 0" stroke="#451A03" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-60 60q60 60 120 0v110h-120z" fill="#22C55E"/><path d="M-20 70h40v50h-40z" fill="#fff" opacity=".8"/></g>'+
+     '<rect x="40" y="260" width="420" height="240" rx="14" fill="#F472B6" stroke="#BE185D" stroke-width="5"/><rect x="30" y="246" width="440" height="26" rx="10" fill="#BE185D"/>'+
+     '<g transform="translate(330 180)"><rect x="0" y="20" width="110" height="66" rx="10" fill="#60A5FA" stroke="#1D4ED8" stroke-width="4"/><rect x="14" y="0" width="82" height="30" rx="6" fill="#1E3A8A"/><text x="55" y="22" text-anchor="middle" font-size="18" fill="#86EFAC" font-family="Arial" font-weight="800">🪙</text>'+[0,1,2].map(i=>'<rect x="'+(14+i*30)+'" y="44" width="22" height="14" rx="3" fill="#DBEAFE"/>').join('')+'</g>'+
+     '<g transform="translate(80 200)"><path d="M0 0h90l-10 50H10z" fill="#FB923C" stroke="#C2410C" stroke-width="4"/><path d="M20 0q25-40 50 0" fill="none" stroke="#C2410C" stroke-width="5"/></g></g>';
+  return s;
+},
+school:()=>{
+  let s=hWF('#ECFEFF','#CFFAFE','<pattern id="hpt" width="70" height="70" patternUnits="userSpaceOnUse"><text x="10" y="30" font-size="18" fill="#A5F3FC">أ</text><text x="40" y="60" font-size="16" fill="#A5F3FC">1</text></pattern>',hPlanks(),'#0891B2');
+  // board frame (canvas sits on top)
+  s+='<rect x="250" y="-150" width="600" height="330" rx="14" fill="#92400E"/><rect x="266" y="-134" width="568" height="298" rx="6" fill="#14532D"/><rect x="300" y="180" width="500" height="16" rx="6" fill="#B45309"/>';
+  // alphabet strip
+  s+='<g>'+['أ','ب','ت','ث','ج','ح','خ'].map((l,i)=>'<rect x="'+(40+i*0)+'" y="'+(-160+i*52)+'" width="0" height="0"/>').join('')+'</g>';
+  // clock + flag of colours
+  s+='<circle cx="960" cy="-120" r="44" fill="#fff" stroke="#0891B2" stroke-width="7"/><path d="M960 -120v-26M960 -120l18 10" stroke="#164E63" stroke-width="5" stroke-linecap="round"/>';
+  // desks
+  for(const x of [140,520,900]){s+='<g><rect x="'+(x-90)+'" y="380" width="180" height="20" rx="6" fill="#F59E0B"/><rect x="'+(x-80)+'" y="400" width="14" height="110" fill="#B45309"/><rect x="'+(x+66)+'" y="400" width="14" height="110" fill="#B45309"/><rect x="'+(x-40)+'" y="364" width="50" height="16" rx="3" fill="#fff" stroke="#93C5FD" stroke-width="3"/><path d="M'+(x+20)+' 376l30-12" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/></g>';}
+  // school bag
+  s+='<g transform="translate(990 470)"><rect x="-44" y="-70" width="88" height="96" rx="22" fill="#EC4899" stroke="#9D174D" stroke-width="4"/><rect x="-30" y="-30" width="60" height="40" rx="10" fill="#F9A8D4" stroke="#9D174D" stroke-width="3"/><path d="M-26 -70q26-40 52 0" fill="none" stroke="#9D174D" stroke-width="6"/></g>';
+  return s;
+},
+grandma:()=>{
+  let s=hWF('#FFF1F2','#FFE4E6','<pattern id="hpt" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 18c-6-8-18-2-12 8l12 10 12-10c6-10-6-16-12-8z" fill="#FECDD3" opacity=".6"/></pattern>',hPlanks(),'#E11D48');
+  s+=hWin(450,-150)+hFrame(150,-120,110,90,'<circle cx="205" cy="-75" r="30" fill="#FCD9B6"/><path d="M180 -86q25-30 50 0" fill="#E5E7EB"/>')+hFrame(290,-110,90,110,'<path d="M300 -10l20-40 16 24 12-14 22 30z" fill="#4ADE80"/>');
+  // armchair
+  s+='<g><rect x="80" y="300" width="260" height="210" rx="40" fill="#A78BFA" stroke="#6D28D9" stroke-width="5"/><rect x="60" y="360" width="60" height="150" rx="26" fill="#8B5CF6" stroke="#6D28D9" stroke-width="5"/><rect x="300" y="360" width="60" height="150" rx="26" fill="#8B5CF6" stroke="#6D28D9" stroke-width="5"/><rect x="110" y="410" width="200" height="60" rx="20" fill="#C4B5FD"/></g>';
+  s+='<g transform="translate(210 220)">'+grandmaSVG()+'</g>';
+  // knitting basket
+  s+='<g><path d="M380 500l10-60h90l10 60z" fill="#D97706"/><circle cx="410" cy="436" r="18" fill="#F472B6"/><circle cx="446" cy="430" r="16" fill="#38BDF8"/><path d="M420 420l30-40M440 418l-10-44" stroke="#94A3B8" stroke-width="4"/></g>';
+  // table with cake
+  s+='<g><ellipse cx="860" cy="610" rx="160" ry="16" fill="#000" opacity=".07"/><rect x="720" y="420" width="280" height="22" rx="10" fill="#F59E0B"/><rect x="740" y="442" width="16" height="140" rx="6" fill="#D97706"/><rect x="964" y="442" width="16" height="140" rx="6" fill="#D97706"/><ellipse cx="860" cy="420" rx="120" ry="12" fill="#fff"/>'+
+     (H.cakeEaten?'<ellipse cx="860" cy="414" rx="70" ry="10" fill="#E5E7EB"/>':'<g><rect x="800" y="350" width="120" height="64" rx="12" fill="#FBCFE8" stroke="#DB2777" stroke-width="4"/><path d="M800 370q15 14 30 0t30 0 30 0 30 0" fill="none" stroke="#fff" stroke-width="7"/><rect x="852" y="318" width="8" height="32" rx="3" fill="#38BDF8"/><path d="M856 300q8 10 0 18-8-8 0-18z" fill="#F59E0B"/></g>')+
+     '<path d="M760 418l12-36h30l12 36z" fill="#fff" stroke="#93C5FD" stroke-width="3"/></g>';
+  // sleeping cat on rug
+  s+='<ellipse cx="560" cy="610" rx="150" ry="34" fill="#FDA4AF"/><g transform="translate(560 586)"><ellipse cx="0" cy="0" rx="46" ry="26" fill="#9CA3AF"/><circle cx="-38" cy="-12" r="20" fill="#9CA3AF"/><path d="M-52 -26l4-18 10 12M-30 -30l6-16 6 14" fill="#9CA3AF"/><path d="M-46 -12q4 3 8 0M-34 -12q4 3 8 0" stroke="#374151" stroke-width="2.5" fill="none"/><path d="M40 8q30 4 20-20" stroke="#9CA3AF" stroke-width="10" fill="none" stroke-linecap="round"/></g>';
+  return s;
+}});
+Object.assign(HEXTRA,{
+  kitchen:()=>{
+    const st=stock();const ks=Object.keys(SHOP).filter(k=>(st[k]||0)>0).slice(0,4);if(!ks.length)return '';
+    let h='<div class="h-basket" style="'+hbox(70,150,300,30)+'">من الدكانة</div>';
+    ks.forEach((k,i)=>{h+='<div class="h-item" data-drag="food" data-k="'+k+'" style="'+hp(110+i*72,246)+';width:'+(62/VBX*100)+'%">'+sized(LIB[SHOP[k][1]].svg,'100%')+'<span class="h-price free">×'+st[k]+'</span></div>';});
+    return h;
+  },
+  shop:()=>{
+    const ks=Object.keys(SHOP);const sl=[[640,150],[790,150],[940,150],[640,310],[790,310],[940,310]];
+    let h=ks.map((k,i)=>'<div class="h-item" data-drag="buy" data-k="'+k+'" style="'+hp(sl[i][0],sl[i][1])+';width:'+(96/VBX*100)+'%">'+sized(LIB[SHOP[k][1]].svg,'100%')+'<span class="h-price">'+SHOP[k][2]+' 🪙</span></div>').join('');
+    h+='<div class="h-cart" style="'+hbox(70,190,110,70)+'"></div>';
+    return h;
+  },
+  school:()=>{
+    let h='<canvas class="h-board" id="hBoard" width="1136" height="596" style="'+hbox(266,-134,568,298)+'"></canvas>';
+    h+='<div class="h-chalk" style="'+hp(550,175)+'">'+['#FFFFFF','#FDE047','#F472B6','#7DD3FC','#86EFAC'].map(c=>'<button data-act="hChalk" data-v="'+c+'" class="'+((ui.chalk||'#FFFFFF')===c?'on':'')+'" style="background:'+c+'" aria-label="لون"></button>').join('')+'<button data-act="hErase" class="er" aria-label="امسحي">🧽</button></div>';
+    h+='<div class="h-abc" style="'+hbox(20,-170,200,500)+'">'+['أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س'].map(l=>'<button data-act="hLetter" data-v="'+l+'">'+l+'</button>').join('')+'</div>';
+    h+='<button class="h-hot" data-act="hBag" aria-label="الشنطة" style="'+hbox(940,380,100,110)+'"></button>';
+    return h;
+  },
+  grandma:()=>'<button class="h-hot" data-act="hGranny" aria-label="ستّي" style="'+hbox(110,90,200,320)+'"></button><button class="h-hot" data-act="hCake" aria-label="الكعكة" style="'+hbox(790,290,140,130)+'"></button><button class="h-hot" data-act="hCatG" aria-label="القطة" style="'+hbox(500,550,120,70)+'"></button>'
+});
+Object.assign(HTIP,{shop:'👆 اسحبي إشي من الرفوف لعند صاحبتك حتى تشتريه بالقروش 🪙، وبيروح عالبرّاد',school:'👆 اكتبي على اللوح بإصبعك، واكبسي على الحروف لتسمعيها',grandma:'👆 اسحبيها لعند ستّها لتحضنها، واكبسي على الكعكة'});
+Object.assign(HDROP,{
+  school:(x,y)=>{for(const dx of [140,520,900])if(Math.abs(x-dx)<110&&y>330&&y<560){H.at={room:'school',xy:[dx,400],cls:''};hAnim('h-land',500,'happy');hSay('أنا جاهزة للدرس! ✏️','');render();return true;}return false;},
+  grandma:(x,y)=>{if(x>60&&x<380&&y<600){H.at={room:'grandma',xy:[370,630],cls:''};hAnim('h-jump',900,'laugh');hSay('ستّي! اشتقتلك 💜','تعالي لحضني يا حبيبتي');earnCoins('granny',3);petAction('tickle');render();return true;}return false;}
+});
+/* buying */
+document.addEventListener('pointerup',e=>{
+  const d=H.drag;if(!d||d.kind!=='buy')return;
+  H.drag=null;e.stopImmediatePropagation();
+  if(!d.moved){const g=SHOP[d.k];hSay(g[0]+': '+g[2]+' 🪙','اسحبيها لعند صاحبتك حتى تشتريها',false);render();return flushRender();}
+  const o=$('#house .h-owl');const c=$('#house .h-cart');const hit=el=>{if(!el)return false;const r=el.getBoundingClientRect();return e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-30&&e.clientY<r.bottom+30;};
+  if(hit(o)||hit(c))hBuy(d.k);else render();
+  flushRender();
+},true);
+function hBuy(k){
+  const g=SHOP[k];if(coins()<g[2]){hSay('ناقصك '+(g[2]-coins())+' 🪙','اسقي الزرع واعتني بصاحبتك لتجمعي قروش');render();return;}
+  mutate(s=>{s.pet=s.pet||{};if((s.pet.coins||0)<g[2])return;s.pet.coins-=g[2];const f=Object.assign({},s.pet.fridge||{});f[k]=(f[k]||0)+1;s.pet.fridge=f;});
+  hAnim('h-jump',800,'laugh');hSay('اشترينا '+g[0]+'! 🛍️','حطّيناها بالبرّاد');chime('tap');render();
+}
+/* eating shop goods in the kitchen */
+const __hFeed0=hFeed;
+hFeed=function(k){
+  if(!SHOP[k])return __hFeed0(k);
+  const g=SHOP[k];if(!(stock()[k]>0))return;
+  if(petNow(S).food>=95&&g[3]>5){hSay('شبعانة! 😅','خلّيها لبعدين');render();return;}
+  const now=Date.now();
+  mutate(s=>{const f=Object.assign({},s.pet.fridge||{});if(!(f[k]>0))return;f[k]--;if(!f[k])delete f[k];s.pet.fridge=f;const p=petNow(s);s.pet.food=clamp(p.food+g[3]);s.pet.foodAt=now;s.pet.joy=clamp(p.joy+g[4]);s.pet.joyAt=now;});
+  hAnim('h-eat',1400,'laugh');hSay('ممم! '+g[0]+'! 😋','من الدكانة');chime('tap');
+};
+/* coins in the HUD */
+const __rp=renderPet;
+renderPet=function(){return __rp().replace('<div class="h-need gems">','<div class="h-need coins" title="قروش اللعبة"><span>🪙</span><b>'+coins()+'</b></div><div class="h-need gems">');};
+/* school board drawing */
+function setupBoard(){
+  const cv=$('#hBoard');if(!cv||cv.dataset.on)return;cv.dataset.on='1';const ctx=cv.getContext('2d');
+  const redraw=()=>{ctx.clearRect(0,0,cv.width,cv.height);ctx.lineCap='round';ctx.lineJoin='round';for(const st of (ui.board||[])){ctx.strokeStyle=st.c;ctx.lineWidth=12;ctx.beginPath();st.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();}};
+  redraw();let cur=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height];};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cv.setPointerCapture(e.pointerId);cur={c:ui.chalk||'#FFFFFF',p:[pt(e)]};ui.board=(ui.board||[]).concat([cur]);H.drawing=true;});
+  cv.addEventListener('pointermove',e=>{if(!cur)return;cur.p.push(pt(e));const p=cur.p;ctx.strokeStyle=cur.c;ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p[p.length-2][0],p[p.length-2][1]);ctx.lineTo(p[p.length-1][0],p[p.length-1][1]);ctx.stroke();});
+  const end=()=>{if(cur){cur=null;H.drawing=false;if(ui.board.length%4===1)hSay('شو حلو! 🎨','',false);flushRender();}};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+}
+const __render1=render;
+render=function(){if(H.drawing){H.pending=true;return;}__render1();if(ui.view==='pet'){if((ui.room||'bed')==='school')setupBoard();const on=document.querySelector('.h-rooms .on'),row=document.querySelector('.h-rooms');if(on&&row&&row.scrollWidth>row.clientWidth){row.scrollLeft=on.offsetLeft-row.clientWidth/2+on.offsetWidth/2;}}};
+const GRANNY=[['يا هلا بحبيبة ستّها! 🥰',''],['شو عملتِ بالمدرسة اليوم؟ 📚',''],['ستّك بتحبك قد البحر 🌊',''],['تعالي أحكيلك قصة… 📖','كان يا ما كان، في بومة زغيرة بتحب تتعلم'],['كلي من الكعكة، عملتها إلك 🎂','']];
+Object.assign(A,{
+  hShop:()=>{A.hRoom({v:'shop'});},
+  hChalk:d=>{ui.chalk=d.v;document.querySelectorAll('.h-chalk button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));chime('tap');},
+  hErase:()=>{ui.board=[];const cv=$('#hBoard');if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);hSay('لوح نضيف! ✨','',false);render();},
+  hLetter:d=>{speak(d.v);hAnim('h-jump',700,'happy');hSay(d.v,'',false,1500);render();},
+  hBag:()=>{let msg='شنطتي جاهزة للمدرسة! 🎒',sub='';try{const k=bagTarget(S)||bagNext(S);if(k){const sj=bagSubjects(S,k);if(sj.length){msg='بكرة عندك: 📚';sub=sj.join('، ');}}}catch(e){}hSay(msg,sub,true,5000);render();},
+  hGranny:()=>{const g=GRANNY[Math.floor(Math.random()*GRANNY.length)];hSay(g[0],g[1],true,5000);const gr=$('#house .h-granny');if(gr){gr.classList.remove('wave');void gr.getBoundingClientRect();gr.classList.add('wave');}render();},
+  hCake:()=>{if(H.cakeEaten){hSay('خلصت الكعكة 😋','ستّك رح تعمل وحدة تانية قريباً',false);render();return;}H.cakeEaten=true;const now=Date.now();
+    mutate(s=>{const p=petNow(s);s.pet.food=clamp(p.food+20);s.pet.foodAt=now;s.pet.joy=clamp(p.joy+10);s.pet.joyAt=now;});
+    hAnim('h-eat',1400,'laugh');hSay('كعكة ستّي أطيب كعكة! 🎂','');chime('tap');render();setTimeout(()=>{H.cakeEaten=false;},60*60000);},
+  hCatG:()=>{hSay('ششش… القطة نايمة 😴🐱','',false);render();}
+});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
