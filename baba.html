@@ -2020,10 +2020,13 @@ function cleanLineArt(file){
     ax.putImageData(d,0,0);
     if(x1<0){x0=0;y0=0;x1=iw-1;y1=ih-1;}
     // ignore a frame touching the photo border? keep it: it is part of the drawing
-    const bw=x1-x0+1,bh=y1-y0+1;const W=1024,pad=Math.round(W*.03);
-    const c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W);
-    x.imageSmoothingQuality='high';const s=Math.min((W-2*pad)/bw,(W-2*pad)/bh);const w=bw*s,h=bh*s;
-    x.drawImage(a,x0,y0,bw,bh,(W-w)/2,(W-h)/2,w,h);res(c.toDataURL('image/png'));};im.src=fr.result;};fr.readAsDataURL(file);});
+    // no margin: the picture touches the edges, so lines that reach the paper edge still close their shapes.
+    // if the picture is not square, the empty side bands are a soft grey that counts as a wall (colour can't leak there)
+    const bw=x1-x0+1,bh=y1-y0+1;const W=1024;
+    const c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');
+    const s=Math.min(W/bw,W/bh);const w=Math.round(bw*s),h=Math.round(bh*s),dx=Math.floor((W-w)/2),dy=Math.floor((W-h)/2);
+    x.fillStyle='#9F98BD';x.fillRect(0,0,W,W);x.fillStyle='#fff';x.fillRect(dx,dy,w,h);
+    x.imageSmoothingQuality='high';x.drawImage(a,x0,y0,bw,bh,dx,dy,w,h);res(c.toDataURL('image/png'));};im.src=fr.result;};fr.readAsDataURL(file);});
 }
 function pPages(){
   const ps=S.cpages||[];
