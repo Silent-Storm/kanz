@@ -569,6 +569,8 @@ html:has(.pin-wrap),html:has(.pin-wrap) body{background:var(--ink)!important}
 .bag-ed{background:#FFFBEB;border-radius:14px;padding:10px;margin-top:8px}
 .bag-days button{min-width:64px}
 
+.bag-subs span i{font-style:normal;background:var(--violet);color:#fff;border-radius:7px;padding:0 5px;font-size:11px;margin-inline-start:2px}
+
 </style>
 </head>
 <body>
@@ -2630,7 +2632,7 @@ function bagCard(){
   const ch=S.bagCheck&&S.bagCheck.d===k?S.bagCheck.items:[];
   const n=(S.bag.lessons[wd(k)]||[]).length;
   let h='<div class="card bag-card"><div class="bag-head"><span class="bag-ic">🎒</span><div style="flex:1"><b>حقيبة '+dayWord(k)+'</b><p>'+DAYS_FULL[wd(k)]+' · '+n+' حصص</p></div>'+(S.bag.gems?'<span class="pts">'+gem(16)+'+'+S.bag.gems+'</span>':'')+'</div>'+
-    '<div class="bag-subs">'+subs.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
+    '<div class="bag-subs">'+subs.map(x=>{const c=(S.bag.lessons[wd(k)]||[]).filter(y=>y===x).length;return '<span>'+esc(x)+(c>1?' <i dir="ltr">×'+c+'</i>':'')+'</span>';}).join('')+'</div>';
   if(st==='done')return h+'<div class="bag-ok">✓ الشنطة جاهزة، برافو!</div></div>';
   if(st==='pending')return h+'<div class="bag-wait">بابا رح يشوف الشنطة</div></div>';
   h+='<div class="bag-items">'+items.map(x=>{const on=ch.includes(x);return '<button class="bag-it tap'+(on?' on':'')+'" data-act="bagTick" data-v="'+esc(x)+'"><span class="be">'+bagEmo(x)+'</span><span class="bt">'+esc(x)+'</span><span class="bc">'+(on?ic('check',18,3):'')+'</span></button>';}).join('')+'</div>';
