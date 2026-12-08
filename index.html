@@ -658,6 +658,38 @@ html:has(.pin-wrap),html:has(.pin-wrap) body{background:var(--ink)!important}
   .h-tip{display:none}
   .h-stage{width:min(100%,calc((100dvh - 96px)*1.2644))}
 }
+/* v12 البلكونة والشارع والحديقة */
+.h-door{font-style:normal;font-size:16px;display:flex;align-items:center;opacity:.6;padding:0 2px}
+.h-rooms button b{white-space:nowrap}
+.h-owl>svg,.h-owl>.fm{transform:translate(var(--lx,0),var(--ly,0)) rotate(var(--lr,0));transition:transform .25s ease-out}
+.buddy .tap>svg{transform:translate(var(--lx,0),var(--ly,0)) rotate(var(--lr,0));transition:transform .25s ease-out}
+.blink .zzs{display:none}.blink .slp{animation:none}
+.h-owl.far{width:14%}
+.h-owl.sliding{transform:translate(-50%,-100%) rotate(28deg)}
+.h-cloud{animation:cloud 30s linear infinite alternate}.h-cloud.c2{animation-duration:40s}
+@keyframes cloud{to{transform:translateX(120px)}}
+.h-cars{position:absolute;inset:0;pointer-events:none;z-index:2}
+.h-car{position:absolute;left:0;transform:translate(-110%,-30%);animation:driveR 7s linear infinite}
+.h-car.b{animation:driveL 9s linear infinite;animation-delay:-3s}
+.h-car.c{animation-delay:-4s}
+.h-cars.stop .h-car{animation-play-state:paused}
+@keyframes driveR{from{left:0;transform:translate(-110%,-30%)}to{left:100%;transform:translate(10%,-30%)}}
+@keyframes driveL{from{left:100%;transform:translate(10%,-30%)}to{left:0;transform:translate(-110%,-30%)}}
+.h-cat{position:absolute;transform:translate(-50%,-100%);font-size:clamp(22px,4vw,42px);background:transparent;z-index:2}
+.h-bird{position:absolute;transform:translate(-50%,-100%) scaleX(-1);font-size:clamp(20px,3.4vw,36px);pointer-events:none;z-index:2;transition:all 1s ease}
+.h-bird.away{transform:translate(400%,-600%) scaleX(-1);opacity:0}
+.h-laundry.flap,.h-flowers.flap{animation:flap .7s ease 2;transform-origin:50% 0;transform-box:fill-box}
+@keyframes flap{25%{transform:skewX(8deg)}75%{transform:skewX(-8deg)}}
+.h-swing{position:absolute;z-index:3;transform-origin:50% 0;pointer-events:none}
+.h-swing.go{animation:swing 1.6s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-18deg)}}
+.h-swinger{position:absolute;bottom:4%;left:50%;width:120%;transform:translateX(-50%)}
+.h-swinger svg{display:block;width:100%;height:auto}
+.h-fly{position:absolute;top:30%;left:20%;font-size:clamp(18px,3vw,30px);pointer-events:none;animation:fly 9s ease-in-out infinite;z-index:2}
+.h-fly.f2{top:40%;left:70%;animation-duration:11s;animation-delay:-4s}
+@keyframes fly{0%,100%{transform:translate(0,0)}25%{transform:translate(80px,-40px)}50%{transform:translate(160px,10px)}75%{transform:translate(60px,30px)}}
+.h-owl.on-swing{visibility:hidden}
+body.kid{overflow-x:hidden}html:has(body.kid){overflow-x:hidden}
 
 </style>
 </head>
@@ -3104,15 +3136,17 @@ function renderPet(){
   if(room==='living'){
     L+='<button class="h-hot" data-act="hTv" aria-label="التلفزيون" style="'+hbox(80,170,250,170)+'"></button><button class="h-hot" data-act="hBook" aria-label="قصة" style="'+hbox(930,110,150,390)+'"></button><button class="h-hot" data-act="hPlant" aria-label="النبتة" style="'+hbox(320,300,110,200)+'"></button>';
   }
+  if(window.HEXTRA&&HEXTRA[room])L+=HEXTRA[room]();
   const lying=H.sleeping&&room==='bed',inTub=H.bathing&&room==='bath';
-  const owlXY=lying?[905,470]:inTub?[835,505]:pos;
-  const owl='<div class="h-owl'+(H.anim?' '+H.anim:'')+(lying?' lying':'')+'" data-drag="owl" style="'+hp(owlXY[0],owlXY[1])+'">'+charSvg(S.character,'100%',undefined,mood)+'</div>';
+  const owlXY=lying?[905,470]:inTub?[835,505]:(H.at&&H.at.room===room?H.at.xy:pos);
+  const owl='<div class="h-owl'+(H.anim?' '+H.anim:'')+(lying?' lying':'')+(H.at&&H.at.room===room&&H.at.cls?' '+H.at.cls:'')+'" data-drag="owl" style="'+hp(owlXY[0],owlXY[1])+'">'+charSvg(S.character,'100%',undefined,mood)+'</div>';
   const bub=H.bub&&H.bubUntil>Date.now()?'<div class="h-bub" style="'+hp(Math.max(190,Math.min(900,owlXY[0])),Math.max(-60,owlXY[1]-250))+'"><b>'+H.bub[0]+'</b>'+(H.bub[1]?'<span>'+H.bub[1]+'</span>':'')+'</div>':'';
-  const hud='<div class="h-hud"><div class="h-rooms">'+HOUSE.map(r=>'<button data-act="hRoom" data-v="'+r[0]+'" class="'+(r[0]===room?'on':'')+'"><span>'+r[1]+'</span><b>'+r[2]+'</b></button>').join('')+'</div>'+
+  const hud='<div class="h-hud"><div class="h-rooms">'+HOUSE.map(r=>(r[0]==='street'?'<i class="h-door">🚪</i>':'')+'<button data-act="hRoom" data-v="'+r[0]+'" class="'+(r[0]===room?'on':'')+'" aria-label="'+r[2]+'"><span>'+r[1]+'</span>'+(r[0]===room?'<b>'+r[2]+'</b>':'')+'</button>').join('')+'</div>'+
     '<div class="h-needs">'+hNeeds().map(n=>'<div class="h-need"><span>'+n[0]+'</span><div><b>'+n[1]+'</b><i><u style="width:'+n[2]+'%;background:'+n[3]+'"></u></i></div></div>').join('')+'<div class="h-need gems">'+gem(18)+'<b>'+available(S)+'</b></div></div></div>';
-  const tip={kitchen:'👆 اسحبي الأكل من البرّاد لتمّ '+esc(nm),bed:'👆 اسحبي إكسسوار لراسها، أو اسحبيها على السرير لتنام',bath:'👆 اسحبيها للبانيو، أو اسحبي الفرشاية لتمّها',living:'👆 اكبسي على التلفزيون والقصص، أو اسحبيها على الكنباية'}[room];
+  const tip=(window.HTIP&&HTIP[room])||{kitchen:'👆 اسحبي الأكل من البرّاد لتمّ '+esc(nm),bed:'👆 اسحبي إكسسوار لراسها، أو اسحبيها على السرير لتنام',bath:'👆 اسحبيها للبانيو، أو اسحبي الفرشاية لتمّها',living:'👆 اكبسي على التلفزيون والقصص، أو اسحبيها على الكنباية'}[room];
   const dark=room==='bed'&&ui.lampOff?'<div class="h-dark"></div>':'';
-  return '<main class="screen house-screen"><div class="house" id="house"><div class="h-stage'+(H.slide?' slide-'+H.slide:'')+'" style="aspect-ratio:1100/'+VBH+'"><svg class="h-bg" viewBox="0 -210 1100 '+VBH+'" preserveAspectRatio="none" aria-hidden="true">'+HROOM[room]()+'</svg>'+
+  const sl=H.slide;H.slide='';
+  return '<main class="screen house-screen"><div class="house" id="house"><div class="h-stage'+(sl?' slide-'+sl:'')+'" style="aspect-ratio:1100/'+VBH+'"><svg class="h-bg" viewBox="0 -210 1100 '+VBH+'" preserveAspectRatio="none" aria-hidden="true">'+HROOM[room]()+'</svg>'+
     L+owl+(inTub?hFrontBath():room==='bath'?hFrontBath():'')+dark+bub+'</div>'+
     '<div class="h-edge l" id="hEdgeL"></div><div class="h-edge r" id="hEdgeR"></div>'+hud+'<div class="h-tip">'+tip+'</div></div></main>';
 }
@@ -3140,7 +3174,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointermove',e=>{
   const d=H.drag;if(!d)return;
   if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8)return;
-  if(!d.moved){d.moved=true;d.el.classList.add('dragging');if(d.kind==='owl'){H.sleeping=false;H.bathing=false;}}
+  if(!d.moved){d.moved=true;d.el.classList.add('dragging');if(d.kind==='owl'){H.sleeping=false;H.bathing=false;H.at=null;}}
   const b=boxRect();if(!b)return;
   const cx=Math.max(b.left,Math.min(b.right,e.clientX-d.ox)),cy=Math.max(b.top+40,Math.min(b.bottom,e.clientY-d.oy));
   d.el.style.left=((cx-b.left)/b.width*100)+'%';d.el.style.top=((cy-b.top)/b.height*100)+'%';
@@ -3162,6 +3196,7 @@ function hEnd(e){
     const yy=Math.max(470,Math.min(VBH>900?900:640,y));ui.owlAt=ui.owlAt||{};
     if(room==='bed'&&x>740&&x<1030&&y<560){H.sleeping=true;hAnim('',10);hSay('تصبحي على خير… 😴','اكبسي عليّ لأصحى');render();return flushRender();}
     if(room==='bath'&&x>600&&x<1070&&y<580){H.bathing=true;hAnim('h-wiggle',900,'laugh');hSay('بلبلبل! 🫧','صرت نظيفة ولمّاعة!');hClean(30);render();return flushRender();}
+    if(window.HDROP&&HDROP[room]&&HDROP[room](x,y))return flushRender();
     if(room==='living'&&x>430&&x<850&&y<560){ui.owlAt.living=[Math.max(470,Math.min(810,x)),470];hAnim('h-sit',900);hSay('آخ، مريحة! 🛋️','');render();return flushRender();}
     ui.owlAt[room]=[Math.max(60,Math.min(1040,x)),yy];hAnim('h-land',500);render();return flushRender();
   }
@@ -3175,9 +3210,9 @@ function hEnd(e){
 document.addEventListener('pointerup',hEnd);document.addEventListener('pointercancel',e=>{H.drag=null;clearTimeout(H.edgeT);render();});
 function hGoRoom(room,side){
   if(!H.drag)return;H.drag=null;H.edgeT=null;
-  ui.room=room;ui.owlAt=ui.owlAt||{};ui.owlAt[room]=OWL_HOME[room].slice();H.slide=side;H.sleeping=false;H.bathing=false;
+  ui.room=room;ui.owlAt=ui.owlAt||{};ui.owlAt[room]=OWL_HOME[room].slice();H.slide=side;H.sleeping=false;H.bathing=false;H.at=null;
   hSay({bed:'غرفتي! 💜',bath:'وقت الحمّام! 🛁',living:'الصالون! 📺',kitchen:'المطبخ! 😋'}[room],'',true,2200);
-  if(navigator.vibrate)navigator.vibrate(20);render();setTimeout(()=>{H.slide='';},450);
+  if(navigator.vibrate)navigator.vibrate(20);render();
 }
 function flushRender(){if(H.pending){H.pending=false;render();}}
 /* ---- actions ---- */
@@ -3195,7 +3230,7 @@ function hFeed(k){
 function hClean(n){const now=Date.now();mutate(s=>{s.pet=s.pet||{};s.pet.clean=Math.min(100,cleanNow(s)+n);s.pet.cleanAt=now;});}
 const FACTS=['البومة بتقدر تلف راسها لورا تقريباً كلّه! 🦉','النحلة بتعمل العسل من الورد 🐝','القمر بيضوي لأنه بيعكس ضو الشمس 🌙','الزرافة لسانها أزرق! 🦒','الفيل ما بيقدر ينط 🐘','الأخطبوط إله 3 قلوب! 🐙','قوس قزح فيه 7 ألوان 🌈','النملة بتحمل أتقل من وزنها بكتير 🐜','الدلفين بينام وعين وحدة مفتوحة 🐬','الفراشة بتذوق بإجريها! 🦋'];
 Object.assign(A,{
-  hRoom:d=>{if(d.v===ui.room)return;const i0=HOUSE.findIndex(r=>r[0]===(ui.room||'bed')),i1=HOUSE.findIndex(r=>r[0]===d.v);H.slide=i1>i0?'l':'r';ui.room=d.v;H.sleeping=false;H.bathing=false;render();setTimeout(()=>{H.slide='';},450);chime('tap');},
+  hRoom:d=>{if(d.v===ui.room)return;const i0=HOUSE.findIndex(r=>r[0]===(ui.room||'bed')),i1=HOUSE.findIndex(r=>r[0]===d.v);H.slide=i1>i0?'l':'r';ui.room=d.v;H.sleeping=false;H.bathing=false;H.at=null;render();chime('tap');},
   hLamp:()=>{ui.lampOff=!ui.lampOff;render();chime('tap');if(ui.lampOff)hSay('صار الضو خفيف 🌙','');},
   hToys:()=>{petAction('ball');hAnim('h-jump',1000,'laugh');hSay('يلّا نلعب! 🧸','');render();},
   hTv:()=>{ui.tv=((ui.tv||0)+1)%4;render();chime('tap');if(ui.tv===3)hSay('سكّرنا التلفزيون 📺','');else{hAnim('h-wiggle',800,'laugh');hSay(['كرتون! 🎈','فضاء! 🚀','بحر! 🐠'][ui.tv],'');}},
@@ -3249,6 +3284,169 @@ A.done=(d,el)=>{
 };
 const __buddy0=A.buddy;
 A.buddy=(d,el)=>{__buddy0(d,el);setTimeout(()=>{const t=$('.buddy .tap');if(t){t.classList.add(['b-jump','b-spin','b-wiggle'][Math.floor(Math.random()*3)]);}},30);};
+
+/* =================== المرحلة 2: البلكونة، الشارع، الحديقة + رمش ونظرة =================== */
+HOUSE.push(['balcony','🪴','البلكونة'],['street','🚦','الشارع'],['garden','🌳','الحديقة']);
+Object.assign(OWL_HOME,{balcony:[560,610],street:[300,630],garden:[560,630]});
+function skyCity(){
+  let s='<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#E0F2FE"/></linearGradient></defs><rect y="-210" width="1100" height="1500" fill="url(#hsky)"/>';
+  s+='<g class="h-cloud"><ellipse cx="180" cy="-120" rx="70" ry="26" fill="#fff"/><ellipse cx="230" cy="-138" rx="46" ry="30" fill="#fff"/></g><g class="h-cloud c2"><ellipse cx="820" cy="-90" rx="80" ry="26" fill="#fff"/><ellipse cx="770" cy="-110" rx="44" ry="28" fill="#fff"/></g><circle cx="980" cy="-130" r="44" fill="#FDE047"/>';
+  return s;
+}
+function bldg(x,w,h,col){let s='<rect x="'+x+'" y="'+(330-h)+'" width="'+w+'" height="'+h+'" rx="6" fill="'+col+'"/>';for(let yy=330-h+20;yy<300;yy+=46)for(let xx=x+14;xx<x+w-26;xx+=40)s+='<rect x="'+xx+'" y="'+yy+'" width="22" height="26" rx="4" fill="#FEF9C3" opacity=".9"/>';return s;}
+function plantSVG(x,lvl,col){
+  let s='<path d="M'+(x-44)+' 500l10 74h68l10-74z" fill="#F97316" stroke="#C2410C" stroke-width="4"/><rect x="'+(x-50)+'" y="492" width="100" height="16" rx="6" fill="#FB923C" stroke="#C2410C" stroke-width="4"/>';
+  const top=[478,430,370,330][lvl];
+  s+='<path d="M'+x+' 494V'+top+'" stroke="#16A34A" stroke-width="6" stroke-linecap="round"/>';
+  if(lvl>=1)s+='<ellipse cx="'+(x-16)+'" cy="'+(top+40)+'" rx="18" ry="9" fill="#4ADE80" transform="rotate(-30 '+(x-16)+' '+(top+40)+')"/><ellipse cx="'+(x+16)+'" cy="'+(top+52)+'" rx="18" ry="9" fill="#4ADE80" transform="rotate(30 '+(x+16)+' '+(top+52)+')"/>';
+  if(lvl>=2)s+='<ellipse cx="'+(x-18)+'" cy="'+(top+90)+'" rx="22" ry="10" fill="#22C55E" transform="rotate(-25 '+(x-18)+' '+(top+90)+')"/><ellipse cx="'+(x+18)+'" cy="'+(top+100)+'" rx="22" ry="10" fill="#22C55E" transform="rotate(25 '+(x+18)+' '+(top+100)+')"/>';
+  if(lvl===0)s+='<ellipse cx="'+(x-8)+'" cy="'+(top-4)+'" rx="9" ry="5" fill="#4ADE80"/><ellipse cx="'+(x+8)+'" cy="'+(top-4)+'" rx="9" ry="5" fill="#4ADE80"/>';
+  else if(lvl<3)s+='<circle cx="'+x+'" cy="'+(top-6)+'" r="10" fill="#86EFAC"/>';
+  else s+=[0,72,144,216,288].map(a=>'<ellipse cx="'+x+'" cy="'+(top-26)+'" rx="12" ry="18" fill="'+col+'" transform="rotate('+a+' '+x+' '+(top-8)+')"/>').join('')+'<circle cx="'+x+'" cy="'+(top-8)+'" r="11" fill="#FDE047"/>';
+  return s;
+}
+function plantsNow(){const p=(S.pet&&S.pet.plants)||[0,0,0];return [0,1,2].map(i=>Math.max(0,Math.min(3,p[i]||0)));}
+Object.assign(HROOM,{
+balcony:()=>{
+  let s=skyCity()+bldg(40,160,300,'#A5B4FC')+bldg(220,130,220,'#FBCFE8')+bldg(370,180,340,'#C4B5FD')+bldg(570,140,250,'#99F6E4')+bldg(730,170,310,'#FDE68A')+bldg(920,150,260,'#FCA5A5');
+  s+='<rect y="330" width="1100" height="1200" fill="#E0E7FF"/>';for(let r=0;r<34;r++)for(let c=0;c<14;c++)s+='<rect x="'+(c*80)+'" y="'+(500+r*40)+'" width="80" height="40" fill="'+((r+c)%2?'#FECACA':'#FEE2E2')+'"/>';
+  s+='<rect y="330" width="1100" height="16" rx="6" fill="#7C3AED"/>';for(let x=20;x<1100;x+=60)s+='<rect x="'+x+'" y="346" width="10" height="154" fill="#8B5CF6"/>';s+='<rect y="488" width="1100" height="14" fill="#7C3AED"/>';
+  s+='<path d="M0 -40q550 90 1100 0" fill="none" stroke="#64748B" stroke-width="3"/>';
+  s+='<g class="h-laundry"><path d="M240 -14h70l-6 90h-58z" fill="#F472B6"/><path d="M420 4h60v70h-60z" fill="#38BDF8"/><path d="M430 74v30M470 74v30" stroke="#38BDF8" stroke-width="14"/><path d="M640 6l40-6 40 6-8 80h-64z" fill="#FDE047"/><path d="M820 -8h60v60h-60z" fill="#4ADE80"/></g>';
+  const p=plantsNow();s+=plantSVG(170,p[0],'#F472B6')+plantSVG(330,p[1],'#A78BFA')+plantSVG(880,p[2],'#FB923C');
+  s+='<g><rect x="660" y="440" width="120" height="14" rx="6" fill="#F59E0B"/><rect x="672" y="454" width="10" height="60" fill="#D97706"/><rect x="758" y="454" width="10" height="60" fill="#D97706"/><rect x="660" y="380" width="14" height="70" rx="6" fill="#F59E0B"/></g>';
+  return s;
+},
+street:()=>{
+  let s=skyCity();
+  const houses=[[30,220,'#FDBA74','#C2410C'],[270,200,'#A5B4FC','#4338CA'],[490,240,'#F9A8D4','#BE185D'],[750,200,'#86EFAC','#15803D'],[970,180,'#FDE68A','#B45309']];
+  for(const [x,w,c,d] of houses){s+='<rect x="'+x+'" y="40" width="'+w+'" height="260" fill="'+c+'"/><path d="M'+(x-14)+' 46l'+(w/2+14)+'-90 '+(w/2+14)+' 90z" fill="'+d+'"/><rect x="'+(x+w/2-26)+'" y="200" width="52" height="100" rx="20" fill="'+d+'"/><rect x="'+(x+22)+'" y="90" width="48" height="48" rx="6" fill="#E0F2FE" stroke="#fff" stroke-width="4"/><rect x="'+(x+w-70)+'" y="90" width="48" height="48" rx="6" fill="#E0F2FE" stroke="#fff" stroke-width="4"/>';}
+  s+='<rect y="296" width="1100" height="64" fill="#D6D3D1"/><path d="M0 296h1100" stroke="#A8A29E" stroke-width="4"/>';
+  s+='<rect y="360" width="1100" height="170" fill="#4B5563"/>'+[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+(i*150+20)+'" y="440" width="80" height="10" rx="5" fill="#F8FAFC"/>').join('');
+  s+=[0,1,2,3,4,5].map(i=>'<rect x="500" y="'+(368+i*27)+'" width="140" height="16" fill="#F8FAFC"/>').join('');
+  s+='<rect y="530" width="1100" height="1200" fill="#E7E5E4"/>';for(let r=0;r<30;r++)for(let c=0;c<14;c++)s+='<rect x="'+(c*80+(r%2)*40-40)+'" y="'+(540+r*40)+'" width="78" height="38" rx="3" fill="'+((r+c)%3?'#D6D3D1':'#E7E5E4')+'"/>';
+  s+='<rect y="526" width="1100" height="10" fill="#A8A29E"/>';
+  const red=(ui.light||'red')==='red';
+  s+='<g><rect x="672" y="140" width="12" height="390" rx="6" fill="#374151"/><rect x="648" y="150" width="60" height="120" rx="14" fill="#111827"/><circle cx="678" cy="180" r="20" fill="'+(red?'#EF4444':'#7F1D1D')+'"/><circle cx="678" cy="240" r="20" fill="'+(red?'#14532D':'#22C55E')+'"/><text x="678" y="187" text-anchor="middle" font-size="20">'+(red?'🧍':'')+'</text><text x="678" y="247" text-anchor="middle" font-size="20">'+(red?'':'🚶')+'</text></g>';
+  s+='<g><rect x="180" y="210" width="190" height="86" rx="6" fill="#FDE68A" stroke="#D97706" stroke-width="4"/><path d="M180 210h190l-14-30H194z" fill="#EF4444"/>'+[0,1,2,3,4,5].map(i=>'<path d="M'+(196+i*30)+' 180l15 30h-30z" fill="'+(i%2?'#fff':'#EF4444')+'"/>').join('')+'</g>';
+  s+='<g><rect x="860" y="210" width="190" height="86" fill="#94A3B8"/>'+[0,1,2,3,4,5,6,7,8].map(i=>'<rect x="'+(860+i*22)+'" y="210" width="20" height="86" fill="'+(i%2?'#A8A29E':'#B8B2AE')+'"/>').join('')+'</g>';
+  return s;
+},
+garden:()=>{
+  let s=skyCity();
+  s+='<path d="M0 260q180-80 360 0t360 0 380-10V1500H0z" fill="#86EFAC"/><rect y="330" width="1100" height="1200" fill="#4ADE80"/><path d="M0 330q275-30 550 0t550 0" fill="#86EFAC"/>';
+  for(let i=0;i<40;i++){const x=(i*137)%1100,y=380+(i*53)%900;s+='<path d="M'+x+' '+y+'l4-12 4 12M'+(x+10)+' '+y+'l3-9 3 9" stroke="#16A34A" stroke-width="3" fill="none"/>';}
+  s+='<g><rect x="60" y="120" width="34" height="220" fill="#92400E"/><circle cx="77" cy="100" r="90" fill="#22C55E"/><circle cx="20" cy="140" r="56" fill="#16A34A"/><circle cx="136" cy="140" r="60" fill="#16A34A"/></g>';
+  s+='<g><rect x="1010" y="160" width="30" height="190" fill="#92400E"/><circle cx="1025" cy="140" r="80" fill="#22C55E"/><circle cx="1050" cy="100" r="40" fill="#FCA5A5" opacity=".8"/></g>';
+  // swing frame
+  s+='<g><path d="M200 520l60-340h220l60 340" fill="none" stroke="#DC2626" stroke-width="16" stroke-linejoin="round"/><path d="M255 180h230" stroke="#DC2626" stroke-width="18" stroke-linecap="round"/></g>';
+  // slide
+  s+='<g><path d="M740 520V250M820 520V250" stroke="#2563EB" stroke-width="12"/>'+[290,340,390,440,490].map(y=>'<path d="M740 '+y+'h80" stroke="#2563EB" stroke-width="8"/>').join('')+'<rect x="730" y="236" width="100" height="22" rx="8" fill="#F59E0B"/><path d="M830 250q60 0 110 120t120 150" fill="none" stroke="#FACC15" stroke-width="40" stroke-linecap="round"/><path d="M830 250q60 0 110 120t120 150" fill="none" stroke="#FDE047" stroke-width="22" stroke-linecap="round"/></g>';
+  // flowers bed
+  s+='<g class="h-flowers">'+[[420,600,'#F472B6'],[460,590,'#FBBF24'],[500,604,'#A78BFA'],[540,592,'#FB7185'],[580,602,'#38BDF8']].map(f=>'<path d="M'+f[0]+' '+(f[1]+30)+'v-30" stroke="#16A34A" stroke-width="4"/>'+[0,90,180,270].map(a=>'<ellipse cx="'+f[0]+'" cy="'+(f[1]-8)+'" rx="7" ry="11" fill="'+f[2]+'" transform="rotate('+a+' '+f[0]+' '+f[1]+')"/>').join('')+'<circle cx="'+f[0]+'" cy="'+f[1]+'" r="6" fill="#FDE047"/>').join('')+'</g>';
+  // bench
+  s+='<g><rect x="600" y="430" width="120" height="14" rx="5" fill="#B45309"/><rect x="600" y="404" width="120" height="12" rx="5" fill="#B45309"/><rect x="610" y="444" width="10" height="44" fill="#78350F"/><rect x="700" y="444" width="10" height="44" fill="#78350F"/></g>';
+  return s;
+}});
+/* swing seat drawn as html so it can swing; cars are html so they can drive */
+const CAR=(c,flip)=>'<svg viewBox="0 0 160 80" width="100%"'+(flip?' style="transform:scaleX(-1)"':'')+'><path d="M10 50q0-16 16-18l22-22h56l26 22q20 2 20 18v10H10z" fill="'+c+'"/><path d="M54 16h22v18H40zM84 16h18l20 18H84z" fill="#E0F2FE"/><circle cx="42" cy="62" r="14" fill="#1F2937"/><circle cx="42" cy="62" r="6" fill="#9CA3AF"/><circle cx="122" cy="62" r="14" fill="#1F2937"/><circle cx="122" cy="62" r="6" fill="#9CA3AF"/><rect x="140" y="40" width="10" height="8" rx="3" fill="#FDE047"/></svg>';
+window.HEXTRA={
+  balcony:()=>{
+    let h='<div class="h-item" data-drag="can" data-k="can" style="'+hp(1000,600)+';width:'+(90/VBX*100)+'%"><svg viewBox="0 0 90 70" width="100%"><path d="M20 20h44v44H20z" fill="#38BDF8" stroke="#0369A1" stroke-width="4" rx="6"/><path d="M64 30l22-14" stroke="#0369A1" stroke-width="8" stroke-linecap="round"/><path d="M28 20q14-22 28 0" fill="none" stroke="#0369A1" stroke-width="5"/><circle cx="86" cy="14" r="5" fill="#0369A1"/></svg></div>';
+    h+='<button class="h-hot" data-act="hBird" aria-label="العصفور" style="'+hbox(520,290,80,50)+'"></button><div class="h-bird'+(H.birdAway?' away':'')+'" style="'+hp(560,334)+'">🐦</div>';
+    h+='<button class="h-hot" data-act="hLaundry" aria-label="الغسيل" style="'+hbox(230,-20,670,130)+'"></button>';
+    return h;
+  },
+  street:()=>{
+    const red=(ui.light||'red')==='red';
+    let h='<div class="h-cars'+(red?'':' stop')+'"><div class="h-car a" style="top:'+((380+210)/VBH*100)+'%;width:'+(160/VBX*100)+'%">'+CAR('#EF4444')+'</div><div class="h-car b" style="top:'+((450+210)/VBH*100)+'%;width:'+(170/VBX*100)+'%">'+CAR('#3B82F6',1)+'</div><div class="h-car c" style="top:'+((380+210)/VBH*100)+'%;width:'+(150/VBX*100)+'%">'+CAR('#22C55E')+'</div></div>';
+    h+='<button class="h-hot" data-act="hLight" aria-label="الإشارة" style="'+hbox(640,140,80,140)+'"></button><button class="h-hot" data-act="hShop" aria-label="الدكانة" style="'+hbox(180,180,190,116)+'"></button>';
+    h+='<button class="h-cat" data-act="hCat" style="'+hp(1000,300)+'">🐱</button>';
+    return h;
+  },
+  garden:()=>{
+    const on=H.at&&H.at.room==='garden'&&H.at.cls==='on-swing';
+    let h='<div class="h-swing'+(on?' go':'')+'" style="'+hbox(300,180,140,320)+'"><svg viewBox="0 0 140 320" width="100%" height="100%" preserveAspectRatio="none"><path d="M20 0v290M120 0v290" stroke="#78350F" stroke-width="5"/><rect x="6" y="284" width="128" height="18" rx="6" fill="#F59E0B" stroke="#B45309" stroke-width="3"/></svg>'+(on?'<div class="h-swinger">'+charSvg(S.character,'100%',undefined,'laugh')+'</div>':'')+'</div>';
+    h+='<div class="h-item hball" data-drag="ball" data-k="ball" style="'+hp(170,640)+';width:'+(70/VBX*100)+'%"><svg viewBox="0 0 70 70" width="100%"><circle cx="35" cy="35" r="32" fill="#F43F5E"/><path d="M5 30q30 14 60 0M8 46q27 12 54 0" stroke="#fff" stroke-width="6" fill="none"/><circle cx="24" cy="20" r="6" fill="#fff" opacity=".6"/></svg></div>';
+    h+='<button class="h-hot" data-act="hFlowers" aria-label="الورد" style="'+hbox(400,560,200,80)+'"></button><div class="h-fly">🦋</div><div class="h-fly f2">🦋</div>';
+    return h;
+  }
+};
+window.HTIP={balcony:'👆 اسحبي المرشّة على الزرع حتى يكبر، واكبسي على العصفور',street:'👆 اكبسي على الإشارة، ولما تصير خضرا اسحبيها تقطع الشارع',garden:'👆 اسحبيها على المرجوحة أو الزحليقة، وارمي الطابة'};
+window.HDROP={
+  street:(x,y)=>{
+    if(y>350&&y<535){
+      const red=(ui.light||'red')==='red';
+      if(red){H.at=null;ui.owlAt.street=[x,630];hAnim('h-wiggle',900,'sad');hSay('استني! 🔴','الإشارة حمرا، السيارات ماشية');render();return true;}
+      H.at={room:'street',xy:[Math.max(80,Math.min(1020,x)),340],cls:'far'};hAnim('h-land',500,'laugh');hSay('قطعنا الشارع بأمان! ✅','برافو، استنيتي الإشارة الخضرا');petAction('tickle');render();return true;
+    }
+    return false;
+  },
+  garden:(x,y)=>{
+    if(x>260&&x<480&&y>200&&y<560){H.at={room:'garden',xy:[370,560],cls:'on-swing'};hSay('ويييي! 🎢','أعلى! أعلى!');petAction('ball');render();
+      clearTimeout(H.swT);H.swT=setTimeout(()=>{if(H.at&&H.at.cls==='on-swing'){H.at=null;ui.owlAt.garden=[560,630];if(ui.view==='pet')render();}},6000);return true;}
+    if(x>720&&x<850&&y>180&&y<380){H.at={room:'garden',xy:[790,250],cls:'sliding'};hSay('زحليقة! 🛝','يا سلااام');petAction('ball');render();
+      const o=$('#house .h-owl');if(o){const p=(xx,yy)=>({left:(xx/VBX*100)+'%',top:((yy-VBY0)/VBH*100)+'%'});o.animate([p(790,250),p(900,330),p(990,450),p(1050,530)],{duration:1500,easing:'ease-in',fill:'forwards'});}
+      setTimeout(()=>{H.at=null;ui.owlAt.garden=[1000,640];hAnim('h-land',500,'laugh');if(ui.view==='pet')render();},1550);return true;}
+    return false;
+  }
+};
+/* drops of the new items onto targets */
+const __hEnd0=hEnd;
+document.removeEventListener('pointerup',hEnd);
+document.addEventListener('pointerup',e=>{
+  const d=H.drag;
+  if(d&&(d.kind==='can'||d.kind==='ball')){
+    H.drag=null;clearTimeout(H.edgeT);const [x,y]=toVB(e.clientX-d.ox,e.clientY-d.oy);
+    if(!d.moved){if(d.kind==='ball')hKick(x);else{hSay('اسحبي المرشّة على الزرع 🌱','',false);render();}return flushRender();}
+    if(d.kind==='can'){const i=[170,330,880].findIndex(px=>Math.abs(x-px)<90&&y>300&&y<620);if(i>=0)hWater(i);else{hSay('اسحبيها على الزرع 🌱','',false);render();}}
+    else{hKick(x);}
+    return flushRender();
+  }
+  __hEnd0(e);
+});
+function hWater(i){
+  const now=Date.now();let grew=false,wait=0;
+  mutate(s=>{s.pet=s.pet||{};const p=(s.pet.plants||[0,0,0]).slice();const w=(s.pet.water||[0,0,0]).slice();
+    if(now-(w[i]||0)<30*60000){wait=Math.ceil((30*60000-(now-(w[i]||0)))/60000);return;}
+    w[i]=now;if(p[i]<3){p[i]=(p[i]||0)+1;grew=true;}s.pet.plants=p;s.pet.water=w;});
+  if(wait){hSay('شربت هلّق 💧','بتعطش كمان '+wait+' دقيقة',false);render();return;}
+  const lvl=plantsNow()[i];hAnim('h-jump',800,'laugh');
+  hSay(grew?(lvl===3?'فتحت وردة! 🌸':'الزرعة كبرت! 🌱'):'الزرعة مبسوطة 💧',grew&&lvl===3?'برافو عليكِ':'',true);chime('tap');render();
+}
+function hKick(x){
+  hAnim('h-jump',800,'laugh');hSay('هدف! ⚽','كمان مرة!');petAction('ball');render();
+  const b=$('#house .h-item.hball');if(b)b.animate([{transform:'translate(-50%,-100%)'},{transform:'translate(-50%,-260%) rotate(360deg)'},{transform:'translate(-50%,-100%) rotate(720deg)'}],{duration:900,easing:'ease-out'});
+}
+Object.assign(A,{
+  hLight:()=>{ui.light=(ui.light||'red')==='red'?'green':'red';render();chime('tap');hSay(ui.light==='green'?'الإشارة خضرا 🟢':'الإشارة حمرا 🔴',ui.light==='green'?'السيارات وقفت، فينا نقطع':'استني، السيارات ماشية');render();},
+  hCat:()=>{hSay('مياو! 🐱','قطة الجيران بتسلّم عليكِ');render();},
+  hShop:()=>{hSay('الدكانة 🏪','بتفتح قريباً!');render();},
+  hBird:()=>{H.birdAway=true;hSay('تغريد! 🐦','العصفور طار وراجع');render();setTimeout(()=>{H.birdAway=false;if(ui.view==='pet'&&(ui.room||'bed')==='balcony')render();},2500);},
+  hLaundry:()=>{const l=$('#house .h-laundry');if(l){l.classList.remove('flap');void l.getBoundingClientRect();l.classList.add('flap');}hSay('الهوا بيطيّر الغسيل 🌬️','');},
+  hFlowers:()=>{const f=$('#house .h-flowers');if(f){f.classList.remove('flap');void f.getBoundingClientRect();f.classList.add('flap');}hSay('ريحة الورد حلوة 🌸','');render();}
+});
+
+/* =================== رمش ونظرة لجهة الإصبع =================== */
+function blinkOnce(){
+  const els=[...document.querySelectorAll('#house .h-owl:not(.dragging), .buddy .tap')];
+  els.forEach(el=>{
+    if(el.classList.contains('lying'))return;
+    const svg=el.querySelector('svg[role="img"]')||el.querySelector('svg');if(!svg)return;
+    const html=el.innerHTML;const w=svg.getAttribute('width'),hh=svg.getAttribute('height');
+    const closed=charSvg(S.character,w||'100%',undefined,'sleep');
+    el.classList.add('blink');el.innerHTML=closed;
+    setTimeout(()=>{if(el.isConnected&&el.classList.contains('blink')){el.innerHTML=html;el.classList.remove('blink');}},150);
+  });
+}
+(function blinkLoop(){setTimeout(()=>{try{if(MODE==='child'&&S&&!H.drag&&!document.hidden&&(ui.view==='pet'||ui.view==='tasks')&&!isBedtime(S))blinkOnce();}catch(e){}blinkLoop();},2600+Math.random()*2600);})();
+document.addEventListener('pointermove',e=>{
+  if(MODE!=='child'||H.drag)return;
+  const el=document.querySelector('#house .h-owl')||document.querySelector('.buddy .tap');if(!el)return;
+  const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height*.4;
+  const dx=Math.max(-1,Math.min(1,(e.clientX-cx)/400)),dy=Math.max(-1,Math.min(1,(e.clientY-cy)/400));
+  el.style.setProperty('--lx',(dx*5).toFixed(1)+'px');el.style.setProperty('--ly',(dy*4).toFixed(1)+'px');el.style.setProperty('--lr',(dx*6).toFixed(1)+'deg');
+},{passive:true});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
