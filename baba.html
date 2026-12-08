@@ -2570,13 +2570,15 @@ function bagBlank(){return {on:true,days:[0,1,2,3,4],lessons:{},items:{},daily:[
 function bagNorm(s){
   const b=bagBlank();
   if(!s.bag||typeof s.bag!=='object')s.bag=b;
-  const g=s.bag;for(const k in b)if(g[k]===undefined||g[k]===null)g[k]=b[k];
+  const g=s.bag;if(g.cfg){if(g.days==null)g.days=[];if(g.daily==null)g.daily=[];}
+  for(const k in b)if(g[k]===undefined||g[k]===null)g[k]=b[k];
   const arr=v=>Array.isArray(v)?v.filter(x=>x!=null):v&&typeof v==='object'?Object.values(v).filter(x=>x!=null):[];
   g.days=arr(g.days).map(Number);g.daily=arr(g.daily);g.skip=arr(g.skip);g.hol=arr(g.hol);
   if(typeof g.lessons!=='object'||Array.isArray(g.lessons))g.lessons=Object.assign({},arr(g.lessons));
   for(const d in g.lessons)g.lessons[d]=arr(g.lessons[d]);
   if(typeof g.items!=='object'||Array.isArray(g.items))g.items={};
   for(const k in g.items)g.items[k]=arr(g.items[k]);
+  if(!g.itemsSet||typeof g.itemsSet!=='object')g.itemsSet={};
   const ck=dkey(new Date(Date.now()-86400000*2));g.skip=g.skip.filter(k=>k>=ck);g.hol=g.hol.filter(h=>h&&h.to>=ck);
   if(!s.bagCheck||typeof s.bagCheck!=='object')s.bagCheck={d:'',items:[]};
   s.bagCheck.items=arr(s.bagCheck.items);
@@ -2605,9 +2607,10 @@ function bagTarget(s){
   return null;
 }
 function bagSubjects(s,k){const seen=[];for(const x of (s.bag.lessons[wd(k)]||[]))if(!seen.includes(x))seen.push(x);return seen;}
+function bagSubjItems(g,sj){return g.items[sj]||((g.itemsSet&&g.itemsSet[sj])?[]:(BAG_DEF_ITEMS[sj]||[]));}
 function bagItems(s,k){
   const out=[];const add=x=>{x=(x||'').trim();if(x&&!out.includes(x))out.push(x);};
-  for(const sj of bagSubjects(s,k))(s.bag.items[sj]||BAG_DEF_ITEMS[sj]||[]).forEach(add);
+  for(const sj of bagSubjects(s,k))bagSubjItems(s.bag,sj).forEach(add);
   (s.bag.daily||[]).forEach(add);return out;
 }
 const BAG_EMO=[[/كتاب/,'📕'],[/دفتر/,'📒'],[/ملف/,'📁'],[/مقلمة|قلم/,'✏️'],[/مطرة|مي|ماء/,'💧'],[/أكل|سندويش|ساندويش|زوادة/,'🥪'],[/ألوان|تلوين/,'🖍️'],[/مقص/,'✂️'],[/لاصق|غرا/,'🧴'],[/مسطرة/,'📏'],[/رياضة|أواعي|بوط|حذاء/,'👟'],[/فوطة|منديل|محارم/,'🧻'],[/كمبيوتر|حاسوب|تابلت/,'💻']];
@@ -2730,8 +2733,8 @@ function drawBagModal(keep){
     h+='</div>';
   }
   if(used.length){
-    h+='<div class="field"><label>شو بدها كل مادة؟</label><div class="qchips">'+used.map(x=>'<button type="button" data-act="bagSubj" data-v="'+esc(x)+'"'+(m.subj===x?' class="on"':'')+'>'+esc(x)+' <span style="opacity:.7">('+(g.items[x]||BAG_DEF_ITEMS[x]||[]).length+')</span></button>').join('')+'</div>';
-    if(m.subj){const its=g.items[m.subj]||(BAG_DEF_ITEMS[m.subj]||[]).slice();
+    h+='<div class="field"><label>شو بدها كل مادة؟</label><div class="qchips">'+used.map(x=>'<button type="button" data-act="bagSubj" data-v="'+esc(x)+'"'+(m.subj===x?' class="on"':'')+'>'+esc(x)+' <span style="opacity:.7">('+bagSubjItems(g,x).length+')</span></button>').join('')+'</div>';
+    if(m.subj){const its=bagSubjItems(g,m.subj);
       h+='<div class="bag-ed"><b>'+esc(m.subj)+':</b><div class="bag-chips">'+(its.length?its.map((x,i)=>'<span>'+bagEmo(x)+' '+esc(x)+'<button type="button" data-act="bagIDel" data-v="'+i+'" aria-label="احذف">×</button></span>').join(''):'<p class="small" style="font-size:12px">ما بدها إشي</p>')+'</div>'+
       '<div class="qchips">'+BAG_ITEM_P.map(x=>{const v=/كتاب|دفتر/.test(x)?x+' '+m.subj:x;return its.includes(v)?'':'<button type="button" data-act="bagIAdd" data-v="'+esc(v)+'">+ '+esc(v)+'</button>';}).join('')+'</div>'+
       '<div class="row" style="gap:6px;margin-top:6px"><input id="bagNewI" class="input" maxlength="24" placeholder="غرض تاني" style="flex:1"><button type="button" class="btn btn-w" data-act="bagIAddT">أضف</button></div></div>';}
@@ -2749,7 +2752,7 @@ function drawBagModal(keep){
 function bagSave(){
   const g=modalState.g;const at=$('#bagAt');if(at&&/^\d\d:\d\d$/.test(at.value))g.showAt=at.value;
   for(const d in g.lessons)if(!g.days.includes(Number(d))&&!(g.lessons[d]||[]).length)delete g.lessons[d];
-  mutate(s=>{s.bag=Object.assign(s.bag,{days:g.days,lessons:g.lessons,items:g.items,daily:g.daily,gems:g.gems,weekBonus:g.weekBonus,showAt:g.showAt});});
+  mutate(s=>{s.bag=Object.assign(s.bag,{cfg:true,itemsSet:g.itemsSet||{},days:g.days,lessons:g.lessons,items:g.items,daily:g.daily,gems:g.gems,weekBonus:g.weekBonus,showAt:g.showAt});});
   closeModal();render();toast('انحفظ جدول الحصص');
 }
 function bagHolModal(){
@@ -2772,7 +2775,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='bagGR'){g.gems=famePosG(e.target.value);$('#bagGv').textContent=g.gems;}
   if(e.target.id==='bagBR'){g.weekBonus=famePosG(e.target.value);$('#bagBv').textContent=g.weekBonus;const sp=$('#bagBv').nextElementSibling;if(sp)sp.textContent=g.weekBonus?'جوهرة':'بدون بونص';}
 });
-function bagItemsOf(sj){const g=modalState.g;if(!g.items[sj])g.items[sj]=(BAG_DEF_ITEMS[sj]||[]).slice();return g.items[sj];}
+function bagItemsOf(sj){const g=modalState.g;if(!g.items[sj])g.items[sj]=bagSubjItems(g,sj).slice();g.itemsSet=g.itemsSet||{};g.itemsSet[sj]=true;return g.items[sj];}
 Object.assign(A,{
   bagTick:d=>bagTick(d.v),bagSend:()=>bagSend(),bagOk:d=>bagApprove(d.id),bagNo:d=>bagReject(d.id),
   bagSetup:()=>bagSetup(),bagSave:()=>bagSave(),bagHol:()=>bagHolModal(),bagHolSave:()=>bagHolSave(),
