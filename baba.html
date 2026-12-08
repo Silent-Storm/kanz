@@ -1990,20 +1990,41 @@ document.addEventListener('pointerup',ev=>{if(!C.open||!isImgPage(C.page))return
 const PAGE_CACHE={};
 function pageKey(id){return 'cp_'+id;}
 function allImgPages(){return CIMG.concat((S&&S.cpages||[]).map(p=>[pageKey(p.id),p.name,null,p.id]));}
+const MIG={};
+function pageMeta(id){return (S.cpages||[]).find(p=>p.id===id);}
+function pageCK(id){const m=pageMeta(id);return id+(m&&m.v2?'.2':'');}
 async function pageSrc(k){
   const p=allImgPages().find(x=>x[0]===k);if(!p)throw new Error('no page');
-  if(p[2])return p[2];const id=p[3];
-  if(PAGE_CACHE[id])return PAGE_CACHE[id];
-  try{const c=localStorage.getItem('kanz-page-'+id);if(c){PAGE_CACHE[id]=c;return c;}}catch(e){}
-  if(!Sync.code)throw new Error('offline');
-  await Sync.loadSdk();const snap=await Sync.db().ref('families/'+Sync.code+'/pages/'+id).once('value');const v=snap.val();
-  if(!v)throw new Error('missing');PAGE_CACHE[id]=v;try{localStorage.setItem('kanz-page-'+id,v);}catch(e){}
+  if(p[2])return p[2];const id=p[3];const ck=pageCK(id);
+  let v=PAGE_CACHE[ck];
+  if(!v){try{v=localStorage.getItem('kanz-page-'+ck);}catch(e){}}
+  if(!v){
+    if(!Sync.code)throw new Error('offline');
+    await Sync.loadSdk();const snap=await Sync.db().ref('families/'+Sync.code+'/pages/'+id).once('value');v=snap.val();
+    if(!v)throw new Error('missing');
+  }
+  PAGE_CACHE[ck]=v;try{localStorage.setItem('kanz-page-'+ck,v);}catch(e){}
+  const m=pageMeta(id);
+  if(m&&!m.v2&&Sync.code){try{MIG[id]=MIG[id]||pageMigrate(id,v);v=await MIG[id];}catch(e){delete MIG[id];}}
   return v;
+}
+/* pages uploaded before v2 had a white margin baked in: re-crop them once and move saved colourings to match */
+async function pageMigrate(id,old){
+  const blob=await (await fetch(old)).blob();const r=await cleanLineArtX(blob);
+  await Sync.db().ref('families/'+Sync.code+'/pages/'+id).set(r.png);
+  const ck=id+'.2';PAGE_CACHE[ck]=r.png;try{localStorage.setItem('kanz-page-'+ck,r.png);localStorage.removeItem('kanz-page-'+id);}catch(e){}
+  const pk=pageKey(id);
+  const mv=sd=>{const q=String(sd).split(',');const nx=Math.round(r.dx+(+q[0]-r.x0)*r.k),ny=Math.round(r.dy+(+q[1]-r.y0)*r.k);return (nx<0||ny<0||nx>1023||ny>1023)?null:nx+','+ny+','+q[2];};
+  mutate(s=>{const m=(s.cpages||[]).find(p=>p.id===id);if(!m||m.v2)return;m.v2=true;
+    for(const d of s.drawings)if(d.page===pk&&Array.isArray(d.seeds))d.seeds=d.seeds.map(mv).filter(Boolean);});
+  if(IMGC.key===pk&&Array.isArray(IMGC.seeds))IMGC.seeds=IMGC.seeds.map(mv).filter(Boolean);
+  return r.png;
 }
 function fillPageThumbs(){
   document.querySelectorAll('img[data-pk]').forEach(im=>{if(im.src)return;pageSrc(im.dataset.pk).then(src=>{im.src=src;}).catch(()=>{im.alt='؟';});});
 }
-function cleanLineArt(file){
+function cleanLineArt(file){return cleanLineArtX(file).then(r=>r.png);}
+function cleanLineArtX(file){
   // photo or image -> square 1024, black smooth lines on pure white, paper margins cropped
   return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
     const sc=Math.min(1,2048/Math.max(im.width,im.height));const iw=Math.round(im.width*sc),ih=Math.round(im.height*sc);
@@ -2026,7 +2047,7 @@ function cleanLineArt(file){
     const c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');
     const s=Math.min(W/bw,W/bh);const w=Math.round(bw*s),h=Math.round(bh*s),dx=Math.floor((W-w)/2),dy=Math.floor((W-h)/2);
     x.fillStyle='#9F98BD';x.fillRect(0,0,W,W);x.fillStyle='#fff';x.fillRect(dx,dy,w,h);
-    x.imageSmoothingQuality='high';x.drawImage(a,x0,y0,bw,bh,dx,dy,w,h);res(c.toDataURL('image/png'));};im.src=fr.result;};fr.readAsDataURL(file);});
+    x.imageSmoothingQuality='high';x.drawImage(a,x0,y0,bw,bh,dx,dy,w,h);res({png:c.toDataURL('image/png'),x0:x0/sc,y0:y0/sc,k:w/(bw/sc),dx,dy,w,h});};im.src=fr.result;};fr.readAsDataURL(file);});
 }
 function pPages(){
   const ps=S.cpages||[];
@@ -2052,14 +2073,14 @@ async function pageSave(){
   const m=modalState;if(!m||!m.png)return;const name=(($('#pgName').value||'').trim())||'رسمة';const id=uid();
   const b=$('[data-act=pgSave]');if(b){b.disabled=true;b.textContent='عم يرفع…';}
   try{await Sync.loadSdk();await Sync.db().ref('families/'+Sync.code+'/pages/'+id).set(m.png);}catch(e){toast('ما قدرت أرفعها، جرّب كمان مرة');if(b){b.disabled=false;b.textContent='ضيفها لجواهر';}return;}
-  PAGE_CACHE[id]=m.png;
-  mutate(s=>{s.cpages=s.cpages||[];if(s.cpages.length>=10)return;s.cpages.push({id,name,at:Date.now()});});
+  PAGE_CACHE[id+'.2']=m.png;
+  mutate(s=>{s.cpages=s.cpages||[];if(s.cpages.length>=10)return;s.cpages.push({id,name,at:Date.now(),v2:true});});
   closeModal();render();toast('صارت عندها بالتلوين');
 }
 function pageDel(id){confirmBox('تحذف هالرسمة؟ الرسومات الملوّنة منها بتنحذف كمان.',()=>{
   mutate(s=>{s.cpages=(s.cpages||[]).filter(p=>p.id!==id);s.drawings=s.drawings.filter(d=>d.page!==pageKey(id));});
   try{Sync.db().ref('families/'+Sync.code+'/pages/'+id).set(null);}catch(e){}
-  try{localStorage.removeItem('kanz-page-'+id);}catch(e){}
+  try{localStorage.removeItem('kanz-page-'+id);localStorage.removeItem('kanz-page-'+id+'.2');}catch(e){}
   render();},'احذف');}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='pgUp'){const f=e.target.files[0];e.target.value='';if(f)pageUpload(f);}});
 
