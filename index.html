@@ -571,6 +571,7 @@ html:has(.pin-wrap),html:has(.pin-wrap) body{background:var(--ink)!important}
 
 .bag-subs span i{font-style:normal;background:var(--violet);color:#fff;border-radius:7px;padding:0 5px;font-size:11px;margin-inline-start:2px}
 .cert-prev{background:#F5F3FF;border-radius:16px;padding:8px;min-height:120px;display:flex;align-items:center;justify-content:center}.cert-prev img{width:100%;display:block;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.saw-b{min-height:38px;padding:0 12px;font-size:14px;color:var(--violet)}
 
 </style>
 </head>
@@ -1075,7 +1076,7 @@ function renderTasks(){
   list.forEach((t,i)=>{
     const st=taskStatus(S,t);const d='style="animation-delay:'+(i*.05)+'s'+(t.bonus&&st!=='done'?';border:3px solid var(--gold);background:#FFFBEB':'')+'"';
     const bonusChip=t.bonus?'<span class="chip" style="background:var(--gold);color:var(--ink);padding:3px 8px;font-size:12px">×2</span>':'';
-    if(st==='done')main+='<div class="card task done" '+d+'>'+pic(t,56)+'<div class="t"><b style="color:#065F46">'+esc(t.title)+'</b><span style="font-size:14px;color:var(--mint-d)">تمّت · +'+pts(t)+' جوهرة</span></div><span style="color:var(--mint)">'+ic('check',30,3)+'</span></div>';
+    if(st==='done')main+='<div class="card task done" '+d+'>'+pic(t,56)+'<div class="t"><b style="color:#065F46">'+esc(t.title)+'</b><span style="font-size:14px;color:var(--mint-d)">'+(S.log[t.id]&&S.log[t.id].saw?'👀 بابا شافها':'تمّت')+' · +'+pts(t)+' جوهرة</span></div><span style="color:var(--mint)">'+ic('check',30,3)+'</span></div>';
     else main+='<div class="card task" '+d+'>'+pic(t,56)+'<div class="t"><b>'+esc(t.title)+'</b><span class="pts">'+gem(15)+'+'+pts(t)+' '+bonusChip+(t.type==='once'?' · مرة وحدة':'')+(t.type==='today'?' <span class="chip" style="background:var(--sky-l,#E0F2FE);color:#0369A1;padding:3px 8px;font-size:12px">واجب اليوم</span>':'')+'</span></div>'+
       '<button class="spk" data-act="say" data-t="'+esc(t.title)+'" aria-label="اسمعي">'+ic('sound',20)+'</button>'+
       (st==='pending'?'<span class="chip chip-wait">بانتظار بابا</span>':'<button class="btn btn-v" data-act="done" data-id="'+t.id+'">خلصت</button>')+'</div>';
@@ -1247,7 +1248,8 @@ function pToday(){
   h+='<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="between"><h2 class="h2">مهام اليوم</h2><span class="small">'+done+' من '+dl.length+'</span></div>'+(B?'<p class="small" style="font-size:13px">'+(got?'✓ أخدت صندوق تحدّي اليوم (+'+B+')':'تحدّي اليوم: لما تخلّص الكل بتاخد +'+B)+'</p>':'');
   if(!dl.length)h+='<p class="empty">ما في مهام اليوم</p>';
   for(const t of dl){const ts=taskStatus(S,t);const chip=ts==='done'?'<span class="chip" style="background:var(--mint-l);color:var(--mint-d)">تمّت</span>':ts==='pending'?'<span class="chip chip-wait">بانتظارك</span>':'<span class="chip" style="background:var(--grey);color:var(--grey-d)">لسّا</span>';
-    h+='<div class="row" style="gap:10px">'+pic(t,40)+'<b style="flex:1;font-size:15px">'+esc(t.title)+(t.bonus?' ⭐':'')+'</b><span class="small" style="font-size:13px">+'+pts(t)+'</span>'+chip+'</div>';}
+    const sawB=ts==='done'?'':'<button class="btn btn-w saw-b" data-act="sawTask" data-id="'+t.id+'">👀 شفتها</button>';
+    h+='<div class="row" style="gap:10px;flex-wrap:wrap">'+pic(t,40)+'<b style="flex:1;font-size:15px">'+esc(t.title)+(t.bonus?' ⭐':'')+'</b><span class="small" style="font-size:13px">+'+pts(t)+'</span>'+chip+sawB+'</div>';}
   h+='</div>';
   const g=S.goal&&S.rewards.find(r=>r.id===S.goal);
   if(g)h+='<div class="card row">'+pic(g,44)+'<div style="flex:1"><b>هدف '+esc(S.childName)+': '+esc(g.title)+'</b><div class="bar" style="background:#EDE9FE;margin-top:6px"><i style="width:'+Math.min(100,Math.round(Math.max(0,available(S))/g.cost*100))+'%"></i></div></div><span class="small">'+Math.min(Math.max(0,available(S)),g.cost)+'/'+g.cost+'</span></div>';
@@ -2288,7 +2290,7 @@ function showCelebration(){
   const el=document.createElement('div');el.className='cele';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
   if(c.type==='reward'||c.type==='level'||c.type==='chest'){giftTaps=0;el.innerHTML=giftStage(c);document.body.appendChild(el);chime('tap');return;}
   let head,big='',sub,btn='يلّا كمان مهمة',fun=true,centre='<div class="dance">'+charSvg(S.character,170,undefined,'laugh')+'</div>';
-  if(c.type==='task'){head='برافو '+name+'!';big='+'+c.amount+' جوهرة';sub='بابا وافق على "'+esc(c.title)+'"<br>صار كنزك '+(c.total!=null?c.total:S.gems)+' جوهرة'+(c.sticker&&LIB[c.sticker]?'<span class="stk-new">'+sized(LIB[c.sticker].svg,40)+'ملصق جديد للألبوم: '+esc(LIB[c.sticker].n)+'</span>':'');}
+  if(c.type==='task'){head=c.saw?'بابا شافك! 💛':'برافو '+name+'!';big='+'+c.amount+' جوهرة';sub=(c.saw?'<b style="color:#FDE68A;font-size:20px">'+sawSays(c.title)+'</b>'+(c.sawBonus?'<br>ومعها '+c.sawBonus+' جوهرة بونص لأنك عملتيها لحالك':''):'بابا وافق على "'+esc(c.title)+'"')+'<br>صار كنزك '+(c.total!=null?c.total:S.gems)+' جوهرة'+(c.sticker&&LIB[c.sticker]?'<span class="stk-new">'+sized(LIB[c.sticker].svg,40)+'ملصق جديد للألبوم: '+esc(LIB[c.sticker].n)+'</span>':'');}
   else if(c.type==='bonus'){head='مفاجأة!';big='+'+c.amount+' جوهرة';sub=/^مكافأة|^3 نجوم|أيام ورا بعض/.test(c.title)?esc(c.title):'بونص من بابا: '+esc(c.title);btn='يااااي!';}
   else if(c.type==='badge'){head='وسام جديد!';sub='برافو يا '+name;btn='يااااي!';centre='<div class="dance">'+charSvg(S.character,150,undefined,'laugh')+'</div>';}
   else if(c.type==='form'){head='شكل نادر!';sub=esc(charName(c.char))+' صارت '+FORM_NAME[c.form]+'!<br>'+c.days+' يوم ورا بعض وهي صاحبتك';btn='يااااي!';centre='<div class="dance">'+charSvg(c.char,180,'',undefined,c.form)+'</div>';}
@@ -2303,7 +2305,7 @@ function showCelebration(){
   else{head='مش هلّأ';sub='بابا أجّل "'+esc(c.title)+'"، والجواهر رجعت لكنزك';btn='تمام';fun=false;centre=charSvg(S.character,150);}
   el.innerHTML=(fun?RAYS+confettiHTML():'')+'<div class="z" style="animation:pop .6s cubic-bezier(.2,1.6,.4,1)">'+centre+'</div><h1 class="z" style="font-family:var(--head);font-weight:800;font-size:40px;line-height:1.15">'+head+'</h1>'+(big?'<p class="z" style="font-family:var(--head);font-weight:800;font-size:32px;color:#FDE68A">'+big+'</p>':'')+'<p class="z" style="font-size:18px;line-height:1.6;color:#EDE9FE">'+sub+'</p>'+msgHTML(c)+medalsHTML(c)+'<button class="btn btn-gold btn-block z" style="min-height:58px;font-family:var(--head);font-size:22px;max-width:360px" data-act="celeNext">'+btn+'</button>';
   document.body.appendChild(el);
-  if(fun){chime();speak(c.type==='task'?'برافو '+S.childName+'! '+c.amount+' جوهرة':c.type==='badge'?'وسام جديد! برافو':c.type==='form'?'شكل نادر جديد!':c.type==='exam'?'برافو! نجحتِ بامتحان '+c.subject:c.type==='special'?c.title:c.type==='album'?'كمّلتِ صفحة بالألبوم':c.type==='deed'?'بابا فخور فيكِ!':c.type==='bag'?'الشنطة جاهزة! برافو':c.type==='fame'?'مبروك يا '+S.childName+'! '+fameLine({t:c.title}):'مفاجأة!');}
+  if(fun){chime();speak(c.type==='task'?(c.saw?'بابا شافك! برافو '+S.childName:'برافو '+S.childName+'! '+c.amount+' جوهرة'):c.type==='badge'?'وسام جديد! برافو':c.type==='form'?'شكل نادر جديد!':c.type==='exam'?'برافو! نجحتِ بامتحان '+c.subject:c.type==='special'?c.title:c.type==='album'?'كمّلتِ صفحة بالألبوم':c.type==='deed'?'بابا فخور فيكِ!':c.type==='bag'?'الشنطة جاهزة! برافو':c.type==='fame'?'مبروك يا '+S.childName+'! '+fameLine({t:c.title}):'مفاجأة!');}
 }
 function giftStage(c){
   const isLv=c.type==='level',isCh=c.type==='chest';
@@ -2877,6 +2879,40 @@ Object.assign(A,{
 });
 /* re-render when the evening card time arrives */
 let bagLastT=null;setInterval(()=>{try{if(MODE!=='child'||!S||!S.bag)return;const t=bagTarget(S);if(t!==bagLastT){bagLastT=t;if(!document.querySelector('.modal-bg,.cele,.game'))render();}}catch(e){}},30000);
+
+/* =================== بابا شافك (dad marks a task done himself) =================== */
+function sawModal(id){
+  const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  modalState={kind:'saw',id,g:5};
+  openModal('<div class="between"><h2 class="h2">👀 شفتها</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div>'+
+    '<div class="card row" style="gap:10px;box-shadow:none;background:#F8F5FF">'+pic(t,48)+'<div style="flex:1"><b style="font-size:17px">'+esc(t.title)+'</b><p class="small" style="font-size:13px">'+esc(S.childName)+' عملتها بس ما علّمت · +'+pts(t)+' جوهرة</p></div></div>'+
+    '<div class="field"><label>بونص «بابا شافك» (فوق جواهر المهمة)</label><div class="fame-g"><b id="sawGv">5</b> <span id="sawGt">جوهرة</span></div>'+
+    '<input type="range" class="range" id="sawR" min="0" max="1000" step="1" value="'+fameGPos(5)+'" aria-label="بونص">'+
+    '<div class="between small" style="font-size:12px"><span>0</span><span>100</span><span>300</span><span>1000</span></div>'+
+    '<div class="qchips" style="justify-content:center;margin-top:6px">'+[0,5,10,20,50].map(n=>'<button type="button" data-act="sawG" data-v="'+n+'">'+(n?n:'بدون')+'</button>').join('')+'</div></div>'+
+    '<div class="field"><label>كلمة حلوة (اختياري)</label><input id="sawMsg" class="input" maxlength="60" placeholder="مثلاً: شفتك وانتِ ترتّبي، برافو!"></div>'+
+    '<button class="btn btn-m btn-block" style="min-height:54px;font-size:18px" data-act="sawOk">أكّد وابعتلها</button>');
+}
+function sawSetG(g,fromR){modalState.g=g;const v=$('#sawGv');if(v)v.textContent=g;const tt=$('#sawGt');if(tt)tt.textContent=g?'جوهرة':'بدون بونص';if(!fromR){const r=$('#sawR');if(r)r.value=fameGPos(g);}}
+function sawOk(){
+  const m=modalState;if(!m||m.kind!=='saw')return;const msg=(($('#sawMsg').value)||'').trim();const bonus=m.g||0;const hid=uid();let ok=false;
+  mutate(s=>{
+    ok=false;const t=s.tasks.find(x=>x.id===m.id);if(!t)return;const st=taskStatus(s,t);if(st==='done')return;
+    const p=s.pending.find(x=>x.kind==='task'&&x.refId===t.id);
+    approveTaskIn(s,t,p?p.id:null,hid,msg);ok=true;
+    s.log[t.id].saw=true;
+    const c=s.celebrations.find(x=>x.id===hid);
+    if(c){c.saw=true;c.sawBonus=bonus;}
+    if(bonus>0){earn(s,bonus);addHistory(s,'sw'+hid,'بابا شافك: '+t.title,bonus,'bonus');if(c){c.amount+=bonus;c.total=s.gems;}}
+  });
+  closeModal();render();toast(ok?'وصلها إنك شفتها 💛':'هالمهمة تمّت من قبل');
+}
+function sawSays(title){
+  const t=title.trim();
+  return 'بابا شافك وانتِ تعملي «'+esc(t)+'»!';
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='sawR'&&modalState&&modalState.kind==='saw')sawSetG(famePosG(e.target.value),true);});
+Object.assign(A,{sawTask:d=>sawModal(d.id),sawOk:()=>sawOk(),sawG:d=>sawSetG(Number(d.v))});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
