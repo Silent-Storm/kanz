@@ -570,6 +570,7 @@ html:has(.pin-wrap),html:has(.pin-wrap) body{background:var(--ink)!important}
 .bag-days button{min-width:64px}
 
 .bag-subs span i{font-style:normal;background:var(--violet);color:#fff;border-radius:7px;padding:0 5px;font-size:11px;margin-inline-start:2px}
+.cert-prev{background:#F5F3FF;border-radius:16px;padding:8px;min-height:120px;display:flex;align-items:center;justify-content:center}.cert-prev img{width:100%;display:block;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 
 </style>
 </head>
@@ -1688,8 +1689,43 @@ function certHTML(x){
 }
 function certPrint(id){
   const x=certificates(S).find(c=>c.id===id);if(!x)return;
+  openModal('<div class="between"><h2 class="h2">الشهادة</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div><div class="cert-prev" id="certPrev"><p class="small">عم تتجهّز…</p></div><div id="certBtns"></div>');
+  certImage(x).then(blob=>{
+    const url=URL.createObjectURL(blob);modalState={kind:'cert',blob,url};
+    const pv=$('#certPrev');if(!pv)return;pv.innerHTML='<img src="'+url+'" alt="شهادة">';
+    $('#certBtns').innerHTML='<button class="btn btn-v btn-block" style="min-height:54px;font-size:17px" data-act="certShare">🖨️ اطبع أو احفظ</button><p class="small" style="font-size:12px;line-height:1.6;margin-top:6px">بتفتحلك قائمة المشاركة: اختار «طباعة» حتى تطبعها، أو «حفظ الصورة».</p>';
+  }).catch(()=>{const pv=$('#certPrev');if(pv)pv.innerHTML='<p class="small">ما قدرت أجهّز الشهادة، جرّب كمان مرة</p>';});
+}
+async function certShare(){
+  const m=modalState;if(!m||!m.blob)return;
+  const file=new File([m.blob],'shahada.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'شهادة تقدير'});}catch(e){}return;}
   let p=$('#printArea');if(!p){p=document.createElement('div');p.id='printArea';document.body.appendChild(p);}
-  p.innerHTML=certHTML(x);setTimeout(()=>window.print(),150);
+  p.innerHTML='<img src="'+m.url+'" style="width:100%;display:block">';setTimeout(()=>window.print(),200);
+}
+function certWrap(ctx,t,maxW){const w=t.split(' ');const lines=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(ctx.measureText(tt).width>maxW&&cur){lines.push(cur);cur=x;}else cur=tt;}if(cur)lines.push(cur);return lines;}
+async function certImage(x){
+  const W=2339,H=1654,HF='"Baloo Bhaijaan 2","Tajawal",sans-serif',BF='"Tajawal",sans-serif';
+  try{await Promise.all(['800 120px "Baloo Bhaijaan 2"','400 40px "Tajawal"','700 40px "Tajawal"'].map(f=>document.fonts.load(f)));}catch(e){}
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.strokeStyle='#000';
+  g.lineWidth=10;g.strokeRect(20,20,W-40,H-40);g.lineWidth=4;g.strokeRect(44,44,W-88,H-88);g.lineWidth=5;g.strokeRect(80,80,W-160,H-160);
+  g.fillStyle='#000';g.textAlign='center';g.textBaseline='alphabetic';try{g.direction='rtl';}catch(e){}
+  const cx=W/2;
+  g.font='60px '+BF;g.fillText('★   ★   ★',cx,270);
+  g.font='800 116px '+HF;g.fillText('شهادة تقدير',cx,420);
+  g.font='44px '+BF;g.fillText('بكل فخر ومحبّة، تُمنح هذه الشهادة إلى',cx,510);
+  g.font='800 132px '+HF;g.fillText(S.childName,cx,660);
+  const nw=Math.max(520,g.measureText(S.childName).width+220);g.setLineDash([22,14]);g.lineWidth=5;g.beginPath();g.moveTo(cx-nw/2,728);g.lineTo(cx+nw/2,728);g.stroke();g.setLineDash([]);
+  g.font='48px '+BF;const ls=certWrap(g,x.why,1600).slice(0,2);ls.forEach((l,i)=>g.fillText(l,cx,830+i*66));
+  const ay=ls.length>1?930:885,asz=ls.length>1?330:370;
+  try{let sv=X.coloring.find(p=>p[0]==='gem')[2];if(!/xmlns=/.test(sv))sv=sv.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+    sv=sv.replace(/<svg([^>]*)>/,'<svg$1><style>*{fill:#fff!important;stroke:#000!important}[data-r="0"],rect{stroke:none!important}</style>');
+    const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv);});g.drawImage(im,cx-asz/2,ay,asz,asz);}catch(e){}
+  g.font='32px '+BF;g.fillText('لوّني الجوهرة بألوانك!',cx,ay+asz+50);
+  const d=x.at?new Date(x.at):new Date();const date=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+  const fy=1440;[[cx+560,date,'التاريخ'],[cx-560,'بابا','التوقيع']].forEach(([fx,v,lab])=>{g.font='700 44px '+BF;g.fillText(v,fx,fy);g.lineWidth=4;g.beginPath();g.moveTo(fx-250,fy+26);g.lineTo(fx+250,fy+26);g.stroke();g.font='34px '+BF;g.fillText(lab,fx,fy+80);});
+  return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),'image/png'));
 }
 
 /* ---- special days ---- */
@@ -2344,7 +2380,7 @@ const A={
   exStudy:(d,el)=>{modalState.study=!modalState.study;el.classList.toggle('on',modalState.study);el.setAttribute('aria-checked',modalState.study);},
   gStep:d=>setGrade(modalState.grade+Number(d.d)),gSet:d=>setGrade(Number(d.v)),
   troInfo:d=>{const e=S.exams.find(x=>x.id===d.id);if(e){const t=TIERS2.find(x=>x[0]===e.tier);toast(e.subject+' · '+e.grade+' · '+(t?t[1]:''));speak('امتحان '+e.subject+'، علامتك '+e.grade);}},
-  certPrint:d=>certPrint(d.id),togSp:()=>{const v=S.settings.specialDays===false;mutate(s=>{s.settings.specialDays=v;});render();},
+  certPrint:d=>certPrint(d.id),certShare:()=>certShare(),togSp:()=>{const v=S.settings.specialDays===false;mutate(s=>{s.settings.specialDays=v;});render();},
   albumPg:d=>{ui.albumPage=Number(d.v);render();},
   coloring:()=>coloringOpen(),colorPage:d=>isImgPage(d.k)?imgColorPage(d.k):colorPage(d.k),imgUndo:()=>{if(IMGC.seeds.length){IMGC.seeds.pop();replayImg();}},colorBack:()=>drawColorPick(),
   colorOpenSaved:d=>{const x=S.drawings.find(z=>z.id===d.id);if(!x)return;if(isImgPage(x.page))imgColorPage(x.page,x.seeds,x.id);else{colorPage(x.page,x.fills);C.savedId=x.id;}},
