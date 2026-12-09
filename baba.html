@@ -730,6 +730,16 @@ body.kid{overflow-x:hidden}html:has(body.kid){overflow-x:hidden}
 .h-rooms button:not(.on) b{display:none}
 .h-need i{margin-top:3px}.h-need b{line-height:1.25}
 
+/* v18 */
+.h-item.toy svg{width:100%;height:auto;display:block}
+.h-item.toy{filter:drop-shadow(0 4px 3px rgba(0,0,0,.15))}
+.bear-wave{animation:bearWave .5s ease-in-out 3;transform-box:fill-box;transform-origin:0% 100%}
+@keyframes bearWave{50%{transform:rotate(-14deg)}}
+.duck-bob{animation:duckBob 1.6s ease-in-out infinite}
+@keyframes duckBob{50%{transform:translateY(-6px) rotate(-6deg)}}
+.bear-bub{border:3px solid #FDBA74}
+@media (prefers-reduced-motion:reduce){.bear-wave,.duck-bob{animation:none}}
+
 </style>
 </head>
 <body>
@@ -3078,7 +3088,7 @@ const H={drag:null,pending:false,edgeT:null};
 const VBX=1100,VBY0=-210;let VBH=870;
 function hp(x,y){return 'left:'+(x/VBX*100).toFixed(2)+'%;top:'+((y-VBY0)/VBH*100).toFixed(2)+'%';}
 function hbox(x,y,w,h){return hp(x,y)+';width:'+(w/VBX*100).toFixed(2)+'%;height:'+(h/VBH*100).toFixed(2)+'%';}
-const OWL_HOME={bed:[560,600],bath:[470,610],living:[300,610],kitchen:[650,600]};
+const OWL_HOME={bed:[560,600],bath:[470,610],living:[640,650],kitchen:[650,600]};
 const HSPOT={bed:{x:880,y:470},bath:{x:835,y:505},living:{x:640,y:470}};
 function hNest(k,x,y,s){return LIB[k].svg.replace('<svg','<svg x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'"');}
 function hWF(w1,w2,pat,floor,base){return '<defs><linearGradient id="hwl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+w1+'"/><stop offset="1" stop-color="'+w2+'"/></linearGradient>'+pat+'</defs><rect y="-210" width="1100" height="710" fill="url(#hwl)"/><rect y="-210" width="1100" height="710" fill="url(#hpt)"/>'+floor+'<rect y="488" width="1100" height="14" fill="'+base+'"/>';}
@@ -3144,7 +3154,12 @@ function hFrontBath(){
   return '<svg class="h-front" viewBox="0 -210 1100 '+VBH+'" preserveAspectRatio="none" aria-hidden="true">'+
     '<rect x="600" y="400" width="470" height="150" rx="60" fill="#fff" stroke="#93C5FD" stroke-width="6"/><rect x="580" y="380" width="510" height="34" rx="17" fill="#fff" stroke="#93C5FD" stroke-width="6"/><rect x="640" y="550" width="24" height="44" rx="8" fill="#FBBF24"/><rect x="1006" y="550" width="24" height="44" rx="8" fill="#FBBF24"/>'+
     (H.bathing?[[640,370,34],[700,356,40],[770,376,28],[960,360,40],[1020,374,30],[1062,354,22],[905,382,24]].map(b=>'<circle cx="'+b[0]+'" cy="'+b[1]+'" r="'+b[2]+'" fill="#fff" stroke="#BFDBFE" stroke-width="3"/><circle cx="'+(b[0]-b[2]*.35)+'" cy="'+(b[1]-b[2]*.35)+'" r="'+(b[2]*.22)+'" fill="#E0F2FE"/>').join(''):'')+
-    '<g transform="translate(1000 300)"><path d="M0 30q0-26 26-26 18 0 20 14l12-2q-4 14-14 14 8 22-18 26H8Q0 56 0 30z" fill="#FDE047" stroke="#EAB308" stroke-width="3"/><circle cx="32" cy="14" r="3" fill="#1E1B4B"/><path d="M46 18l14 0-12 6z" fill="#F97316"/></g></svg>';
+    '<g transform="translate('+(H.bathing?'1000 372':'622 383')+')"><g class="'+(H.bathing?'duck-bob':'')+'">'+
+      '<path d="M-30 -4q-4-30 26-30 6-22 26-20 22 2 22 22 0 10-8 16 14 2 10 12-4 6-14 4-6 10-26 10h-28q-10-4-8-14z" fill="#FDE047" stroke="#CA8A04" stroke-width="3.5" stroke-linejoin="round"/>'+
+      '<path d="M-16 -18q10-10 22-2-4 12-22 2z" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5" stroke-linejoin="round"/>'+
+      '<path d="M40 -38q16-2 22 4-6 8-22 6z" fill="#FB923C" stroke="#C2410C" stroke-width="2.5" stroke-linejoin="round"/>'+
+      '<ellipse cx="28" cy="-44" rx="4" ry="5" fill="#1E1B4B"/><circle cx="29.5" cy="-46" r="1.6" fill="#fff"/><ellipse cx="22" cy="-32" rx="5" ry="3" fill="#FB7185" opacity=".55"/>'+
+      '<path d="M8 -60q6-8 14-4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g></g></svg>';
 }
 /* ---- needs: food & joy from petNow, clean added ---- */
 function cleanNow(s){const p=s.pet||{};return Math.round(clamp((p.clean==null?80:p.clean)-(p.cleanAt?(Date.now()-p.cleanAt)/3600000*4:0)));}
@@ -3855,6 +3870,78 @@ render=function(){
   }catch(e){}
   return r;
 };
+/* =================== v18: دبدوب بيحكي، خزانة الألعاب تحت التلفزيون، بطوط البانيو =================== */
+/* ---------- دبدوب الدكانة ---------- */
+function bearSay(a,b,ms){H.bear=[a,b||''];H.bearUntil=Date.now()+(ms||3800);H.bearWave=Date.now()+1600;try{speak(a.replace(/[^؀-ۿ\s!،؟]/g,'')+(b?'، '+b:''));}catch(e){}
+  clearTimeout(H.bearT);H.bearT=setTimeout(()=>{if(ui.view==='pet'&&ui.room==='shop')render();},(ms||3800)+50);}
+const BEAR_HI=[['أهلا يا جوهرة! 🐻','شو بدك اليوم؟'],['نوّرتي الدكانة! ✨','عنّا بوظة طازة 🍦'],['كيفك يا حلوة؟ 😊','السكاكر بتلمع اليوم!'],['يا هلا! 👋','اسحبي إشي لعند صاحبتك']];
+A.hBear=()=>{
+  const t=dkey();
+  if((S.pet&&S.pet.bearGift)!==t){
+    mutate(s=>{s.pet=s.pet||{};if(s.pet.bearGift===t)return;s.pet.bearGift=t;const f=Object.assign({},s.pet.fridge||{});f.sh_candy=(f.sh_candy||0)+1;s.pet.fridge=f;});
+    bearSay('هدية من دبدوب! 🍬','حطّيتلك سكاكر بالبرّاد');chime('tap');
+  }else{const l=BEAR_HI[Math.floor(Math.random()*BEAR_HI.length)];bearSay(l[0],l[1]);chime('tap');}
+  render();
+};
+const __hBuy18=hBuy;
+hBuy=function(k){
+  const g=SHOP[k];
+  if(g&&coins()<g[2]){const n=g[2]-coins();bearSay('ناقصك '+n+' 🪙','اعتني بصاحبتك وارجعي، بستناكي! 😊',4200);hAnim('h-wiggle',700);render();return;}
+  __hBuy18(k);
+  bearSay(['بالهنا والعافية! 🍭','صحتين يا جوهرة! 😋','تفضّلي، بالهنا! 🛍️'][Math.floor(Math.random()*3)],'');render();
+};
+const __hxShop=HEXTRA.shop;
+HEXTRA.shop=()=>{
+  let h=__hxShop?__hxShop():'';
+  h+='<button class="h-hot" data-act="hBear" aria-label="دبدوب" style="'+hbox(120,-10,170,250)+'"></button>';
+  if(H.bear&&H.bearUntil>Date.now())h+='<div class="h-bub bear-bub" style="'+hp(330,-20)+'"><b>'+H.bear[0]+'</b>'+(H.bear[1]?'<span>'+H.bear[1]+'</span>':'')+'</div>';
+  return h;
+};
+const __shopSvg=HROOM.shop;
+HROOM.shop=()=>{const s=__shopSvg();return H.bearWave>Date.now()?s.replace('<path d="M78 130q50 10 70-50','<path class="bear-wave" d="M78 130q50 10 70-50'):s;};
+
+/* ---------- خزانة الألعاب تحت التلفزيون ---------- */
+const TOYS=['doll','toys','crayons','cards','newtoy'];
+const CAB={x:80,y:410,w:250,h:70};
+function toyPlace(k){const t=(S.pet&&S.pet.toys)||{};return t[k]||'cab';}
+const __living=HROOM.living;
+HROOM.living=()=>{
+  let s=__living();
+  if(ui.cabOpen){
+    const doors='<rect x="80" y="410" width="115" height="70" rx="8" fill="#C4B5FD"/><rect x="215" y="410" width="115" height="70" rx="8" fill="#C4B5FD"/><circle cx="185" cy="445" r="5" fill="#6D28D9"/><circle cx="225" cy="445" r="5" fill="#6D28D9"/>';
+    s=s.replace(doors,'<rect x="80" y="410" width="250" height="70" rx="6" fill="#4C1D95"/><rect x="84" y="414" width="242" height="8" fill="#3B0764"/>'+
+      '<path d="M80 410l-30-10v90l30-10z" fill="#C4B5FD" stroke="#6D28D9" stroke-width="3"/><path d="M330 410l30-10v90l-30-10z" fill="#C4B5FD" stroke="#6D28D9" stroke-width="3"/>'+
+      '<circle cx="58" cy="445" r="4" fill="#6D28D9"/><circle cx="352" cy="445" r="4" fill="#6D28D9"/>');
+  }
+  return s;
+};
+const __hxLiving=HEXTRA.living;
+HEXTRA.living=()=>{
+  let h=__hxLiving?__hxLiving():'';
+  const inCab=TOYS.filter(k=>toyPlace(k)==='cab');
+  h+='<button class="h-hot" data-act="hCab" aria-label="الخزانة" style="'+hbox(CAB.x,CAB.y,CAB.w,CAB.h)+';z-index:2"></button>';
+  if(ui.cabOpen)inCab.forEach((k,i)=>{const x=CAB.x+25+i*50;h+='<div class="h-item toy" data-drag="toy" data-k="'+k+'" style="'+hp(x,CAB.y+66)+';width:'+(44/VBX*100)+'%">'+LIB[k].svg+'</div>';});
+  TOYS.forEach(k=>{const p=toyPlace(k);if(p==='cab')return;h+='<div class="h-item toy" data-drag="toy" data-k="'+k+'" style="'+hp(p[0],p[1])+';width:'+(60/VBX*100)+'%">'+LIB[k].svg+'</div>';});
+  return h;
+};
+A.hCab=()=>{ui.cabOpen=!ui.cabOpen;chime('tap');
+  if(ui.cabOpen){const n=TOYS.filter(k=>toyPlace(k)==='cab').length;hSay(n?'شو في جوّا؟ 🧸':'الخزانة فاضية!',n?'اسحبي لعبة لبرّا':'رجّعي الألعاب لجوّا');}
+  render();};
+document.addEventListener('pointerup',e=>{
+  const d=H.drag;if(!d||d.kind!=='toy')return;
+  H.drag=null;clearTimeout(H.edgeT);H.edgeT=null;
+  const k=d.k;
+  if(!d.moved){hAnim('h-wiggle',700);hSay('اسحبيها لوين ما بدك! 🧸',ui.cabOpen?'أو رجّعيها عالخزانة':'');render();flushRender();e.stopImmediatePropagation();return;}
+  const [x,y]=toVB(e.clientX-d.ox,e.clientY-d.oy);
+  const inCab=ui.cabOpen&&x>CAB.x-20&&x<CAB.x+CAB.w+20&&y>CAB.y-40&&y<CAB.y+CAB.h+40;
+  if(hitOwl(e.clientX,e.clientY)&&!inCab){hAnim('h-jump',900,'laugh');hSay('يلّا نلعب! 🎉',LIB[k].n||'');earnCoins('toy',2);}
+  mutate(s=>{s.pet=s.pet||{};const t=Object.assign({},s.pet.toys||{});
+    t[k]=inCab?'cab':[Math.max(40,Math.min(1060,Math.round(x))),Math.max(470,Math.min(VBH>900?900:650,Math.round(y)))];s.pet.toys=t;});
+  if(inCab){chime('tap');
+    if(TOYS.every(q=>toyPlace(q)==='cab')){hAnim('h-jump',900,'laugh');hSay('شطورة! رتّبتي الصالون 🌟','كل الألعاب بمحلها');earnCoins('tidy',3);}
+    else hSay('بمحلّها! 👍','');}
+  render();flushRender();e.stopImmediatePropagation();
+},true);
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
