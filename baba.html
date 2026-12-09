@@ -771,6 +771,13 @@ body.has-nav .screen{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .win-rain{animation:winRain .9s linear infinite}@keyframes winRain{to{transform:translateY(170px)}}
 .win-leaf{animation:winLeaf 6s ease-in-out infinite alternate}@keyframes winLeaf{to{transform:translate(8px,18px)}}
 @media (prefers-reduced-motion:reduce){.sp-gem,.sp-shadow,.sp-msg span,.sp-dots b,.sp-stars i,.win-rain,.win-leaf{animation:none}.sp-msg span:first-child{opacity:1}}
+/* v20b: بلا رمشة — حركة الطلوع بس أول ما تنفتح الصفحة */
+.task,.reward,.bubble,.wheel-ban,.sp-ban,.bed-ban,.fame-ban{animation:none}
+body.anim-in .task,body.anim-in .reward{animation:rise .35s both}
+body.anim-in .bubble,body.anim-in .wheel-ban,body.anim-in .sp-ban,body.anim-in .bed-ban,body.anim-in .fame-ban{animation:rise .4s both}
+@media (prefers-reduced-motion:reduce){body.anim-in .task,body.anim-in .reward,body.anim-in .bubble,body.anim-in .wheel-ban,body.anim-in .sp-ban,body.anim-in .bed-ban,body.anim-in .fame-ban{animation:none}}
+/* الحركات الدايمة (تمايل الشخصية، الرمش، الأجنحة) بتكمل من نفس النقطة بعد كل تحديث بدل ما ترجع من الأول */
+.bob,.blink,.wflap,.duck-bob,.bob.slp{animation-delay:var(--ph,0s)}
 
 </style>
 </head>
@@ -4093,6 +4100,16 @@ hWin=function(x,y){
   const go=()=>{if(done)return;done=true;try{render();}catch(e){}requestAnimationFrame(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700);});};
   (function tick(){if(done)return;const el=Date.now()-t0;if((ready()&&el>=1200)||el>8000)go();else setTimeout(tick,150);})();
 })();
+/* حركة "الطلوع" للبطاقات بتصير بس لما تفتح صفحة جديدة، مش مع كل كبسة (كانت تعمل رمشة لكل الصفحة) */
+let __animKey=null,__animT=null;
+const __render20=render;
+render=function(){
+  const k=(typeof ui!=='undefined')?(ui.view+'|'+(ui.ptab||'')+'|'+(ui.room||'')):'';
+  const fresh=k!==__animKey;
+  if(fresh){__animKey=k;document.body.classList.add('anim-in');clearTimeout(__animT);__animT=setTimeout(()=>document.body.classList.remove('anim-in'),700);}
+  try{document.documentElement.style.setProperty('--ph','-'+(performance.now()/1000).toFixed(2)+'s');}catch(e){}
+  return __render20.apply(this,arguments);
+};
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
