@@ -708,6 +708,17 @@ body.kid{overflow-x:hidden}html:has(body.kid){overflow-x:hidden}
 .h-rooms{max-width:100%;overflow-x:auto;scrollbar-width:none}.h-rooms::-webkit-scrollbar{display:none}
 .h-rooms button{flex:0 0 auto}
 @media (max-width:599px) and (orientation:portrait){.h-rooms{justify-content:flex-start}.h-rooms button{flex:0 0 auto;min-width:40px;padding:5px 6px}}
+/* v14 الفصول */
+.season-fx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.season-fx i{position:absolute;top:-6%;font-style:normal;line-height:1}
+.fx-rain{width:2px;height:22px;border-radius:2px;background:linear-gradient(rgba(147,197,253,0),rgba(96,165,250,.75));animation:fxRain 1.2s linear infinite}
+@keyframes fxRain{from{transform:translate(0,0)}to{transform:translate(-40px,110vh)}}
+.fx-fall{opacity:.85;animation:fxFall 12s linear infinite}
+@keyframes fxFall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(30px,28vh) rotate(90deg)}50%{transform:translate(-20px,56vh) rotate(180deg)}75%{transform:translate(25px,84vh) rotate(270deg)}100%{transform:translate(0,112vh) rotate(360deg)}}
+.fx-spark{opacity:0;animation:fxSpark 8s ease-in-out infinite}
+@keyframes fxSpark{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.8;transform:scale(1)}}
+.modal-bg~.season-fx,.cele~.season-fx{display:none}
+@media (prefers-reduced-motion:reduce){.season-fx{display:none}}
 
 </style>
 </head>
@@ -1457,6 +1468,7 @@ function pSettings(){
   '<div class="switch"><div><b>صندوق تحدّي اليوم</b><p class="small" style="font-size:13px">لما تخلّص كل مهام اليوم (0 = مطفي)</p></div><div class="mini-step"><button data-act="dailyB" data-d="-5" aria-label="أقل">−</button><b>'+(S.settings.dailyBonus||0)+'</b><button data-act="dailyB" data-d="5" aria-label="أكثر">+</button></div></div>'+
   '<div class="switch"><div><b>اطلب الرمز السري لما أفتح ملفي</b><p class="small" style="font-size:13px">على هالجهاز بس</p></div><button class="tog'+(askPin()?' on':'')+'" data-act="askPinTog" role="switch" aria-checked="'+askPin()+'" aria-label="الرمز السري"></button></div>'+
   '<div class="switch"><div><b>الأيام المميزة</b><p class="small" style="font-size:13px">عيد الميلاد +50، العيدين +30، أول رمضان +20</p></div><button class="tog'+(S.settings.specialDays!==false?' on':'')+'" data-act="togSp" role="switch" aria-checked="'+(S.settings.specialDays!==false)+'" aria-label="الأيام المميزة"></button></div>'+
+  '<div class="switch"><div><b>جو الفصول المتحرك</b><p class="small" style="font-size:13px">مطر بالشتا، ورد بالربيع، لمعات بالصيف، ورق بالخريف</p></div><button class="tog'+(S.settings.seasonFx!==false?' on':'')+'" data-act="togSeason" role="switch" aria-checked="'+(S.settings.seasonFx!==false)+'" aria-label="جو الفصول"></button></div>'+
   bedFields()+bdField()+
   '<button class="btn btn-g" data-act="changePin">'+ic('lock',20)+'تغيير الرمز السري</button></div>'+
   '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 class="h2" style="color:#B91C1C">منطقة الخطر</h2><button class="btn btn-red" data-act="resetGems">تصفير الجواهر والسجل (المهام بتضل)</button><button class="btn btn-red" data-act="resetAll">مسح كل شي والبدء من جديد</button></div>';
@@ -3157,7 +3169,7 @@ function renderPet(){
   if(window.HEXTRA&&HEXTRA[room])L+=HEXTRA[room]();
   const lying=H.sleeping&&room==='bed',inTub=H.bathing&&room==='bath';
   const owlXY=lying?[905,470]:inTub?[835,505]:(H.at&&H.at.room===room?H.at.xy:pos);
-  const owl='<div class="h-owl'+(H.anim?' '+H.anim:'')+(lying?' lying':'')+(H.at&&H.at.room===room&&H.at.cls?' '+H.at.cls:'')+'" data-drag="owl" style="'+hp(owlXY[0],owlXY[1])+'">'+charSvg(S.character,'100%',undefined,mood)+'</div>';
+  const owl='<div class="h-owl'+(H.anim?' '+H.anim:'')+(lying?' lying':'')+(H.at&&H.at.room===room&&H.at.cls?' '+H.at.cls:'')+'" data-drag="owl" style="'+hp(owlXY[0],owlXY[1])+'">'+charSvg(S.character,'100%',(typeof hOwlAcc==='function'?hOwlAcc(room):undefined),mood)+'</div>';
   const bub=H.bub&&H.bubUntil>Date.now()?'<div class="h-bub" style="'+hp(Math.max(190,Math.min(900,owlXY[0])),Math.max(-60,owlXY[1]-250))+'"><b>'+H.bub[0]+'</b>'+(H.bub[1]?'<span>'+H.bub[1]+'</span>':'')+'</div>':'';
   const hud='<div class="h-hud"><div class="h-rooms">'+HOUSE.map(r=>(r[0]==='street'?'<i class="h-door">🚪</i>':'')+'<button data-act="hRoom" data-v="'+r[0]+'" class="'+(r[0]===room?'on':'')+'" aria-label="'+r[2]+'"><span>'+r[1]+'</span>'+(r[0]===room?'<b>'+r[2]+'</b>':'')+'</button>').join('')+'</div>'+
     '<div class="h-needs">'+hNeeds().map(n=>'<div class="h-need"><span>'+n[0]+'</span><div><b>'+n[1]+'</b><i><u style="width:'+n[2]+'%;background:'+n[3]+'"></u></i></div></div>').join('')+'<div class="h-need gems">'+gem(18)+'<b>'+available(S)+'</b></div></div></div>';
@@ -3453,7 +3465,7 @@ function blinkOnce(){
     if(el.classList.contains('lying'))return;
     const svg=el.querySelector('svg[role="img"]')||el.querySelector('svg');if(!svg)return;
     const html=el.innerHTML;const w=svg.getAttribute('width'),hh=svg.getAttribute('height');
-    const closed=charSvg(S.character,w||'100%',undefined,'sleep');
+    const closed=charSvg(S.character,w||'100%',(el.classList.contains('h-owl')&&typeof hOwlAcc==='function')?hOwlAcc(ui.room||'bed'):undefined,'sleep');
     el.classList.add('blink');el.innerHTML=closed;
     setTimeout(()=>{if(el.isConnected&&el.classList.contains('blink')){el.innerHTML=html;el.classList.remove('blink');}},150);
   });
@@ -3623,6 +3635,66 @@ Object.assign(A,{
     hAnim('h-eat',1400,'laugh');hSay('كعكة ستّي أطيب كعكة! 🎂','');chime('tap');render();setTimeout(()=>{H.cakeEaten=false;},60*60000);},
   hCatG:()=>{hSay('ششش… القطة نايمة 😴🐱','',false);render();}
 });
+
+/* =================== الفصول الأربعة (تلقائي حسب الشهر) =================== */
+function season(d){const m=(d||new Date()).getMonth();return m===11||m<=1?'winter':m<=4?'spring':m<=7?'summer':'autumn';}
+const SEASON={winter:['الشتا','❄️'],spring:['الربيع','🌸'],summer:['الصيف','☀️'],autumn:['الخريف','🍂']};
+function seasonDay(){const d=new Date(),m=d.getMonth();const startM=m===11?11:m<=1?11:m<=4?2:m<=7?5:8;const y=d.getFullYear()-(m<=1&&startM===11?1:0);return Math.floor((d-new Date(y,startM,1))/86400000)+1;}
+/* seasonal head wear (only outside, only when no accessory is chosen) */
+ACCS.sz_beanie={n:'طاقية صوف',lvl:999,svg:'<path d="M-19 2q-1-22 19-23 20 1 19 23z" fill="#EF4444" stroke="#B91C1C" stroke-width="1.5"/><path d="M-12 -14q12-6 24 0M-16 -6q16-6 32 0" stroke="#FCA5A5" stroke-width="2" fill="none"/><rect x="-21" y="-1" width="42" height="8" rx="4" fill="#fff" stroke="#E5E7EB" stroke-width="1.2"/><circle cx="0" cy="-23" r="6" fill="#fff" stroke="#E5E7EB" stroke-width="1.2"/>'};
+ACCS.sz_hat={n:'برنيطة قش',lvl:999,svg:'<ellipse cx="0" cy="1" rx="28" ry="6" fill="#FCD34D" stroke="#B45309" stroke-width="1.5"/><path d="M-14 0q0-18 14-18t14 18z" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/><path d="M-14 -4h28" stroke="#F472B6" stroke-width="4"/><circle cx="10" cy="-5" r="3" fill="#EC4899"/>'};
+function winterSky(svg){return season()==='winter'?svg.replace('<circle cx="980" cy="-130" r="44" fill="#FDE047"/>','<rect y="-210" width="1100" height="540" fill="#64748B" opacity=".35"/><g fill="#CBD5E1"><ellipse cx="300" cy="-150" rx="120" ry="40"/><ellipse cx="380" cy="-170" rx="80" ry="44"/><ellipse cx="820" cy="-130" rx="130" ry="40"/><ellipse cx="900" cy="-150" rx="70" ry="36"/></g>'):svg;}
+function hOwlAcc(room){
+  if(S.acc||(typeof fameToday==='function'&&S.fame&&fameToday(S).length))return undefined;
+  if(!['balcony','street','garden','shop','school','grandma'].includes(room))return undefined;
+  const s=season();return s==='winter'?'sz_beanie':s==='summer'?'sz_hat':undefined;
+}
+/* falling weather layer */
+function fxHTML(){
+  if(MODE!=='child'||!S||S.settings.seasonFx===false)return '';
+  const s=season();let h='';const R=(i,a,b)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return a+(x-Math.floor(x))*(b-a);};
+  if(s==='winter'){for(let i=0;i<22;i++)h+='<i class="fx-rain" style="left:'+R(i,0,100).toFixed(1)+'%;animation-duration:'+R(i+3,0.9,1.6).toFixed(2)+'s;animation-delay:-'+R(i+7,0,2).toFixed(2)+'s"></i>';
+    for(let i=0;i<6;i++)h+='<i class="fx-fall" style="left:'+R(i+40,0,100).toFixed(1)+'%;animation-duration:'+R(i+11,9,15).toFixed(1)+'s;animation-delay:-'+R(i+5,0,12).toFixed(1)+'s;font-size:'+R(i,12,20).toFixed(0)+'px">❄</i>';}
+  else{const em=s==='spring'?['🌸','🌸','💮']:s==='autumn'?['🍂','🍁','🍂']:['✨'];const n=s==='summer'?8:10;
+    for(let i=0;i<n;i++)h+='<i class="'+(s==='summer'?'fx-spark':'fx-fall')+'" style="left:'+R(i+20,0,100).toFixed(1)+'%;'+(s==='summer'?'top:'+R(i+9,5,85).toFixed(1)+'%;':'')+'animation-duration:'+R(i+13,8,16).toFixed(1)+'s;animation-delay:-'+R(i+2,0,14).toFixed(1)+'s;font-size:'+R(i,14,24).toFixed(0)+'px">'+em[i%em.length]+'</i>';}
+  return '<div class="season-fx s-'+s+'" aria-hidden="true">'+h+'</div>';
+}
+function placeFx(){
+  let el=document.getElementById('seasonFx');const want=fxHTML();
+  if(!want){if(el)el.remove();return;}
+  const key=season()+(S.settings.seasonFx===false?0:1);
+  if(el&&el.dataset.k===key)return;
+  if(el)el.remove();document.body.insertAdjacentHTML('beforeend',want.replace('<div class="season-fx','<div id="seasonFx" data-k="'+key+'" class="season-fx'));
+}
+const __render2=render;
+render=function(){__render2();try{placeFx();}catch(e){}};
+/* outdoor scenes follow the season */
+const TREE={winter:['#4D7C0F','#3F6212','#65A30D'],spring:['#F9A8D4','#F472B6','#FBCFE8'],summer:['#15803D','#166534','#16A34A'],autumn:['#F97316','#EA580C','#FBBF24']};
+const __garden=HROOM.garden;
+HROOM.garden=()=>{
+  const s=season(),t=TREE[s];let svg=winterSky(__garden()).replace('fill="#FCA5A5" opacity=".8"',s==='spring'?'fill="#FCA5A5" opacity=".8"':'fill="'+t[2]+'" opacity=".9"').replace(/#22C55E/g,t[0]).replace('<circle cx="20" cy="140" r="56" fill="#16A34A"/><circle cx="136" cy="140" r="60" fill="#16A34A"/>','<circle cx="20" cy="140" r="56" fill="'+t[1]+'"/><circle cx="136" cy="140" r="60" fill="'+t[2]+'"/>');
+  if(s==='winter')svg+='<ellipse cx="300" cy="610" rx="90" ry="14" fill="#93C5FD" opacity=".8"/><ellipse cx="880" cy="640" rx="70" ry="10" fill="#93C5FD" opacity=".8"/>';
+  if(s==='autumn')svg+=[[260,560],[340,600],[460,640],[620,560],[700,620],[900,600],[980,560]].map((p,i)=>'<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="12" ry="6" fill="'+['#F97316','#EA580C','#FBBF24'][i%3]+'" transform="rotate('+(i*37)+' '+p[0]+' '+p[1]+')"/>').join('');
+  if(s==='spring')svg+=[[120,40],[60,90],[150,120],[1000,120],[1060,90]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="#fff"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#FDE047"/>').join('');
+  return svg;
+};
+const __street=HROOM.street;
+HROOM.street=()=>{const s=season();let svg=winterSky(__street());
+  if(s==='winter')svg+='<ellipse cx="160" cy="600" rx="80" ry="12" fill="#93C5FD" opacity=".85"/><ellipse cx="820" cy="610" rx="70" ry="10" fill="#93C5FD" opacity=".85"/><g transform="translate(560 300)"><path d="M-50 -20q50-50 100 0z" fill="#EC4899"/><path d="M0 -20v50q0 10 8 10" stroke="#374151" stroke-width="4" fill="none"/></g>';
+  if(s==='autumn')svg+=[[120,580],[300,620],[700,600],[950,630]].map((p,i)=>'<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="12" ry="6" fill="'+['#F97316','#FBBF24'][i%2]+'" transform="rotate('+(i*50)+' '+p[0]+' '+p[1]+')"/>').join('');
+  return svg;};
+const __balcony=HROOM.balcony;
+HROOM.balcony=()=>{const s=season();let svg=winterSky(__balcony());
+  if(s==='winter')svg=svg.replace('<rect y="330" width="1100" height="1200" fill="#E0E7FF"/>','<rect y="-210" width="1100" height="540" fill="#94A3B8" opacity=".35"/><rect y="330" width="1100" height="1200" fill="#E0E7FF"/>');
+  return svg;};
+/* the owl talks about the season */
+const __bl=buddyLines;
+buddyLines=function(){const out=__bl();const s=season(),nm=SEASON[s][0];
+  const L={winter:['أهلاً بالشتا! ☔','لا تنسي الجاكيت والمظلة'],spring:['إجا الربيع! 🌸','الورد فتّح بالحديقة'],summer:['أهلاً بالصيف! ☀️','اشربي مي كتير'],autumn:['أهلاً بالخريف! 🍂','الورق عم يوقع عن الشجر']}[s];
+  if(seasonDay()<=3)out.unshift(L);else out.push(L);return out;};
+/* parent setting */
+Object.assign(A,{togSeason:()=>{const v=S.settings.seasonFx===false;mutate(s=>{s.settings.seasonFx=v;});render();}});
+const __gx=HEXTRA.garden;HEXTRA.garden=()=>{const h=__gx();return season()==='winter'?h.replace(/<div class="h-fly[^"]*">🦋<\/div>/g,''):h;};
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
