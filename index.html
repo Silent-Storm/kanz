@@ -3600,6 +3600,37 @@ const __hWater0=hWater;hWater=function(i){const b=JSON.stringify((S.pet&&S.pet.w
 const __hClean0=hClean;hClean=function(n){__hClean0(n);earnCoins(n>=30?'bath':'brush',2);};
 const __drop0=HDROP.street;HDROP.street=(x,y)=>{const r=__drop0(x,y);if(r&&H.at&&H.at.cls==='far')earnCoins('cross',3);return r;};
 
+function bearShop(){
+  const c='#D97706',d='#C2650A',l='#7A3A06',sw=2.4;
+  const sh=(k,tag,geo,f,dk)=>'<clipPath id="bs'+k+'"><'+tag+' '+geo+'/></clipPath><'+tag+' '+geo+' fill="'+dk+'"/><g clip-path="url(#bs'+k+')"><'+tag+' '+geo+' fill="'+f+'" transform="translate(-3 -4)"/></g><'+tag+' '+geo+' fill="none" stroke="'+l+'" stroke-width="'+sw+'"/>';
+  const wave=H.bearWave>Date.now();
+  const arm='<path d="M76 76q12 6 12 18q-1 6-7 4q-2-9-8-13z" fill="'+c+'" stroke="'+l+'" stroke-width="2.2"/><ellipse cx="84" cy="96" rx="3.4" ry="2.6" fill="#FDBA74"/>';
+  return '<g transform="translate(56 -18) scale(2.4)" data-tc="no" stroke-linejoin="round" stroke-linecap="round">'+
+    sh('b','path','d="M41 74Q34 96 41 104Q60 111 79 104Q86 96 79 74Q60 66 41 74Z"',c,d)+
+    // apron
+    '<path d="M47 76Q60 72 73 76L76 108H44Z" fill="#fff" stroke="#9CA3AF" stroke-width="1.4"/><path d="M52 75v33M60 73v35M68 75v33" stroke="#93C5FD" stroke-width="3"/>'+
+    '<path d="M47 76Q60 81 73 76" stroke="#EF4444" stroke-width="2.4" fill="none"/>'+
+    '<rect x="50" y="86" width="20" height="9" rx="2.5" fill="#FDE68A" stroke="#B45309" stroke-width="1.2"/><text x="60" y="93" text-anchor="middle" font-size="5.6" font-weight="800" fill="#92400E" font-family="Arial">دبدوب</text>'+
+    // left arm resting
+    '<path d="M43 76q-12 6-13 18q1 7 8 4q2-9 8-13z" fill="'+c+'" stroke="'+l+'" stroke-width="2.2"/><ellipse cx="35" cy="96" rx="3.4" ry="2.6" fill="#FDBA74"/>'+
+    // waving right arm (arm + paw move together)
+    (wave?'':arm)+
+    // ears + head
+    '<circle cx="30" cy="22" r="11" fill="'+c+'" stroke="'+l+'" stroke-width="'+sw+'"/><circle cx="90" cy="22" r="11" fill="'+c+'" stroke="'+l+'" stroke-width="'+sw+'"/><circle cx="30" cy="22" r="5.5" fill="#FDBA74"/><circle cx="90" cy="22" r="5.5" fill="#FDBA74"/>'+
+    sh('h','ellipse','cx="60" cy="47" rx="37" ry="30"',c,d)+
+    // shop cap
+    '<path d="M30 30Q60 4 90 30L88 34H32Z" fill="#EF4444" stroke="#991B1B" stroke-width="2.2"/><path d="M33 31h54" stroke="#fff" stroke-width="3"/><path d="M84 32q16 0 18 5-10 3-20 1z" fill="#DC2626" stroke="#991B1B" stroke-width="2"/><circle cx="60" cy="13" r="3.4" fill="#FDE68A" stroke="#B45309" stroke-width="1.2"/>'+
+    '<ellipse cx="60" cy="59" rx="14" ry="10.5" fill="#FDE68A"/><ellipse cx="60" cy="54" rx="5" ry="3.6" fill="#451A03"/>'+
+    '<path d="M60 57v3M54 61q3 3 6 0q3 3 6 0" stroke="#451A03" stroke-width="2" fill="none"/>'+
+    '<ellipse cx="45" cy="45" rx="5.5" ry="6.5" fill="#2E1065"/><ellipse cx="75" cy="45" rx="5.5" ry="6.5" fill="#2E1065"/><circle cx="47" cy="42.5" r="2" fill="#fff"/><circle cx="77" cy="42.5" r="2" fill="#fff"/>'+
+    '<ellipse cx="36" cy="57" rx="6" ry="3.5" fill="#FB7185" opacity=".5"/><ellipse cx="84" cy="57" rx="6" ry="3.5" fill="#FB7185" opacity=".5"/>'+
+    // إيد بتلوّح: الإيد والكف قطعة وحدة بتتحرك من الكتف
+    (wave?'<g><animateTransform attributeName="transform" type="rotate" values="0 79 80;-16 79 80;6 79 80;-16 79 80;6 79 80;0 79 80" dur="1.5s" repeatCount="1"/>'+
+      '<path d="M76 82q14-2 22-18l8 4q-8 20-26 24z" fill="'+c+'" stroke="'+l+'" stroke-width="2.2"/>'+
+      '<circle cx="104" cy="62" r="7.5" fill="'+c+'" stroke="'+l+'" stroke-width="2.2"/><ellipse cx="104" cy="63" rx="3.6" ry="3" fill="#FDBA74"/>'+
+      '<path d="M99 56l-2-4M104 54.5v-4.5M109 56l2-4" stroke="'+l+'" stroke-width="1.6"/></g>':'')+
+  '</g>';
+}
 function grandmaSVG(){
   const sk='#FCD9B6',cd='#8B5CF6';
   return '<g class="h-granny"><defs><pattern id="gdots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3" fill="#fff" opacity=".45"/><circle cx="17" cy="17" r="3" fill="#F9A8D4" opacity=".7"/></pattern></defs>'+
@@ -3632,19 +3663,7 @@ shop:()=>{
   s+='<g><rect x="560" y="0" width="500" height="500" rx="14" fill="#D97706"/><rect x="576" y="14" width="468" height="472" rx="8" fill="#FEF3C7"/>'+[160,320].map(y=>'<rect x="576" y="'+y+'" width="468" height="14" fill="#B45309"/>').join('')+'</g>';
   // counter + register + shopkeeper bear (left)
   s+='<g><ellipse cx="200" cy="200" rx="0" ry="0"/>'+
-     '<g transform="translate(200 62) scale(.86)"><g transform="translate(0 -52)">'+
-       '<path d="M-78 120q-10 80 0 190h156q10-110 0-190q-78-34-156 0z" fill="#D97706"/>'+
-       '<path d="M-52 110h104l6 200H-58z" fill="#FFFFFF"/><path d="M-52 110h104l6 200H-58z" fill="url(#bstr)" data-tc="no"/><path d="M-52 110q52 20 104 0" stroke="#EF4444" stroke-width="6" fill="none"/>'+
-       '<rect x="-36" y="150" width="72" height="30" rx="8" fill="#FDE68A"/><text x="0" y="172" text-anchor="middle" font-size="20" font-weight="800" fill="#92400E" font-family="Arial">دبدوب</text>'+
-       '<path d="M-78 130q-46 30-40 96l30 4q-2-50 22-70z" fill="#D97706"/><path d="M78 130q50 10 70-50l-28-14q-16 40-50 38z" fill="#D97706"/>'+
-       '<circle cx="-100" cy="230" r="20" fill="#B45309"/><circle cx="140" cy="68" r="20" fill="#B45309"/></g>'+
-       '<circle cx="-48" cy="-52" r="24" fill="#B45309"/><circle cx="48" cy="-52" r="24" fill="#B45309"/><circle cx="-48" cy="-52" r="12" fill="#FCD34D"/><circle cx="48" cy="-52" r="12" fill="#FCD34D"/>'+
-       '<circle cx="0" cy="0" r="70" fill="#D97706"/>'+
-       '<path d="M-62 -36q62-58 124 0l-4 12h-116z" fill="#EF4444"/><path d="M-62 -24h124" stroke="#fff" stroke-width="8" data-tc="no"/><ellipse cx="-4" cy="-26" rx="72" ry="9" fill="#DC2626"/>'+
-       '<ellipse cx="0" cy="24" rx="32" ry="24" fill="#FDE68A"/><ellipse cx="0" cy="12" rx="10" ry="7" fill="#451A03"/>'+
-       '<circle cx="-24" cy="-4" r="8" fill="#451A03"/><circle cx="24" cy="-4" r="8" fill="#451A03"/><circle cx="-21" cy="-7" r="3" fill="#fff"/><circle cx="27" cy="-7" r="3" fill="#fff"/>'+
-       '<ellipse cx="-44" cy="18" rx="10" ry="6" fill="#FB7185" opacity=".6"/><ellipse cx="44" cy="18" rx="10" ry="6" fill="#FB7185" opacity=".6"/>'+
-       '<path d="M-12 32q12 12 24 0" stroke="#451A03" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>'+
+     bearShop()+
      '<rect x="40" y="260" width="420" height="240" rx="14" fill="#E9A867"/>'+[300,350,400,450].map(y=>'<path d="M52 '+y+'h396" stroke="#C98A4B" stroke-width="4" data-tc="no"/>').join('')+'<rect x="70" y="290" width="360" height="180" rx="12" fill="#F472B6"/><path d="M70 290h360v40H70z" fill="url(#bstr)" data-tc="no"/><text x="250" y="400" text-anchor="middle" font-size="44" font-weight="800" fill="#fff" font-family="Arial">أهلا 🍬</text><rect x="30" y="246" width="440" height="26" rx="10" fill="#B45309"/>'+
      '<g transform="translate(330 180)"><rect x="0" y="20" width="110" height="66" rx="10" fill="#60A5FA" stroke="#1D4ED8" stroke-width="4"/><rect x="14" y="0" width="82" height="30" rx="6" fill="#1E3A8A"/><text x="55" y="22" text-anchor="middle" font-size="18" fill="#86EFAC" font-family="Arial" font-weight="800">🪙</text>'+[0,1,2].map(i=>'<rect x="'+(14+i*30)+'" y="44" width="22" height="14" rx="3" fill="#DBEAFE"/>').join('')+'</g>'+
      '<g transform="translate(80 200)"><path d="M0 0h90l-10 50H10z" fill="#FB923C" stroke="#C2410C" stroke-width="4"/><path d="M20 0q25-40 50 0" fill="none" stroke="#C2410C" stroke-width="5"/></g></g>';
@@ -3935,7 +3954,8 @@ render=function(){
 };
 /* =================== v18: دبدوب بيحكي، خزانة الألعاب تحت التلفزيون، بطوط البانيو =================== */
 /* ---------- دبدوب الدكانة ---------- */
-function bearSay(a,b,ms){H.bear=[a,b||''];H.bearUntil=Date.now()+(ms||3800);H.bearWave=Date.now()+1600;try{speak(a.replace(/[^؀-ۿ\s!،؟]/g,'')+(b?'، '+b:''));}catch(e){}
+function bearSay(a,b,ms){H.bear=[a,b||''];H.bearUntil=Date.now()+(ms||3800);H.bearWave=Date.now()+1550;try{speak(a.replace(/[^؀-ۿ\s!،؟]/g,'')+(b?'، '+b:''));}catch(e){}
+  clearTimeout(H.bearW);H.bearW=setTimeout(()=>{if(ui.view==='pet'&&ui.room==='shop'&&!H.drag)render();},1650);
   clearTimeout(H.bearT);H.bearT=setTimeout(()=>{if(ui.view==='pet'&&ui.room==='shop')render();},(ms||3800)+50);}
 const BEAR_HI=[['أهلا يا جوهرة! 🐻','شو بدك اليوم؟'],['نوّرتي الدكانة! ✨','عنّا بوظة طازة 🍦'],['كيفك يا حلوة؟ 😊','السكاكر بتلمع اليوم!'],['يا هلا! 👋','اسحبي إشي لعند صاحبتك']];
 A.hBear=()=>{
@@ -3960,8 +3980,7 @@ HEXTRA.shop=()=>{
   if(H.bear&&H.bearUntil>Date.now())h+='<div class="h-bub bear-bub" style="'+hp(330,-20)+'"><b>'+H.bear[0]+'</b>'+(H.bear[1]?'<span>'+H.bear[1]+'</span>':'')+'</div>';
   return h;
 };
-const __shopSvg=HROOM.shop;
-HROOM.shop=()=>{const s=__shopSvg();return H.bearWave>Date.now()?s.replace('<path d="M78 130q50 10 70-50','<path class="bear-wave" d="M78 130q50 10 70-50'):s;};
+
 
 /* ---------- خزانة الألعاب تحت التلفزيون ---------- */
 const TOYS=['doll','toys','crayons','cards','newtoy'];
