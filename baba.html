@@ -4060,13 +4060,13 @@ hWin=function(x,y){
   const i=s.lastIndexOf(cross);
   return i>0?s.slice(0,i)+'<defs>'+clip+'</defs>'+add+s.slice(i):s;
 };
-/* شاشة التحميل: بتختفي بعد أول رسمة (وأقل إشي ثانية ونص عشان تلحق تشوفها) */
+/* شاشة التحميل: بتضل لحد ما التطبيق يجهز ويوصل لآخر البيانات من بابا (أقل إشي ثانية ونص، أكتر إشي 8 ثواني) */
 (function(){
   const sp=document.getElementById('splash');if(!sp)return;
-  const go=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700);};
-  const wait=Math.max(0,1500-performance.now());
-  setTimeout(()=>{if(document.readyState==='complete')go();else window.addEventListener('load',go,{once:true});},wait);
-  setTimeout(go,6000);
+  const t0=Date.now();let done=false;
+  const ready=()=>{try{return !!S&&(!Sync.code||!!Sync.ref||['error','nosdk','offline'].includes(Sync.status));}catch(e){return false;}};
+  const go=()=>{if(done)return;done=true;try{render();}catch(e){}requestAnimationFrame(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700);});};
+  (function tick(){if(done)return;const el=Date.now()-t0;if((ready()&&el>=1200)||el>8000)go();else setTimeout(tick,150);})();
 })();
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
