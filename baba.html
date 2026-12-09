@@ -1880,8 +1880,8 @@ function certPrint(id){
 }
 async function certShare(){
   const m=modalState;if(!m||!m.blob)return;
-  const file=new File([m.blob],'shahada.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'شهادة تقدير'});}catch(e){}return;}
+  const file=new File([m.blob],m.name||'shahada.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:m.title||'شهادة تقدير'});}catch(e){}return;}
   let p=$('#printArea');if(!p){p=document.createElement('div');p.id='printArea';document.body.appendChild(p);}
   p.innerHTML='<img src="'+m.url+'" style="width:100%;display:block">';setTimeout(()=>window.print(),200);
 }
@@ -3954,6 +3954,57 @@ document.addEventListener('pointerup',e=>{
     else hSay('بمحلّها! 👍','');}
   render();flushRender();e.stopImmediatePropagation();
 },true);
+/* =================== v19: طباعة مهام اليوم (ورقة A4 أبيض وأسود) =================== */
+const MONTHS_LV=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+function todayPrintList(){return S.tasks.filter(t=>t.active&&isToday(t)&&!(t.type==='once'&&taskStatus(S,t)==='done'&&S.log[t.id]&&S.log[t.id].date!==dkey()));}
+async function todayImage(){
+  const W=1654,H=2339,HF='"Baloo Bhaijaan 2","Tajawal",sans-serif',BF='"Tajawal",sans-serif';
+  try{await Promise.all(['800 90px "Baloo Bhaijaan 2"','400 40px "Tajawal"','700 40px "Tajawal"'].map(f=>document.fonts.load(f)));}catch(e){}
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.strokeStyle='#000';g.fillStyle='#000';
+  g.lineWidth=6;g.strokeRect(50,50,W-100,H-100);
+  try{g.direction='rtl';}catch(e){}
+  const d=new Date();
+  g.textAlign='center';g.textBaseline='alphabetic';
+  g.font='800 104px '+HF;g.fillText('مهام '+S.childName,W/2,230);
+  g.font='46px '+BF;g.fillText(DAYS_FULL[d.getDay()]+'  '+d.getDate()+' '+MONTHS_LV[d.getMonth()]+' '+d.getFullYear(),W/2,320);
+  g.lineWidth=3;g.beginPath();g.moveTo(180,370);g.lineTo(W-180,370);g.stroke();
+  const list=todayPrintList();
+  const top=440,bottom=H-300,n=Math.max(1,list.length);
+  const rh=Math.min(160,Math.max(86,(bottom-top)/n));
+  const box=Math.round(Math.min(86,rh*.62)),fs=Math.round(Math.min(56,rh*.4));
+  const R=W-150,L=150;
+  if(!list.length){g.font='50px '+BF;g.fillText('ما في مهام اليوم',W/2,top+120);}
+  list.forEach((t,i)=>{
+    const y=top+i*rh,cy=y+rh/2;
+    // مربع الشطب (يمين)
+    g.lineWidth=6;g.beginPath();if(g.roundRect)g.roundRect(R-box,cy-box/2,box,box,14);else g.rect(R-box,cy-box/2,box,box);g.stroke();
+    if(taskStatus(S,t)==='done'){g.lineWidth=9;g.beginPath();g.moveTo(R-box*.78,cy);g.lineTo(R-box*.55,cy+box*.25);g.lineTo(R-box*.2,cy-box*.3);g.stroke();}
+    // الاسم
+    g.textAlign='right';g.font='700 '+fs+'px '+BF;
+    let title=t.title;const maxW=R-box-40-(L+240);
+    while(g.measureText(title).width>maxW&&title.length>3)title=title.slice(0,-2);
+    if(title!==t.title)title+='…';
+    g.fillText(title,R-box-36,cy+fs*.36);
+    // الجواهر (يسار)
+    g.textAlign='left';g.font='700 '+Math.round(fs*.8)+'px '+BF;g.fillText('+'+pts(t)+' جوهرة',L,cy+fs*.3);
+    // خط فاصل منقّط
+    if(i<list.length-1){g.lineWidth=2;g.setLineDash([10,12]);g.beginPath();g.moveTo(L,y+rh);g.lineTo(R,y+rh);g.stroke();g.setLineDash([]);}
+  });
+  g.textAlign='center';g.font='800 64px '+HF;g.fillText('بابا فخور فيكي ♥',W/2,H-170);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(),'image/png'));
+}
+function todayPrint(){
+  openModal('<div class="between"><h2 class="h2">مهام اليوم للطباعة</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div><div class="cert-prev" id="certPrev"><p class="small">عم تتجهّز…</p></div><div id="certBtns"></div>');
+  todayImage().then(blob=>{
+    const url=URL.createObjectURL(blob);modalState={kind:'cert',blob,url,name:'mahami.png',title:'مهام اليوم'};
+    const pv=$('#certPrev');if(!pv)return;pv.innerHTML='<img src="'+url+'" alt="مهام اليوم" style="max-height:60vh;width:auto;max-width:100%;margin:0 auto;display:block;border:1px solid #E5E7EB">';
+    $('#certBtns').innerHTML='<button class="btn btn-v btn-block" style="min-height:54px;font-size:17px" data-act="certShare">🖨️ اطبع أو احفظ</button><p class="small" style="font-size:12px;line-height:1.6;margin-top:6px">بتفتحلك قائمة المشاركة: اختار «طباعة» حتى تطبعها، أو «حفظ الصورة».</p>';
+  }).catch(()=>{const pv=$('#certPrev');if(pv)pv.innerHTML='<p class="small">ما قدرت أجهّز الورقة، جرّب كمان مرة</p>';});
+}
+A.printToday=()=>todayPrint();
+const __pToday19=pToday;
+pToday=function(){return __pToday19().replace('<h2 class="h2">مهام اليوم</h2>','<h2 class="h2">مهام اليوم</h2><button class="btn btn-w" style="min-height:40px;padding:6px 12px;font-size:14px;margin-inline-start:auto;margin-inline-end:8px" data-act="printToday">🖨️ اطبع</button>');};
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
