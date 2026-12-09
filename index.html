@@ -778,6 +778,58 @@ body.anim-in .bubble,body.anim-in .wheel-ban,body.anim-in .sp-ban,body.anim-in .
 @media (prefers-reduced-motion:reduce){body.anim-in .task,body.anim-in .reward,body.anim-in .bubble,body.anim-in .wheel-ban,body.anim-in .sp-ban,body.anim-in .bed-ban,body.anim-in .fame-ban{animation:none}}
 /* الحركات الدايمة (تمايل الشخصية، الرمش، الأجنحة) بتكمل من نفس النقطة بعد كل تحديث بدل ما ترجع من الأول */
 .bob,.blink,.wflap,.duck-bob,.bob.slp{animation-delay:var(--ph,0s)}
+/* v21 وضع التركيز */
+body.focus-on .nav,body.focus-on::before{display:none!important}
+body.focus-on{overflow:hidden}
+.fz-screen{position:fixed;inset:0;z-index:5;overflow:hidden;background:#F5F3FF;direction:rtl}
+.fz-screen>svg{position:absolute;inset:0;width:100%;height:100%}
+.fz-screen .fz-desk{z-index:2;pointer-events:none}
+.fz-clock{position:absolute;left:42.2vw;top:2.5vh;transform:translateX(-50%);text-align:center;color:#4C1D95;text-shadow:0 3px 0 #fff;z-index:3;white-space:nowrap}
+.fz-clock b{font-family:var(--head);font-size:min(10.5vh,96px);font-weight:800;line-height:1;direction:ltr;display:inline-block}
+.fz-clock span{font-size:min(3.2vh,28px);font-weight:800;margin-inline-start:10px}
+.fz-clock p{font-size:min(2.8vh,23px);font-weight:800;margin:4px 0 0}.fz-clock .hj{font-size:min(2.3vh,19px);opacity:.8;margin:0}
+.fz-top{position:absolute;top:calc(14px + env(safe-area-inset-top));right:20px;z-index:4;background:#FDE047;color:#3B0764;font-weight:800;font-size:19px;padding:9px 18px;border-radius:999px;box-shadow:0 5px 0 #CA8A04}
+.fz-left{position:absolute;top:calc(12px + env(safe-area-inset-top));left:18px;z-index:4;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:22px;padding:6px 14px 6px 10px;color:#4C1D95;box-shadow:0 4px 0 rgba(76,29,149,.15)}
+.fz-left b{font-family:var(--head);font-size:26px}.fz-left span{font-size:14px;font-weight:800}
+.fz-sand{stroke-dasharray:2 3;animation:fzSand .6s linear infinite}@keyframes fzSand{to{stroke-dashoffset:-5}}
+.fz-list{position:absolute;left:19.3vw;width:45.8vw;top:25vh;max-height:56vh;overflow-y:auto;z-index:3;display:flex;flex-direction:column;gap:1.4vh;padding:2px 4px 10px;-webkit-overflow-scrolling:touch}
+.fz-t{display:flex;align-items:center;gap:12px;background:#fff;border-radius:24px;padding:1.3vh 14px;min-height:8.6vh;box-shadow:0 6px 0 rgba(76,29,149,.18),0 14px 30px -10px rgba(30,27,75,.35);flex-shrink:0}
+.fz-t .ic{width:6.8vh;height:6.8vh;min-width:48px;min-height:48px;border-radius:18px;background:#F5F3FF;display:flex;align-items:center;justify-content:center}.fz-t .ic svg{width:80%;height:80%}
+.fz-t b{flex:1;font-family:var(--head);font-size:min(3.2vh,27px);font-weight:800;color:#2E1065}
+.fz-t i{font-style:normal;font-weight:800;font-size:16px;color:#B45309;background:#FEF3C7;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.fz-t button{font-weight:800;font-size:19px;border:0;border-radius:18px;padding:12px 18px;background:#7C3AED;color:#fff;box-shadow:0 5px 0 #4C1D95;white-space:nowrap;font-family:inherit}
+.fz-t button:active{transform:translateY(3px);box-shadow:0 2px 0 #4C1D95}
+.fz-t.done{opacity:.85}.fz-t.done b{text-decoration:line-through;color:#7C3AED}
+.fz-t button.d{background:#22C55E;box-shadow:0 5px 0 #15803D}.fz-t button.w{background:#FDE68A;color:#92400E;box-shadow:0 5px 0 #CA8A04}
+.fz-bar{position:absolute;left:19.3vw;width:45.8vw;bottom:calc(2.7vh + env(safe-area-inset-bottom));z-index:3;background:rgba(255,255,255,.94);border-radius:999px;padding:10px 16px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;color:#4C1D95;box-sizing:border-box}
+.fz-bar .tr{flex:1;height:18px;border-radius:999px;background:#EDE9FE;overflow:hidden;display:flex;justify-content:flex-start}
+.fz-bar .tr span{display:block;height:100%;background:linear-gradient(270deg,#A78BFA,#7C3AED);border-radius:999px;transition:width .6s}
+.fz-bud{position:absolute;right:-26px;bottom:17vh;z-index:1;direction:ltr}
+.fz-bud .sv svg{width:36.6vh;height:36.6vh;display:block}
+.fz-bud .sv.cheer{animation:fzCheer .5s ease 3}@keyframes fzCheer{50%{transform:translateY(-14px) rotate(-3deg)}}
+.fz-bb{position:absolute;right:44px;top:-4.5vh;white-space:nowrap;direction:rtl;z-index:4;background:#fff;border-radius:22px 22px 6px 22px;padding:10px 16px;font-weight:800;font-size:19px;color:#4C1D95;box-shadow:0 6px 0 rgba(76,29,149,.15)}
+.fz-fly{position:fixed;z-index:99;font-size:40px;pointer-events:none;transition:transform .85s cubic-bezier(.3,-.3,.6,1),opacity .85s;transform:translate(-50%,-50%)}
+.fz-screen.night .fz-bg{filter:brightness(.82) saturate(.9)}
+.fz-screen .fz-star{animation:tw 2.4s ease-in-out infinite}
+.fz-end{position:fixed;inset:0;z-index:70;background:rgba(46,16,101,.6);display:flex;align-items:center;justify-content:center}
+.fz-end-in{background:#fff;border-radius:32px;padding:24px 34px;text-align:center;box-shadow:0 10px 0 rgba(76,29,149,.25);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.fz-end-in .sv svg{width:180px;height:180px}.fz-end-in h2{font-family:var(--head);font-size:34px;color:#4C1D95;margin:4px 0}.fz-end-in p{font-size:20px;font-weight:700;color:#6D28D9;margin:0 0 14px}
+@media (orientation:portrait){
+  .fz-clock{left:34vw}
+  .fz-lamp{display:none}
+  .fz-list{left:4vw;width:62vw;top:21vh;max-height:49vh}
+  .fz-bar{left:4vw;width:92vw}
+  .fz-bud{right:-6vw;bottom:19vh}.fz-bud .sv svg{width:30vh;height:30vh;max-width:46vw;max-height:46vw}
+  .fz-bb{right:12vw;top:-5vh}
+}
+/* عند بابا */
+.fz-pcard{border:2px solid #EDE9FE}.fz-pcard.on{border-color:#FBBF24;background:#FFFBEB}
+.fz-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.fz-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;border:2px solid #EDE9FE;background:#fff;border-radius:18px;padding:12px 14px;font-family:inherit}
+.fz-opt b{font-size:16px;color:#2E1065}.fz-opt span{font-size:13px;color:#6B7280}
+.fz-opt.on{border-color:#7C3AED;background:#F5F3FF}
+.fz-mins{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.fz-mins .chip{border:2px solid #EDE9FE;background:#fff;font-family:inherit}.fz-mins .chip.on{border-color:#7C3AED;background:#7C3AED;color:#fff}
+@media (prefers-reduced-motion:reduce){.fz-sand,.fz-bud .sv.cheer,.fz-screen .fz-star{animation:none}}
 
 </style>
 </head>
@@ -4129,6 +4181,225 @@ render=function(){
   try{document.documentElement.style.setProperty('--ph','-'+(performance.now()/1000).toFixed(2)+'s');}catch(e){}
   return __render20.apply(this,arguments);
 };
+/* =================== v21: وضع التركيز (ركن الدراسة) =================== */
+function fzNight(){const h=new Date().getHours();return h>=18||h<6;}
+function fzPeriod(h){return h<5?'بالليل':h<12?'الصبح':h<15?'الضهر':h<18?'العصر':'المسا';}
+function fzHijri(d){try{const p=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).formatToParts(d);const g=t=>(p.find(x=>x.type===t)||{}).value||'';return g('day')+' '+g('month')+' '+g('year').replace(/[^\d]/g,'');}catch(e){return '';}}
+function fzWindow(){
+  const se=season(),night=fzNight(),h=new Date().getHours();
+  const sky=night?'#1E1B4B':se==='winter'?'#A5B4C8':h<9?'#BAE6FD':h>=16?'#FBCFE8':'#7DD3FC';
+  let s='<g clip-path="url(#wc)"><rect x="922" y="102" width="216" height="296" fill="'+sky+'"/>';
+  if(night){s+='<circle cx="1090" cy="150" r="20" fill="#FEF3C7"/><circle cx="1082" cy="144" r="20" fill="'+sky+'"/>';
+    [[950,130],[1000,170],[1040,124],[970,210],[1110,220],[1060,250]].forEach(p=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.5" fill="#FEF9C3" class="fz-star"/>';});}
+  else if(se==='winter')s+='<g fill="#E2E8F0"><ellipse cx="1000" cy="150" rx="50" ry="18"/><ellipse cx="1030" cy="138" rx="32" ry="18"/><ellipse cx="1100" cy="200" rx="40" ry="14"/></g>';
+  else s+='<circle cx="1090" cy="160" r="22" fill="#FDE047"/><g fill="#fff"><ellipse cx="980" cy="170" rx="34" ry="12"/><ellipse cx="1000" cy="162" rx="20" ry="11"/></g>';
+  const hill=night?'#14532D':se==='winter'?'#4D7C0F':se==='autumn'?'#FDBA74':'#86EFAC';
+  s+='<path d="M922 340q50-40 100-10 60-40 116 0v60H922z" fill="'+hill+'"/>';
+  s+='<rect x="934" y="296" width="44" height="40" fill="#FDE68A" stroke="#B45309" stroke-width="2"/><path d="M929 298l27-22 27 22z" fill="#F87171" stroke="#B91C1C" stroke-width="2"/><rect x="950" y="316" width="11" height="20" fill="'+(night?'#FDE047':'#B45309')+'"/><rect x="988" y="312" width="7" height="24" fill="#92400E"/><circle cx="991" cy="304" r="13" fill="'+(se==='autumn'?'#F97316':se==='spring'?'#F9A8D4':'#65A30D')+'"/>';
+  if(se==='spring'&&!night)[[1050,350],[1090,362],[1120,348]].forEach((p,i)=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="'+(i%2?'#F472B6':'#fff')+'"/>';});
+  if(se==='winter'){let r='';for(let i=0;i<16;i++){const x=930+((i*53)%208),y=90+((i*41)%300);r+='<path d="M'+x+' '+y+'l-6 16" stroke="#E0F2FE" stroke-width="3"/>';}s+='<g class="win-rain">'+r+r.replace(/M(\d+) (\d+)/g,(m,a,b)=>'M'+a+' '+(+b-300))+'</g>';}
+  if(se==='autumn'&&!night)s+='<g class="win-leaf"><ellipse cx="980" cy="200" rx="6" ry="3.5" fill="#F97316" transform="rotate(30 980 200)"/><ellipse cx="1080" cy="260" rx="6" ry="3.5" fill="#FBBF24" transform="rotate(70 1080 260)"/></g>';
+  return s+'</g>';
+}
+function fzStudy(){
+
+  const W=1180,H=820;let s='<svg viewBox="0 0 1180 820" width="1180" height="820" class="fz-bg" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">';
+  s+='<defs><pattern id="wd" width="46" height="46" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="3" fill="#DDD6FE"/><circle cx="35" cy="35" r="3" fill="#FBCFE8"/></pattern><clipPath id="wc"><rect x="922" y="102" width="216" height="296" rx="10"/></clipPath></defs>';
+  s+='<rect width="1180" height="820" fill="#F5F3FF"/><rect width="1180" height="660" fill="url(#wd)"/>';
+  // window (right)
+  s+='<rect x="910" y="90" width="240" height="320" rx="18" fill="#fff" stroke="#C4B5FD" stroke-width="5"/>';
+  s+=fzWindow();
+  s+='<path d="M1030 102v296M922 250h216" stroke="#fff" stroke-width="7"/>';
+  s+='<path d="M900 86q20 160 0 340" stroke="#F9A8D4" stroke-width="26" fill="none"/><path d="M1160 86q-20 160 0 340" stroke="#F9A8D4" stroke-width="26" fill="none"/><rect x="890" y="78" width="280" height="14" rx="7" fill="#A78BFA"/>';
+  s+='<rect x="900" y="410" width="260" height="16" rx="8" fill="#fff" stroke="#C4B5FD" stroke-width="4"/><g transform="translate(1100 410)"><path d="M-16 0l4-26h24l4 26z" fill="#FB923C" stroke="#C2410C" stroke-width="3"/><circle cx="0" cy="-40" r="12" fill="#4ADE80" stroke="#15803D" stroke-width="3"/><circle cx="-12" cy="-32" r="9" fill="#4ADE80" stroke="#15803D" stroke-width="3"/><circle cx="12" cy="-32" r="9" fill="#4ADE80" stroke="#15803D" stroke-width="3"/></g>';
+  // bookshelf (left)
+  s+='<g transform="translate(0 -46)">';
+  s+='<rect x="20" y="236" width="230" height="16" rx="6" fill="#C98A4B" stroke="#8A5A2B" stroke-width="3"/>';
+  [[36,'#FB923C',84],[62,'#F472B6',70],[132,'#38BDF8',90],[156,'#FBBF24',78]].forEach(([x,c,h])=>{s+='<rect x="'+x+'" y="'+(236-h)+'" width="22" height="'+h+'" rx="4" fill="'+c+'" stroke="#475569" stroke-width="2.5"/>';});
+  s+='<g transform="rotate(-16 120 230)"><rect x="96" y="160" width="22" height="76" rx="4" fill="#A78BFA" stroke="#475569" stroke-width="2.5"/></g>';
+  // دمية يونيكورن قماش (راس حصان، مش خطم خنزير)
+  s+='<g transform="translate(200 236)">'+
+    '<ellipse cx="0" cy="-2" rx="32" ry="5" fill="#000" opacity=".08"/>'+
+    // جسم قاعد وإجرين قدّام بحوافر
+    '<path d="M-26 -4q-6-30 8-40h30q14 10 8 40z" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="3"/>'+
+    '<path d="M-14 -4v-14M14 -4v-14" stroke="#E9D5FF" stroke-width="2"/>'+
+    '<rect x="-22" y="-10" width="14" height="10" rx="4" fill="#C084FC" stroke="#A855F7" stroke-width="2"/><rect x="8" y="-10" width="14" height="10" rx="4" fill="#C084FC" stroke="#A855F7" stroke-width="2"/>'+
+    // ذيل قوس قزح
+    '<path d="M-26 -16q-14 0-12 14" stroke="#F472B6" stroke-width="5" fill="none"/><path d="M-26 -22q-18 2-16 20" stroke="#A78BFA" stroke-width="4" fill="none"/>'+
+    // رقبة وراس حصان مايل
+    '<path d="M-6 -40q-2-14 6-22h14q6 10 2 22z" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="3"/>'+
+    '<path d="M-6 -78q4-12 18-12 16 2 18 18 2 12-4 20-6 6-16 4-10-2-14-10-4-10-2-20z" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="3"/>'+
+    '<ellipse cx="20" cy="-52" rx="12" ry="8" fill="#FDF4FF" stroke="#C4B5FD" stroke-width="2"/><path d="M24 -55v2M17 -55v2" stroke="#A78BFA" stroke-width="2"/>'+
+    '<circle cx="8" cy="-70" r="3.4" fill="#1E1B4B"/><circle cx="9" cy="-71" r="1.1" fill="#fff"/>'+
+    '<ellipse cx="6" cy="-60" rx="4" ry="2.4" fill="#F9A8D4" opacity=".7"/>'+
+    '<path d="M-2 -86l-6-12 12 6z" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="2"/>'+
+    '<path d="M6 -90l4-22 6 22z" fill="#FDE68A" stroke="#CA8A04" stroke-width="2"/><path d="M8 -98h6M9 -105h4" stroke="#CA8A04" stroke-width="1.2"/>'+
+    // معرفة ملوّنة
+    '<path d="M-4 -88q-12 4-10 16 -10 6-6 18 -8 8-2 18" stroke="#F472B6" stroke-width="6" fill="none"/><path d="M-8 -82q-8 8-6 16" stroke="#38BDF8" stroke-width="4" fill="none"/><path d="M-10 -60q-6 6-2 14" stroke="#FBBF24" stroke-width="4" fill="none"/>'+
+    '<rect x="16" y="-28" width="9" height="7" rx="1.5" fill="#fff" stroke="#94A3B8" stroke-width="1.2" transform="rotate(15 20 -24)"/>'+
+  '</g>';
+  s+='</g>';
+  // cork board
+  s+='<g transform="translate(0 -78) scale(1 .95)">';
+  s+='<rect x="30" y="290" width="200" height="150" rx="12" fill="#D6A36B" stroke="#8A5A2B" stroke-width="4"/>';
+  s+='<rect x="46" y="306" width="74" height="58" rx="4" fill="#fff" transform="rotate(-5 83 335)" stroke="#CBD5E1" stroke-width="2"/><path d="M56 350l14-18 12 12 10-8 16 14" stroke="#38BDF8" stroke-width="4" fill="none" transform="rotate(-5 83 335)"/><circle cx="90" cy="318" r="6" fill="#FBBF24" transform="rotate(-5 83 335)"/>';
+  s+='<rect x="132" y="312" width="80" height="60" rx="4" fill="#FEF9C3" transform="rotate(6 172 342)" stroke="#CBD5E1" stroke-width="2"/><path d="M146 332h50M146 344h40M146 356h46" stroke="#A78BFA" stroke-width="3" transform="rotate(6 172 342)"/>';
+  s+='<rect x="70" y="376" width="110" height="50" rx="4" fill="#FCE7F3" transform="rotate(-3 125 400)" stroke="#CBD5E1" stroke-width="2"/><text x="125" y="408" text-anchor="middle" font-size="22" font-weight="800" fill="#DB2777" font-family="Tajawal" transform="rotate(-3 125 400)">♥ بابا</text>';
+  ['#EF4444','#22C55E','#3B82F6'].forEach((c,i)=>{s+='<circle cx="'+[82,172,125][i]+'" cy="'+[306,314,378][i]+'" r="5" fill="'+c+'" stroke="#fff" stroke-width="1.5"/>';});
+  s+='</g>';
+  return s+'</svg>';
+
+  return s+'</svg>';
+}
+function fzDesk(){
+let s='<svg viewBox="0 0 1180 820" width="1180" height="820" class="fz-desk" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">';
+  // طاولة دراسة واضحة: سطح عميق وجرارين
+  s+='<path d="M-10 600H1190V700H-10z" fill="#F2BC80"/><path d="M-10 600H1190" stroke="#B9763A" stroke-width="4"/>';
+  s+='<path d="M0 640h1180" stroke="#E8AA68" stroke-width="2" opacity=".7"/>';
+  s+='<rect x="-10" y="696" width="1200" height="20" rx="6" fill="#D4924F" stroke="#9A5B25" stroke-width="4"/>';
+  s+='<rect x="0" y="716" width="1180" height="110" fill="#E9A867"/>';
+  s+='<rect x="24" y="730" width="190" height="70" rx="10" fill="#F2BC80" stroke="#9A5B25" stroke-width="4"/><rect x="89" y="758" width="60" height="12" rx="6" fill="#9A5B25"/>';
+  s+='<rect x="966" y="730" width="190" height="70" rx="10" fill="#F2BC80" stroke="#9A5B25" stroke-width="4"/><rect x="1031" y="758" width="60" height="12" rx="6" fill="#9A5B25"/>';
+  // يسار الطاولة: كاسة أقلام، كتب، وكرة أرضية
+  s+='<g transform="translate(92 598)">'+
+    '<path d="M-24 66h48l-6-10h-36z" fill="#7C3AED" stroke="#4C1D95" stroke-width="3"/>'+
+    '<path d="M4 56V42" stroke="#4C1D95" stroke-width="6"/>'+
+    
+    '<circle cx="0" cy="8" r="26" fill="#38BDF8" stroke="#0369A1" stroke-width="3"/>'+
+    '<path d="M-14 -8q10 2 8 10-8 4-4 12-10 0-12-10zM6 -2q12-2 14 8-6 10 0 14-10 6-14-4 4-10-6-12z" fill="#4ADE80" stroke="#15803D" stroke-width="2"/>'+
+    '<path d="M-10 -10q-8 6-8 14" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>'+
+    '<path d="M4 -23A31 31 0 0 0 4 39" stroke="#A78BFA" stroke-width="6" fill="none"/><circle cx="4" cy="-23" r="3.5" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/><circle cx="4" cy="39" r="3.5" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>'+
+  '</g>';
+  s+='';
+  s+='<g transform="translate(176 664)"><ellipse cx="0" cy="-44" rx="22" ry="6" fill="#4C1D95" stroke="#6D28D9" stroke-width="3"/><g transform="translate(-9 -16) rotate(-12)"><rect x="-5" y="-52" width="10" height="52" fill="#F472B6" stroke="#334155" stroke-width="1.6"/><path d="M-5 -52L0 -64L5 -52z" fill="#FDE6C4" stroke="#334155" stroke-width="1.6"/><path d="M-1.8 -59.5L0 -64L1.8 -59.5z" fill="#F472B6"/></g><g transform="translate(2 -16) rotate(0)"><rect x="-5" y="-62" width="10" height="62" fill="#38BDF8" stroke="#334155" stroke-width="1.6"/><path d="M-5 -62L0 -74L5 -62z" fill="#FDE6C4" stroke="#334155" stroke-width="1.6"/><path d="M-1.8 -69.5L0 -74L1.8 -69.5z" fill="#38BDF8"/></g><g transform="translate(10 -16) rotate(10)"><rect x="-5" y="-48" width="10" height="48" fill="#FBBF24" stroke="#334155" stroke-width="1.6"/><path d="M-5 -48L0 -60L5 -48z" fill="#FDE6C4" stroke="#334155" stroke-width="1.6"/><path d="M-1.8 -55.5L0 -60L1.8 -55.5z" fill="#FBBF24"/></g><g transform="translate(-1 -16) rotate(-5)"><rect x="-5" y="-56" width="10" height="56" fill="#4ADE80" stroke="#334155" stroke-width="1.6"/><path d="M-5 -56L0 -68L5 -56z" fill="#FDE6C4" stroke="#334155" stroke-width="1.6"/><path d="M-1.8 -63.5L0 -68L1.8 -63.5z" fill="#4ADE80"/></g><path d="M-22 -44q22 12 44 0l-4 44h-36z" fill="#A78BFA" stroke="#6D28D9" stroke-width="3"/><path d="M-22 -44q22 12 44 0" stroke="#C4B5FD" stroke-width="3" fill="none"/><circle cx="-7" cy="-20" r="4" fill="#FBCFE8"/><circle cx="8" cy="-12" r="3" fill="#FDE68A"/><circle cx="7" cy="-28" r="2.5" fill="#fff"/></g>';
+  // لمبة مكتب جنبها، ضوّها نازل على الدفتر
+  // لمبة مكتب كلاسيكية: عمود مستقيم وطاسة، واقفة لحالها جنب الدفتر
+  s+='<path class="fz-lamp" d="M868 506L880 662H1010z" fill="#FEF08A" opacity="'+(fzNight()?'.7':'.4')+'"/>';
+  s+='<g class="fz-lamp"><ellipse cx="832" cy="664" rx="30" ry="7" fill="#7C3AED" stroke="#4C1D95" stroke-width="3"/><rect x="828" y="500" width="8" height="162" rx="4" fill="#7C3AED" stroke="#4C1D95" stroke-width="2"/>'+
+     '<path d="M818 500q14-30 44-26 26 6 34 36z" fill="#F472B6" stroke="#BE185D" stroke-width="4" transform="rotate(14 856 500)"/><circle cx="866" cy="512" r="7" fill="#FEF9C3" stroke="#CA8A04" stroke-width="2"/></g>';
+  // دفتر مفتوح قدّام صاحبتها (يمين) وقلم مبري
+  s+='<g transform="translate(965 666)"><path d="M-96 0l12-26h168l12 26z" fill="#fff" stroke="#94A3B8" stroke-width="3"/><path d="M0 -26v26" stroke="#94A3B8" stroke-width="3"/><path d="M-70 -15h54M16 -15h54" stroke="#C4B5FD" stroke-width="3"/><path d="M-70 -8h40M16 -8h44" stroke="#C4B5FD" stroke-width="3"/></g>';
+  // صاحبتها عم تكتب: جناحها طالع فوق حافة الطاولة وماسك القلم، ورأس القلم على الصفحة
+  s+='<g transform="translate(1062 650) rotate(28)"><rect x="-6" y="-78" width="12" height="62" fill="#FBBF24" stroke="#B45309" stroke-width="2"/><path d="M-2 -76v58" stroke="#FDE68A" stroke-width="2"/><path d="M-6 -16L0 0 6 -16z" fill="#FDE6C4" stroke="#B45309" stroke-width="2"/><path d="M-2 -5L0 0 2 -5z" fill="#334155"/><rect x="-6" y="-86" width="12" height="8" fill="#94A3B8" stroke="#64748B" stroke-width="2"/><rect x="-6" y="-98" width="12" height="12" rx="3" fill="#F9A8D4" stroke="#BE185D" stroke-width="2"/></g>';
+  s+='<path d="M1040 598q14 20 22 34q8 10 20 4 8-6 2-16-8-14-16-24z" fill="#F07A28" stroke="#B4501A" stroke-width="3"/><path d="M1060 624q4 6 10 6" stroke="#B4501A" stroke-width="2" fill="none"/>';
+  s+='<path d="M1052 660q8-4 14 0" stroke="#7C3AED" stroke-width="2" fill="none"/>';
+  return s+'</svg>';}
+/* الحالة */
+function fzTasks(){return S.tasks.filter(t=>t.active&&isToday(t));}
+function fzLeft(){return fzTasks().filter(t=>taskStatus(S,t)==='open').length;}
+function fzOn(){const f=S&&S.focus;if(!f||!f.on)return false;if(f.mode==='time'&&Date.now()>=f.until)return false;if(f.mode==='tasks'&&fzLeft()===0)return false;return true;}
+function fzLine(){
+  const all=fzTasks().length,left=fzLeft(),done=all-left;
+  if(!all)return 'ما في مهام اليوم 🌟';
+  if(done===0)return 'يلّا نبلّش! ✏️';
+  if(left===1)return 'آخر مهمة! 🌟';
+  if(left===0)return 'خلّصتي كل شي! 🎉';
+  return ['شطورة، كمّلي! 💪','باقي '+left+' مهام! 💪','ماشية منيح! ⭐'][done%3];
+}
+function fzHourglass(){
+  const f=S.focus;const tot=Math.max(1,f.until-f.start),left=Math.max(0,f.until-Date.now()),p=left/tot;
+  const top=Math.round(26*p),bot=26-top,mins=Math.ceil(left/60000);
+  return '<div class="fz-left"><svg viewBox="0 0 40 60" width="34" height="50"><path d="M6 4h28M6 56h28" stroke="#6D28D9" stroke-width="4" stroke-linecap="round"/><path d="M9 6q0 16 11 24Q9 38 9 54h22q0-16-11-24 11-8 11-24z" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2.5"/>'+
+    '<path d="M'+(20-top*.38)+' '+(30-top*.9)+'L'+(20+top*.38)+' '+(30-top*.9)+'L20 30z" fill="#FBBF24"/>'+(p>0?'<path d="M20 30v'+(24-bot*.8)+'" stroke="#FBBF24" stroke-width="1.5" class="fz-sand"/>':'')+
+    '<path d="M11 54q9-'+(bot*.9)+' 18 0z" fill="#FBBF24"/></svg><b>'+mins+'</b><span>دقيقة</span></div>';
+}
+function fzAspect(svg,ar){return svg.replace(/preserveAspectRatio="[^"]*"/,'preserveAspectRatio="'+ar+'"');}
+function renderFocus(){
+  const por=innerHeight>innerWidth;
+  const d=new Date();let hh=d.getHours()%12;if(!hh)hh=12;const mm=String(d.getMinutes()).padStart(2,'0');
+  const list=fzTasks(),all=list.length,left=fzLeft(),done=all-left;
+  let h='<div class="fz-screen'+(fzNight()?' night':'')+'">'+fzAspect(fzStudy(),por?'xMaxYMid slice':'xMidYMid slice');
+  h+='<div class="fz-clock"><b>'+hh+':'+mm+'</b><span>'+fzPeriod(d.getHours())+'</span><p>'+DAYS_FULL[d.getDay()]+' '+d.getDate()+' '+MONTHS_LV[d.getMonth()]+' '+d.getFullYear()+'</p><p class="hj">'+fzHijri(d)+'</p></div>';
+  h+='<div class="fz-top">🎯 وقت التركيز</div>';
+  if(S.focus.mode==='time')h+=fzHourglass();
+  h+='<div class="fz-bud"><div class="fz-bb">'+fzLine()+'</div><div class="sv'+(ui.fzCheer>Date.now()?' cheer':'')+'">'+charSvg(S.character,300,S.acc,ui.fzCheer>Date.now()?'laugh':'happy')+'</div></div>';
+  h+=fzAspect(fzDesk(),por?'xMaxYMax slice':'xMidYMax slice');
+  h+='<div class="fz-list">';
+  list.forEach(t=>{const st=taskStatus(S,t);
+    h+='<div class="fz-t '+st+'"><div class="ic">'+taskIcon(t)+'</div><b>'+esc(t.title)+'</b><i>+'+pts(t)+' 💎</i>'+
+      (st==='open'?'<button data-act="fzDone" data-id="'+t.id+'">خلصت ✓</button>':st==='pending'?'<button disabled class="w">⏳ عند بابا</button>':'<button disabled class="d">✓ تمّت</button>')+'</div>';});
+  if(!all)h+='<div class="fz-t"><b>ما في مهام اليوم 🌟</b></div>';
+  h+='</div>';
+  h+='<div class="fz-bar">⭐ خلّصتي '+done+' من '+all+'<div class="tr"><span id="fzTr" style="width:'+(all?Math.round(done/all*100):0)+'%"></span></div></div>';
+  return h+'</div>';
+}
+function taskIcon(t){try{return LIB[libKey(t.icon)].svg;}catch(e){}return '<span style="font-size:30px">⭐</span>';}
+A.fzDone=(d,el)=>{
+  const r=el.getBoundingClientRect();
+  childDone(d.id);ui.fzCheer=Date.now()+1600;
+  // نجمة بتطير لشريط التقدّم
+  const tr=document.querySelector('.fz-bar .tr');const tb=tr?tr.getBoundingClientRect():{left:innerWidth/2,top:innerHeight-40,width:0};
+  const star=document.createElement('div');star.className='fz-fly';star.textContent='⭐';star.style.left=(r.left+r.width/2)+'px';star.style.top=(r.top)+'px';document.body.appendChild(star);
+  requestAnimationFrame(()=>{star.style.transform='translate('+(tb.left+tb.width/2-(r.left+r.width/2))+'px,'+(tb.top-r.top)+'px) scale(.6)';star.style.opacity='.2';});
+  setTimeout(()=>star.remove(),900);try{chime('tap');}catch(e){}
+  setTimeout(()=>{if(ui.view)render();},1650);
+};
+/* نهاية وضع التركيز */
+function fzEndCheck(){
+  const f=S&&S.focus;if(!f||!f.on)return;
+  const ended=(f.mode==='time'&&Date.now()>=f.until)||(f.mode==='tasks'&&fzLeft()===0);
+  if(!ended)return;
+  mutate(s=>{if(s.focus&&s.focus.on){s.focus={on:false,endedAt:Date.now(),last:s.focus.mode};}});
+  if(MODE==='child'){
+    const L=document.getElementById('layer');if(!L)return;
+    L.insertAdjacentHTML('beforeend','<div class="fz-end" data-act="fzEndOk"><div class="fz-end-in"><div class="sv">'+charSvg(S.character,180,S.acc,'laugh')+'</div><h2>برافو يا '+esc(S.childName)+'! 🎉</h2><p>خلص وقت التركيز، يلّا نلعب!</p><button class="btn btn-v">يلّا! 🎈</button></div></div>');
+    try{chime('win');}catch(e){}
+  }
+}
+A.fzEndOk=()=>{document.querySelectorAll('.fz-end').forEach(e=>e.remove());render();};
+const __render21=render;
+render=function(){
+  const r=__render21.apply(this,arguments);
+  try{
+    if(MODE==='child'&&S&&Sync.code){
+      fzEndCheck();
+      const on=fzOn()&&!isBedtime(S);
+      document.body.classList.toggle('focus-on',on);
+      if(on){const app=$('#app');app.innerHTML=renderFocus();const sf=document.getElementById('seasonFx');if(sf)sf.remove();}
+    }
+  }catch(e){try{diagErr(e,'focus');}catch(x){}}
+  return r;
+};
+setInterval(()=>{try{if(MODE==='child'&&S&&S.focus&&S.focus.on&&!document.hidden&&!(H&&H.drag))render();}catch(e){}},20000);
+const __fxHTML21=fxHTML;fxHTML=function(){try{if(MODE==='child'&&fzOn())return '';}catch(e){}return __fxHTML21();};
+
+/* ---------- عند بابا ---------- */
+function fzParentLine(){
+  const f=S.focus;if(!f||!f.on)return '';
+  if(f.mode==='time'){const m=Math.max(0,Math.ceil((f.until-Date.now())/60000));return 'شغّال · باقي '+m+' دقيقة';}
+  if(f.mode==='tasks')return 'شغّال · لحد ما تخلّص المهام (باقي '+fzLeft()+')';
+  return 'شغّال · لحد ما توقفه';
+}
+function fzCard(){
+  const on=S.focus&&S.focus.on&&fzOn();
+  return '<div class="card fz-pcard'+(on?' on':'')+'"><div class="between"><div><b>🎯 وضع التركيز</b><p class="small">'+(on?fzParentLine():'شاشة دراسة بس فيها المهام، بلا ألعاب')+'</p></div>'+
+    (on?'<button class="btn btn-w" data-act="fzStop">إيقاف</button>':'<button class="btn btn-v" data-act="fzOpen">تشغيل</button>')+'</div></div>';
+}
+A.fzOpen=()=>{
+  modalState={kind:'fz',mode:'tasks',min:30};
+  drawFzModal();
+};
+function drawFzModal(){
+  const m=modalState;const opt=(k,t,sub)=>'<button class="fz-opt'+(m.mode===k?' on':'')+'" data-act="fzMode" data-v="'+k+'"><b>'+t+'</b><span>'+sub+'</span></button>';
+  let h='<div class="between"><h2 class="h2">🎯 وضع التركيز</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">'+ic('x',20)+'</button></div>';
+  h+='<p class="small">آيباد '+esc(S.childName)+' بيصير شاشة دراسة فيها مهام اليوم بس، لحد ما يخلص.</p><div class="fz-opts">';
+  h+=opt('tasks','لحد ما تخلّص المهام','بينطفي لحاله لما تخلّص كل مهام اليوم ('+fzLeft()+' باقي)');
+  h+=opt('time','لمدة معيّنة','بتشوف ساعة رمل بينزل رملها');
+  h+=opt('manual','لحد ما أوقفه أنا','بيضل شغّال لحد ما تكبس إيقاف');
+  h+='</div>';
+  if(m.mode==='time')h+='<div class="fz-mins">'+[15,30,45,60,90,120].map(n=>'<button class="chip'+(m.min===n?' on':'')+'" data-act="fzMin" data-v="'+n+'">'+(n<60?n+' دقيقة':n===60?'ساعة':n===90?'ساعة ونص':'ساعتين')+'</button>').join('')+'</div>';
+  if(m.mode==='tasks'&&!fzLeft())h+='<p class="small" style="color:#B45309">ما في مهام مفتوحة اليوم، فرح ينطفي فوراً.</p>';
+  h+='<button class="btn btn-v btn-block" data-act="fzStart" style="margin-top:12px">شغّل وضع التركيز</button>';
+  openModal(h);
+}
+A.fzMode=d=>{modalState.mode=d.v;drawFzModal();};
+A.fzMin=d=>{modalState.min=+d.v;drawFzModal();};
+A.fzStart=()=>{const m=modalState;closeModal();
+  mutate(s=>{s.focus={on:true,mode:m.mode,start:Date.now(),until:m.mode==='time'?Date.now()+m.min*60000:null};});
+  render();toast('اشتغل وضع التركيز 🎯');};
+A.fzStop=()=>{mutate(s=>{s.focus={on:false,endedAt:Date.now()};});render();toast('انطفى وضع التركيز');};
+const __pToday21=pToday;
+pToday=function(){const h=__pToday21();return fzCard()+h;};
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
