@@ -1027,13 +1027,28 @@ const Sync={
   push(fn){
     if(!this.ref)return;
     const local=clean(S);
+    const tk=setTimeout(()=>this.kick('push'),8000);
     this.ref.transaction(cur=>{
       if(!cur)return local;
       const s=normalize(cur);
       try{fn(s);}catch(e){diagErr(e,'push');}
       s.savedAt=Date.now();trim(s);
       return clean(s);
-    },(err,committed)=>{if(!err&&committed)setMeta({dirty:false});},false);
+    },(err,committed)=>{clearTimeout(tk);if(!err&&committed)setMeta({dirty:false});},false);
+  },
+  /* الاتصال ممكن "يعلق" لما الجهاز ينام ويصحى: بنفحصه بكتابة صغيرة، وإذا السيرفر ما ردّ بنقطع ونرجع نتصل */
+  lastKick:0,
+  kick(why){
+    if(!this.ref||Date.now()-this.lastKick<10000)return;this.lastKick=Date.now();
+    try{const db=this.db();if(db.goOffline&&db.goOnline){db.goOffline();setTimeout(()=>{try{db.goOnline();}catch(e){}},500);}}catch(e){}
+    console.warn('sync kick',why);
+  },
+  probe(){
+    if(!this.code)return;
+    if(!this.ref){if(!this.busy)this.start();return;}
+    let ok=false;
+    try{this.ref.child('app').set('kanz-jawaher').then(()=>{ok=true;}).catch(()=>{});}catch(e){return;}
+    setTimeout(()=>{if(!ok)this.kick('probe');},6000);
   },
   stop(){try{if(this.ref)this.ref.off();if(this.connRef)this.connRef.off();}catch(e){}this.ref=null;this.connRef=null;this.setStatus('off');},
   link(code){this.stop();this.code=code;try{localStorage.setItem(CODE_KEY,code);}catch(e){}this.start();},
@@ -1055,7 +1070,9 @@ const SYNC_TXT={off:'الأجهزة مش مربوطة',loading:'عم يتصل…
 const SYNC_COL={off:'#A99BC6',loading:'#F59E0B',online:'#10B981',offline:'#F59E0B',nosdk:'#EF4444',error:'#EF4444'};
 function updateSyncBadges(){document.querySelectorAll('[data-sync]').forEach(el=>{el.innerHTML=syncBadge();});}
 function syncBadge(){const st=Sync.code?Sync.status:'off';let dg='';try{if(MODE==='parent'&&S&&S.diag&&Date.now()-S.diag.t<2*864e5)dg='<br><small style="color:#FCA5A5">⚠️ جهاز جواهر: '+esc(S.diag.w+' · '+S.diag.m+' · '+(S.diag.s||'').slice(0,90)+' · '+(S.diag.ua||''))+'</small>';}catch(e){}return '<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+SYNC_COL[st]+';margin-inline-end:6px"></i>'+SYNC_TXT[st]+dg;}
-window.addEventListener('online',()=>{if(Sync.code&&!Sync.ref)Sync.start();});
+window.addEventListener('online',()=>{if(Sync.code&&!Sync.ref)Sync.start();else Sync.probe();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>Sync.probe(),800);});
+window.addEventListener('pageshow',ev=>{if(ev.persisted)setTimeout(()=>Sync.probe(),800);});
 
 /* =================== logic =================== */
 function level(s){let i=0;for(let k=0;k<LEVELS.length;k++)if(s.totalEarned>=LEVELS[k][0])i=k;const cur=LEVELS[i][0],next=LEVELS[i+1]?LEVELS[i+1][0]:null;return{n:i+1,name:LEVELS[i][1],cur,next,pct:next?Math.round((s.totalEarned-cur)/(next-cur)*100):100,left:next?next-s.totalEarned:0};}
