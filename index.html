@@ -972,7 +972,7 @@ function saveLocal(dirty){
   if(dirty!==undefined)setMeta({dirty:!!dirty});
   if(!ok&&!idb)toast('تنبيه: الحفظ مش شغّال بهاد التطبيق');
 }
-function parseState(json){try{const o=typeof json==='string'?JSON.parse(json):json;return o&&o.app==='kanz-jawaher'?normalize(o):null;}catch(e){return null}}
+function parseState(json){try{const o=typeof json==='string'?JSON.parse(json):json;return o&&o.app==='kanz-jawaher'?normalize(o):null;}catch(e){try{diagErr(e,'normalize');}catch(x){}return null}}
 function mutate(fn){fn(S);S.savedAt=Date.now();trim(S);saveLocal(true);Sync.push(fn);}
 function replaceIn(s,o){Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,clean(o));}
 async function load(){
@@ -1016,11 +1016,12 @@ const Sync={
       const remote=parseState(snap.val());
       const dirty=!!getMeta().dirty;
       if(!remote||(dirty&&S.savedAt>(remote.savedAt||0))){if(MODE==='parent'||remote)await ref.set(clean(S));}
-      else{S=remote;saveLocal(false);render();}
+      else{S=remote;saveLocal(false);safeRender();}
       setMeta({dirty:false});
       this.ref=ref;
-      ref.on('value',sn=>{const v=parseState(sn.val());if(!v)return;S=v;saveLocal(false);render();});
-    }catch(e){console.warn(e);this.setStatus('error');}
+      ref.on('value',sn=>{let v=null;try{v=parseState(sn.val());}catch(e){diagErr(e,'parse');}if(!v)return;S=v;saveLocal(false);safeRender();});
+      setTimeout(diagFlush,1500);
+    }catch(e){console.warn(e);diagErr(e,'start');this.setStatus('error');}
     this.busy=false;
   },
   push(fn){
@@ -1029,7 +1030,7 @@ const Sync={
     this.ref.transaction(cur=>{
       if(!cur)return local;
       const s=normalize(cur);
-      try{fn(s);}catch(e){}
+      try{fn(s);}catch(e){diagErr(e,'push');}
       s.savedAt=Date.now();trim(s);
       return clean(s);
     },(err,committed)=>{if(!err&&committed)setMeta({dirty:false});},false);
@@ -1038,6 +1039,13 @@ const Sync={
   link(code){this.stop();this.code=code;try{localStorage.setItem(CODE_KEY,code);}catch(e){}this.start();},
   unlink(){this.stop();this.code=null;try{localStorage.removeItem(CODE_KEY);}catch(e){}updateSyncBadges();}
 };
+/* لو صار خطأ بالرسم ما لازم يوقف المزامنة؛ وبنسجّل آخر خطأ عشان يبين عند بابا */
+function safeRender(){try{render();}catch(e){diagErr(e,'render');}}
+let DIAG=null;
+function diagErr(e,where){try{DIAG={w:where,m:String((e&&e.message)||e).slice(0,160),s:String((e&&e.stack)||'').split('\n').slice(0,2).join(' | ').slice(0,200),t:Date.now(),d:MODE,ua:(navigator.userAgent.match(/OS [\d_]+/)||[''])[0]};console.warn('diag',DIAG);if(Sync.ref)setTimeout(diagFlush,300);}catch(x){}}
+function diagFlush(){if(!DIAG||!Sync.ref||MODE!=='child')return;const d=DIAG;DIAG=null;try{Sync.push(s=>{s.diag=d;});}catch(e){}}
+window.addEventListener('error',ev=>diagErr(ev.error||ev.message,'win'));
+window.addEventListener('unhandledrejection',ev=>diagErr(ev.reason,'promise'));
 function newFamilyCode(){
   const abc='abcdefghijkmnpqrstuvwxyz23456789';let out='kj';const r=new Uint8Array(30);
   try{crypto.getRandomValues(r);}catch(e){for(let i=0;i<30;i++)r[i]=Math.floor(Math.random()*256);}
@@ -1046,7 +1054,7 @@ function newFamilyCode(){
 const SYNC_TXT={off:'الأجهزة مش مربوطة',loading:'عم يتصل…',online:'مربوط ومتزامن',offline:'بدون إنترنت، رح يتزامن لما يرجع',nosdk:'ما قدر يحمّل أداة المزامنة، تأكد من الإنترنت',error:'صار خطأ بالاتصال'};
 const SYNC_COL={off:'#A99BC6',loading:'#F59E0B',online:'#10B981',offline:'#F59E0B',nosdk:'#EF4444',error:'#EF4444'};
 function updateSyncBadges(){document.querySelectorAll('[data-sync]').forEach(el=>{el.innerHTML=syncBadge();});}
-function syncBadge(){const st=Sync.code?Sync.status:'off';return '<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+SYNC_COL[st]+';margin-inline-end:6px"></i>'+SYNC_TXT[st];}
+function syncBadge(){const st=Sync.code?Sync.status:'off';let dg='';try{if(MODE==='parent'&&S&&S.diag&&Date.now()-S.diag.t<2*864e5)dg='<br><small style="color:#FCA5A5">⚠️ جهاز جواهر: '+esc(S.diag.w+' · '+S.diag.m+' · '+(S.diag.s||'').slice(0,90)+' · '+(S.diag.ua||''))+'</small>';}catch(e){}return '<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+SYNC_COL[st]+';margin-inline-end:6px"></i>'+SYNC_TXT[st]+dg;}
 window.addEventListener('online',()=>{if(Sync.code&&!Sync.ref)Sync.start();});
 
 /* =================== logic =================== */
