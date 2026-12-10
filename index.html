@@ -4537,6 +4537,25 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   hSay(wasOpen?(night?'تصبحي على خير يا ليل 🌙':'سكّرنا الستارة 🙈'):(night?'شوفي النجوم ✨':'صباح النور ☀️'),'');
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
+/* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
+const KANZ_V='1796917260';
+(function(){
+  let busy=false,last=0;
+  function check(){
+    const now=Date.now();if(busy||now-last<30000||!navigator.onLine)return;last=now;busy=true;
+    try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});}catch(e){}
+    fetch(location.pathname+'?kv='+now,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+      busy=false;const m=t.match(/KANZ_V='(\d+)'/);if(!m||m[1]===KANZ_V)return;
+      let tried='';try{tried=sessionStorage.getItem('kanzTried')||'';}catch(e){}
+      if(tried===m[1])return;             // جرّبنا قبل ومنفعش — ما نعلق بحلقة
+      try{sessionStorage.setItem('kanzTried',m[1]);}catch(e){}
+      location.replace(location.pathname+'?v='+m[1]);
+    }).catch(()=>{busy=false;});
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+  window.addEventListener('pageshow',check);window.addEventListener('focus',check);
+  setInterval(check,5*60*1000);setTimeout(check,4000);
+})();
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
