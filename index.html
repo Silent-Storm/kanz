@@ -898,6 +898,11 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 /* v22c: لما التطبيق مفتوح من Safari (مش من الشاشة الرئيسية) شريط Safari الزجاجي بيغبّش أول كم سطر من الصفحة — بننزّل المحتوى تحته */
 @media (display-mode: browser){:root{--tb:34px}}
 .fz-screen.night .fz-clock{color:#3B0764;text-shadow:none}
+/* v23: الحجلة */
+.hop-sq{z-index:4;border-radius:8px}
+.hop-next{animation:hopGlow 1.1s ease-in-out infinite}
+@keyframes hopGlow{50%{fill-opacity:.35}}
+@media (prefers-reduced-motion:reduce){.hop-next{animation:none}}
 
 </style>
 </head>
@@ -4555,7 +4560,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797009124';
+const KANZ_V='1797011490';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -4573,6 +4578,133 @@ const KANZ_V='1797009124';
   window.addEventListener('pageshow',check);window.addEventListener('focus',check);
   setInterval(check,5*60*1000);setTimeout(check,4000);
 })();
+/* =================== v23: المدرسة بالعطلة — من برّا، مسكّرة، ولعبة حجلة عالرصيف =================== */
+function schoolOff(){
+  if(typeof ui!=='undefined'&&ui.schoolOff!==undefined)return !!ui.schoolOff;
+  try{
+    const o=bagOff(S,dkey());
+    if(o==='frozen')return [5,6].includes(new Date().getDay());   // ما في جدول: الجمعة والسبت عطلة
+    return o==='weekend'||o==='hol'||o==='skip';
+  }catch(e){return false;}
+}
+function schoolBack(){   // أول يوم مدرسة جاي
+  let k=kAdd(dkey(),1);
+  for(let i=0;i<60;i++){
+    let off;try{const o=bagOff(S,k);off=o==='frozen'?[5,6].includes(wd(k)):(o==='weekend'||o==='hol'||o==='skip');}catch(e){off=[5,6].includes(wd(k));}
+    if(!off)return k;k=kAdd(k,1);
+  }
+  return null;
+}
+function schoolBackWord(){const k=schoolBack();if(!k)return '';return k===kAdd(dkey(),1)?'بكرة':'يوم '+DAYS_FULL[wd(k)];}
+
+/* مربعات الحجلة: [رقم, x المركز, y المركز] — من اليمين لليسار */
+const HOP=(()=>{const W=108,c=[880,772,664,556,448,340,232,120],Y=528,T=474,B=582;
+  return [[1,c[0],Y],[2,c[1],Y],[3,c[2],Y],[4,c[3],B],[5,c[3],T],[6,c[4],Y],[7,c[5],B],[8,c[5],T],[9,c[6],Y],[10,c[7],Y]].map(a=>({n:a[0],x:a[1],y:a[2],w:W}));})();
+const HOP_W=['واحد','اتنين','تلاتة','أربعة','خمسة','ستّة','سبعة','تمانية','تسعة','عشرة'];
+function hopExp(){const h=ui.hop||{n:0,rev:false};return h.rev?10-h.n:h.n+1;}
+
+function schoolOutside(){
+  let s=skyCity();
+  // عشب ورا السور
+  s+='<rect y="250" width="1100" height="90" fill="#86EFAC"/>';
+  // مبنى المدرسة
+  s+='<rect x="150" y="-40" width="800" height="310" rx="10" fill="#FDE68A" stroke="#B45309" stroke-width="6"/>';
+  s+='<rect x="130" y="-62" width="840" height="34" rx="10" fill="#F97316" stroke="#C2410C" stroke-width="5"/>';
+  // ساعة عالحيط جنب اللافتة
+  s+='<circle cx="410" cy="-4" r="28" fill="#fff" stroke="#0891B2" stroke-width="6"/><path d="M410 -4v-17M410 -4l12 7" stroke="#164E63" stroke-width="5" stroke-linecap="round"/>';
+  // لافتة "مدرستي"
+  s+='<rect x="460" y="-26" width="180" height="44" rx="10" fill="#fff" stroke="#B45309" stroke-width="4"/><text x="550" y="5" text-anchor="middle" font-size="27" font-weight="800" fill="#9A3412" font-family="sans-serif">مدرستي</text>';
+  // شبابيك مسكّرة ومطفية (عليها ستارة)
+  const win=(x,y)=>'<rect x="'+x+'" y="'+y+'" width="74" height="64" rx="6" fill="#64748B" stroke="#fff" stroke-width="5"/>'+[14,28,42,56].map(d=>'<path d="M'+(x+4)+' '+(y+d)+'h66" stroke="#94A3B8" stroke-width="4"/>').join('');
+  for(const x of [190,300,700,810]){s+=win(x,40)+win(x,140);}
+  // الباب الكبير للمبنى
+  s+='<rect x="490" y="60" width="120" height="210" rx="12" fill="#B45309" stroke="#7C2D12" stroke-width="5"/><path d="M550 66v200" stroke="#7C2D12" stroke-width="4"/>';
+  // السور: حيط واطي + حديد
+  s+='<g data-tc="no">';
+  for(let x=10;x<1100;x+=32){if(x>420&&x<680)continue;s+='<rect x="'+x+'" y="196" width="12" height="104" rx="5" fill="#475569"/><path d="M'+(x-2)+' 200l8-16 8 16z" fill="#475569"/>';}
+  s+='<rect x="0" y="214" width="420" height="10" rx="5" fill="#475569"/><rect x="680" y="214" width="420" height="10" rx="5" fill="#475569"/>';
+  s+='</g><rect x="0" y="296" width="1100" height="40" fill="#E5A97F" stroke="#9A3412" stroke-width="4"/>';
+  for(let x=0;x<1100;x+=60)s+='<path d="M'+x+' 316h60M'+(x+30)+' 296v20M'+x+' 316v20" stroke="#C2410C" stroke-width="2" opacity=".5"/>';
+  // البوابة المسكّرة مع جنزير وقفل
+  s+='<rect x="410" y="150" width="22" height="186" rx="6" fill="#334155"/><rect x="668" y="150" width="22" height="186" rx="6" fill="#334155"/>';
+  s+='<g data-tc="no">';for(let x=444;x<660;x+=26)s+='<rect x="'+x+'" y="168" width="10" height="132" rx="4" fill="#1E293B"/>';s+='</g>';
+  s+='<rect x="432" y="176" width="236" height="10" rx="5" fill="#1E293B"/><rect x="432" y="286" width="236" height="10" rx="5" fill="#1E293B"/><path d="M550 168v132" stroke="#0F172A" stroke-width="6"/>';
+  s+='<path d="M520 246q30 18 60 0" fill="none" stroke="#94A3B8" stroke-width="7" stroke-dasharray="10 5"/><rect x="536" y="254" width="28" height="24" rx="5" fill="#FBBF24" stroke="#B45309" stroke-width="3"/><path d="M542 254v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#B45309" stroke-width="4"/>';
+  // لافتة العطلة معلّقة عالبوابة
+  const back=schoolBackWord();
+  s+='<path d="M470 176l20 18M630 176l-20 18" stroke="#78350F" stroke-width="3"/><rect x="446" y="190" width="208" height="60" rx="10" fill="#fff" stroke="#EC4899" stroke-width="4"/>';
+  s+='<text x="550" y="217" text-anchor="middle" font-size="22" font-weight="800" fill="#BE185D" font-family="sans-serif">عطلة سعيدة! 🌈</text>';
+  s+='<text x="550" y="240" text-anchor="middle" font-size="16" font-weight="700" fill="#6D28D9" font-family="sans-serif">'+(back?'منرجع '+back:'')+'</text>';
+  // شجرة
+  s+='<g><rect x="1010" y="130" width="30" height="210" rx="11" fill="#A15A2E"/><circle cx="1025" cy="110" r="76" fill="#22C55E"/><circle cx="985" cy="140" r="44" fill="#16A34A"/></g>';
+  // الرصيف
+  s+='<rect y="336" width="1100" height="1200" fill="#E7E5E4"/>';
+  for(let r=0;r<9;r++)s+='<path d="M0 '+(372+r*80)+'h1100" stroke="#D6D3D1" stroke-width="3"/>';
+  for(let r=0;r<9;r++)for(let c=0;c<12;c++)s+='<path d="M'+(c*100+(r%2)*50)+' '+(372+r*80)+'v80" stroke="#D6D3D1" stroke-width="3"/>';
+  // الحجلة بالطبشور
+  const e=hopExp(),col=['#FDE047','#F472B6','#7DD3FC','#86EFAC','#FDBA74'];
+  s+='<g data-tc="no">';
+  for(const q of HOP){
+    const x0=q.x-q.w/2,y0=q.y-q.w/2;
+    if(q.n===10){s+='<path d="M'+(x0+q.w)+' '+(y0-20)+'A'+(q.w*.62)+' '+(q.w*.62)+' 0 0 0 '+(x0+q.w)+' '+(y0+q.w+20)+'z" fill="'+(q.n===e?'#FEF08A':'#fff')+'" fill-opacity="'+(q.n===e?'.9':'.18')+'" stroke="#fff" stroke-width="6" stroke-linejoin="round"'+(q.n===e?' class="hop-next"':'')+'/>';}
+    else s+='<rect x="'+x0+'" y="'+y0+'" width="'+q.w+'" height="'+q.w+'" fill="'+(q.n===e?'#FEF08A':'#fff')+'" fill-opacity="'+(q.n===e?'.9':'.18')+'" stroke="#fff" stroke-width="6"'+(q.n===e?' class="hop-next"':'')+'/>';
+    const tx=q.n===10?q.x-14:q.x;
+    s+='<text x="'+tx+'" y="'+(q.y+17)+'" text-anchor="middle" font-size="46" font-weight="800" fill="'+col[q.n%5]+'" stroke="#78716C" stroke-width="1.5" font-family="sans-serif">'+q.n+'</text>';
+  }
+  s+='</g>';
+  return s;
+}
+
+const __hrSchool=HROOM.school;
+HROOM.school=function(){return schoolOff()?schoolOutside():__hrSchool.apply(this,arguments);};
+const __hxSchool=HEXTRA.school;
+HEXTRA.school=function(){
+  if(!schoolOff())return __hxSchool.apply(this,arguments);
+  let h=HOP.map(q=>'<button class="h-hot hop-sq" data-act="hHop" data-v="'+q.n+'" aria-label="'+HOP_W[q.n-1]+'" style="'+hbox(q.x-q.w/2,q.y-q.w/2,q.w,q.w)+'"></button>').join('');
+  h+='<button class="h-hot" data-act="hGate" aria-label="بوابة المدرسة" style="'+hbox(410,150,280,186)+'"></button>';
+  h+='<div class="h-bird'+(H.sbAway?' away':'')+'" style="'+hp(250,208)+'">🐦</div><div class="h-bird'+(H.sbAway?' away':'')+'" style="'+hp(860,208)+';transition-delay:.15s">🐦</div>';
+  h+='<button class="h-hot" data-act="hSBirds" aria-label="العصافير" style="'+hbox(200,150,100,60)+'"></button><button class="h-hot" data-act="hSBirds" aria-label="العصافير" style="'+hbox(810,150,100,60)+'"></button>';
+  return h;
+};
+Object.defineProperty(OWL_HOME,'school',{get:()=>schoolOff()?[1000,652]:[560,640],configurable:true});
+Object.defineProperty(OUTDOOR,'school',{get:schoolOff,configurable:true,enumerable:true});
+(function(){const t=HTIP.school;Object.defineProperty(HTIP,'school',{get:()=>schoolOff()?'👆 العبي حجلة: اكبسي على المربعات بالترتيب من ١ لـ ١٠ 🦶':t,configurable:true,enumerable:true});})();
+const __hdSchool=HDROP.school;
+HDROP.school=function(){return schoolOff()?false:__hdSchool.apply(this,arguments);};
+
+Object.assign(A,{
+  hHop:d=>{
+    const v=+d.v,e=hopExp();ui.hop=ui.hop||{n:0,rev:false};
+    if(v!==e){hAnim('h-wiggle',700,'happy');hSay('مش هاد 🙂','دوري على رقم '+HOP_W[e-1],true,2500);render();return;}
+    const q=HOP.find(x=>x.n===v);ui.hop.n++;
+    H.at={room:'school',xy:[q.x,q.y+40],cls:''};hAnim('h-jump',600,'laugh');
+    if(ui.hop.n>=10){
+      const wasRev=ui.hop.rev;ui.hop={n:0,rev:!wasRev};
+      hSay('برافو! خلّصتي الحجلة 🎉',wasRev?'العبي كمان مرة من الأول':'هلأ جرّبي بالعكس من ١٠ لـ ١',true,5000);
+      chime('tap');try{petAction('ball');}catch(err){}
+      setTimeout(()=>{hAnim('h-spin',900,'laugh');if(ui.view==='pet')render();},650);
+    }else{hSay(HOP_W[v-1],'',true,1400);chime('tap');}
+    render();
+  },
+  hGate:()=>{const b=schoolBackWord();hSay('المدرسة نايمة اليوم 😴',b?'منرجع عليها '+b:'',true,4000);render();},
+  hSBirds:()=>{if(H.sbAway)return;H.sbAway=true;hSay('طاروا العصافير! 🐦','',false,1800);render();setTimeout(()=>{H.sbAway=false;if(ui.view==='pet')render();},5000);}
+});
+
+/* الشنطة: "بكرة" بس إذا بكرة فعلاً مدرسة */
+A.hBag=()=>{
+  let msg='شنطتي جاهزة للمدرسة! 🎒',sub='';
+  try{
+    const k=bagTarget(S)||bagNext(S);
+    if(k){const sj=bagSubjects(S,k);
+      if(sj.length){const tom=kAdd(dkey(),1);
+        if(k===dkey()){msg='اليوم عندك: 📚';}
+        else if(k===tom){msg='بكرة عندك: 📚';}
+        else{msg='بكرة عطلة 🎉';sub='يوم '+DAYS_FULL[wd(k)]+' عندك: ';}
+        sub+=sj.join('، ');
+      }}
+  }catch(e){}
+  hSay(msg,sub,true,5000);render();
+};
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
