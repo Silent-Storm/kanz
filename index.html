@@ -887,6 +887,13 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 .fz-clock b{color:#3B0764;letter-spacing:1px}
 .fz-screen.night .fz-clock{text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .fz-list{overscroll-behavior:contain;touch-action:pan-y}
+/* v22b: الساعة كانت تحت شريط الحالة بالآيباد (فيه تغبيش من النظام) — نزّلناها تحت المنطقة الآمنة */
+.fz-screen{--sat:env(safe-area-inset-top,0px)}
+.fz-clock{top:calc(var(--sat) + 26px)}
+.fz-clock b{font-size:min(9vh,80px)}
+.fz-list{top:calc(25vh + var(--sat) + 6px);max-height:calc(54vh - var(--sat))}
+@media (orientation:portrait){.fz-list{top:calc(21vh + var(--sat) + 6px);max-height:calc(50vh - var(--sat))}}
+@media (orientation:portrait){.fz-clock{left:27vw}}
 
 </style>
 </head>
@@ -4544,7 +4551,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797004089';
+const KANZ_V='1797004499';
 (function(){
   let busy=false,last=0;
   function check(){
