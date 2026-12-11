@@ -882,6 +882,11 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 @media (prefers-reduced-motion:reduce){.fz-bud .sv.cheer,.fz-star{animation:none}}
 .win-rain2{animation:winRain2 1s linear infinite}@keyframes winRain2{to{transform:translateY(var(--rh,150px))}}
 @media (prefers-reduced-motion:reduce){.win-rain2{animation:none}}
+/* v22: ساعة التركيز أوضح — بلا ظل أبيض مزاح كان يعمل غبش */
+.fz-clock{text-shadow:none;-webkit-font-smoothing:antialiased}
+.fz-clock b{color:#3B0764;letter-spacing:1px}
+.fz-screen.night .fz-clock{text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.fz-list{overscroll-behavior:contain;touch-action:pan-y}
 
 </style>
 </head>
@@ -3446,7 +3451,7 @@ function hEnd(e){
   }
   render();flushRender();
 }
-document.addEventListener('pointerup',hEnd);document.addEventListener('pointercancel',e=>{H.drag=null;clearTimeout(H.edgeT);render();});
+document.addEventListener('pointerup',hEnd);document.addEventListener('pointercancel',e=>{if(!H.drag)return;H.drag=null;clearTimeout(H.edgeT);render();});
 function hGoRoom(room,side){
   if(!H.drag)return;H.drag=null;H.edgeT=null;
   ui.room=room;ui.owlAt=ui.owlAt||{};ui.owlAt[room]=OWL_HOME[room].slice();H.slide=side;H.sleeping=false;H.bathing=false;H.at=null;
@@ -4412,13 +4417,14 @@ function fzEndCheck(){
 A.fzEndOk=()=>{document.querySelectorAll('.fz-end').forEach(e=>e.remove());render();};
 const __render21=render;
 render=function(){
+  const _ol=document.querySelector('#app .fz-list'),_st=_ol?_ol.scrollTop:0;
   const r=__render21.apply(this,arguments);
   try{
     if(MODE==='child'&&S&&Sync.code){
       fzEndCheck();
       const on=fzOn()&&!isBedtime(S);
       document.body.classList.toggle('focus-on',on);
-      if(on){const app=$('#app');app.innerHTML=renderFocus();const sf=document.getElementById('seasonFx');if(sf)sf.remove();}
+      if(on){const app=$('#app');app.innerHTML=renderFocus();const nl=app.querySelector('.fz-list');if(nl&&_st)nl.scrollTop=_st;const sf=document.getElementById('seasonFx');if(sf)sf.remove();}
     }
   }catch(e){try{diagErr(e,'focus');}catch(x){}}
   return r;
@@ -4538,7 +4544,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1796917260';
+const KANZ_V='1797004089';
 (function(){
   let busy=false,last=0;
   function check(){
