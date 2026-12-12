@@ -4560,7 +4560,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797011490';
+const KANZ_V='1797067678';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -4705,6 +4705,19 @@ A.hBag=()=>{
   }catch(e){}
   hSay(msg,sub,true,5000);render();
 };
+
+/* ستّي: حكي المدرسة حسب اليوم والوقت (ما تسأل عن المدرسة بيوم عطلة) */
+function grannyLines(){
+  const base=GRANNY.filter(g=>!/مدرس/.test(g[0]));
+  const h=new Date().getHours(),off=schoolOff(),tomSchool=schoolBack()===kAdd(dkey(),1);
+  const ex=[];
+  if(off)ex.push(['اليوم عطلة! شو بدك نعمل سوا؟ 🌈',''],['يوم العطلة أحلى يوم عند ستّك 💜','']);
+  else if(h<8)ex.push(['يلّا عالمدرسة، الله معك يا حبيبتي 🎒','']);
+  else if(h>=13)ex.push(['شو عملتِ بالمدرسة اليوم؟ 📚','']);
+  if(h>=18&&tomSchool)ex.push(['نامي بكّير، بكرة مدرسة 🌙','']);
+  return base.concat(ex);
+}
+A.hGranny=()=>{const L=grannyLines();const g=L[Math.floor(Math.random()*L.length)];hSay(g[0],g[1],true,5000);const gr=$('#house .h-granny');if(gr){gr.classList.remove('wave');void gr.getBoundingClientRect();gr.classList.add('wave');}render();};
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
