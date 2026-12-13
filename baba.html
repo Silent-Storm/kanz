@@ -954,6 +954,14 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 .w-hint{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:20px;padding:6px 16px;font-weight:800;font-size:clamp(13px,1.8vw,18px);color:#4C1D95;box-shadow:0 3px 0 rgba(0,0,0,.08);z-index:3;animation:wHint 1.2s ease-in-out infinite}
 @keyframes wHint{50%{transform:translateX(-50%) scale(1.06)}}
 @media (max-width:599px) and (orientation:portrait){.w-walker{width:26%}}
+/* v27: مشي بالإصبع */
+.h-edge{display:none!important}
+.h-owl.dragging.walkin{transform:translate(-50%,-100%)!important;filter:drop-shadow(0 8px 8px rgba(0,0,0,.14))}
+.h-owl.walkin.moving>svg,.w-ov.pan .w-walker.moving>svg{animation:wStep .42s ease-in-out infinite;transform-origin:50% 100%}
+.w-ov.pan .w-walker>svg{animation:none}
+.w-ov.pan{cursor:grabbing}
+.w-fade{animation:wFade .24s ease-out}
+@keyframes wFade{from{opacity:.25;filter:blur(2px)}to{opacity:1;filter:none}}
 
 </style>
 </head>
@@ -4611,7 +4619,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797169192';
+const KANZ_V='1797176402';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -5078,21 +5086,108 @@ function walkTo(to,done){
   a1.onfinish=()=>{H.walking=false;done();};
 }
 const __hRoom26=A.hRoom;
+/* القائمة = طريق مختصر: انتقال ناعم وسريع (غمضة عين) */
 A.hRoom=d=>{
-  if(H.walking||d.v===ui.room)return;
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce||ui.view!=='pet'||!$('#house .h-stage')){__hRoom26(d);return;}
+  if(d.v===ui.room)return;
   chime('tap');H.bub=null;
-  walkTo(d.v,()=>{
-    ui.room=d.v;ui.owlAt=ui.owlAt||{};ui.owlAt[d.v]=(OWL_HOME[d.v]||[560,640]).slice();H.sleeping=false;H.bathing=false;H.at=null;H.slide='';
-    const HG=Object.assign({bed:'غرفتي! 💜',bath:'الحمّام! 🛁',living:'الصالون! 📺',kitchen:'المطبخ! 😋',balcony:'البلكونة! 🪴',street:'طلعنا عالشارع! 🚦',garden:'الحديقة! 🌳'},window.HGO||{});
-    if(HG[d.v])hSay(HG[d.v],'',false,1800);
-    render();
-  });
+  ui.room=d.v;ui.owlAt=ui.owlAt||{};ui.owlAt[d.v]=(OWL_HOME[d.v]||[560,640]).slice();H.sleeping=false;H.bathing=false;H.at=null;H.slide='';H.fadeIn=true;
+  render();
 };
-/* ما في إعادة رسم وهي ماشية (كانت توقف المشوار بالنص) */
 const __render26=render;
-render=function(){if(H.walking){H.wPending=true;return;}return __render26.apply(this,arguments);};
+render=function(){if(H.walking){H.wPending=true;return;}const r=__render26.apply(this,arguments);if(H.fadeIn){H.fadeIn=false;const st=$('#house .h-stage');if(st){st.classList.remove('w-fade');void st.offsetWidth;st.classList.add('w-fade');}}return r;};
+/* =================== v27: جواهر بتمشّي صاحبتها بإيدها — ومن الباب لغرفة/مكان تاني بدون أي تحميل =================== */
+hGoRoom=function(){};            // ما عاد في انتقال بعد ثانية عالطرف
+const PAN={on:false};
+const PAN_SPEED=520;              // وحدة بالثانية (سرعة مشي طبيعية)
+
+function panStage(){return $('#house .h-stage');}
+function panStart(side,nb){
+  const cur=ui.room||'bed',stage=panStage();if(!stage||!HROOM[nb])return false;
+  const conns=wConnectors(cur,nb);
+  let walk=[cur].concat(conns,[nb]);                 // بترتيب المشي
+  let vis=side==='l'?walk.slice().reverse():walk;    // بترتيب الشاشة (يسار ← يمين)
+  const pans=vis.map(wPanel);let x=0;const pos={};
+  pans.forEach((p,i)=>{p._x=x;if(p.room)pos[p.room]=x;x+=p.w;});
+  const total=x;
+  let strip='<div class="w-strip" style="width:'+(total/1100*100)+'%">';
+  pans.forEach(p=>{strip+='<svg class="h-bg w-pan" viewBox="0 -210 '+p.w+' '+VBH+'" preserveAspectRatio="none" style="width:'+(p.w/total*100)+'%" aria-hidden="true">'+wUniq(p.svg())+'</svg>';});
+  strip+='</div>';
+  const ov=document.createElement('div');ov.className='w-ov pan';
+  ov.innerHTML=strip+'<div class="w-walker" style="left:50%;top:80%">'+charSvg(S.character,'100%',(typeof hOwlAcc==='function'?hOwlAcc(nb):undefined),'happy')+'</div>';
+  stage.appendChild(ov);
+  try{if(typeof tocaApply==='function')tocaApply(ov);}catch(e){}
+  Object.assign(PAN,{on:true,side,cur,nb,total,ov,st:ov.querySelector('.w-strip'),wk:ov.querySelector('.w-walker'),
+    camA:pos[cur],camB:pos[nb],cam:pos[cur],last:performance.now(),dir:0,auto:null,fx:0,fy:0});
+  const o=$('#house .h-owl');if(o)o.style.visibility='hidden';
+  panPaint();PAN.raf=requestAnimationFrame(panLoop);
+  return true;
+}
+function panPaint(){PAN.st.style.transform='translateX('+(-PAN.cam/PAN.total*100)+'%)';}
+function panWalker(cx,cy){   // صاحبتها تحت إصبع جواهر
+  const b=boxRect();if(!b)return;
+  const x=Math.max(0,Math.min(1,(cx-b.left)/b.width)),y=Math.max(0,Math.min(1,(cy-b.top)/b.height));
+  const vy=Math.max(580,Math.min(650,y*VBH+VBY0));
+  PAN.wk.style.left=(x*100)+'%';PAN.wk.style.top=((vy-VBY0)/VBH*100)+'%';PAN.wx=x*1100;PAN.wy=vy;
+}
+function panLoop(t){
+  if(!PAN.on)return;
+  const dt=Math.min(.05,(t-PAN.last)/1000);PAN.last=t;
+  const toB=PAN.camB>PAN.camA?1:-1;   // اتجاه الكاميرا نحو الغرفة الجاية
+  let v=0;
+  if(PAN.auto!==null){v=(PAN.auto==='B'?toB:-toB)*PAN_SPEED*1.6;}
+  else if(PAN.dir)v=PAN.dir*toB*PAN_SPEED;
+  if(v){PAN.cam+=v*dt;PAN.wk.classList.add('moving');}else PAN.wk.classList.remove('moving');
+  const lo=Math.min(PAN.camA,PAN.camB),hi=Math.max(PAN.camA,PAN.camB);PAN.cam=Math.max(lo,Math.min(hi,PAN.cam));
+  panPaint();
+  if(PAN.cam===PAN.camB&&(PAN.dir>0||PAN.auto==='B')){panCommit(PAN.nb);return;}
+  if(PAN.cam===PAN.camA&&(PAN.auto==='A'||(PAN.dir<0&&PAN.auto===null))){panCommit(PAN.cur);return;}
+  PAN.raf=requestAnimationFrame(panLoop);
+}
+function panCommit(room){
+  cancelAnimationFrame(PAN.raf);PAN.on=false;
+  const x=Math.max(90,Math.min(1010,PAN.wx??550)),y=Math.max(580,Math.min(645,PAN.wy??640));
+  if(H.drag){H.drag=null;}
+  clearTimeout(H.edgeT);H.edgeT=null;
+  ui.owlAt=ui.owlAt||{};
+  if(room!==ui.room){ui.room=room;H.sleeping=false;H.bathing=false;H.at=null;H.slide='';
+    const HG={bed:'غرفتي! 💜',bath:'الحمّام! 🛁',living:'الصالون! 📺',kitchen:'المطبخ! 😋',balcony:'البلكونة! 🪴',street:'طلعنا عالشارع! 🚦',garden:'الحديقة! 🌳',shop:'الدكانة! 🏪',school:'المدرسة! 🏫',grandma:'بيت ستّي! 👵'};
+    if(HG[room])hSay(HG[room],'',false,1600);}
+  ui.owlAt[room]=[x,y];H.pending=false;
+  render();
+}
+/* المشي بالإصبع: ستايل مشي (مش محمولة) لما تكون عالأرض */
+let __walkIdle=null;
+document.addEventListener('pointermove',e=>{
+  const d=H.drag;if(!d||d.kind!=='owl'||!d.moved)return;
+  if(PAN.on){
+    panWalker(e.clientX,e.clientY);
+    const hb=$('#house').getBoundingClientRect();
+    const side=e.clientX<hb.left+hb.width*.1?'l':e.clientX>hb.right-hb.width*.1?'r':'';
+    PAN.dir=side===PAN.side?1:(side&&side!==PAN.side?-1:0);
+    return;
+  }
+  const [,vy]=toVB(e.clientX-d.ox,e.clientY-d.oy);
+  const onFloor=vy>440;
+  d.el.classList.toggle('walkin',onFloor);d.el.classList.add('moving');
+  clearTimeout(__walkIdle);__walkIdle=setTimeout(()=>{if(d.el)d.el.classList.remove('moving');},160);
+  // وصلت لطرف الشاشة (الباب)؟ بتكمّل مشي للغرفة اللي جنبها
+  const hb=$('#house').getBoundingClientRect();
+  const side=e.clientX<hb.left+hb.width*.06?'l':e.clientX>hb.right-hb.width*.06?'r':'';
+  if(!side)return;
+  const idx=HOUSE.findIndex(r=>r[0]===(ui.room||'bed'));
+  const nb=side==='l'?HOUSE[idx+1]:HOUSE[idx-1];
+  if(!nb)return;
+  clearTimeout(H.edgeT);H.edgeT=null;
+  if(panStart(side,nb[0])){PAN.dir=1;panWalker(e.clientX,e.clientY);}
+});
+/* لما تشيل إصبعها بالنص: بتكمّل للغرفة الأقرب */
+document.addEventListener('pointerup',e=>{
+  if(!PAN.on)return;
+  H.drag=null;   // hEnd ما يعمل إشي
+  const done=Math.abs(PAN.cam-PAN.camA)/Math.abs(PAN.camB-PAN.camA);
+  PAN.dir=0;PAN.auto=done>=.4?'B':'A';
+},true);
+document.addEventListener('pointercancel',e=>{if(!PAN.on)return;H.drag=null;PAN.dir=0;PAN.auto='A';},true);
 
 ;load();
 
