@@ -962,6 +962,26 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 .w-ov.pan{cursor:grabbing}
 .w-fade{animation:wFade .24s ease-out}
 @keyframes wFade{from{opacity:.25;filter:blur(2px)}to{opacity:1;filter:none}}
+/* v28: الحارة والبيت بطابقين */
+.h-rooms .h-door{display:none}
+.town-ov{position:absolute;inset:0;pointer-events:none;z-index:2}
+.town-ov>*{pointer-events:auto}
+.town-ov .h-swing,.town-ov .h-fly,.town-ov .t-light,.town-ov .t-car{pointer-events:none}
+.t-light{position:absolute;transform:translate(-50%,-100%)}
+.t-car{position:absolute;top:30%;transform:translate(-50%,-50%) scale(.35);transform-origin:50% 50%;animation:tCar 5s linear infinite;z-index:1}
+.t-car.c2{animation-delay:-2.5s}
+@keyframes tCar{0%{top:60%;transform:translate(-50%,-50%) scale(.3) rotate(90deg);opacity:0}8%{opacity:1}100%{top:118%;transform:translate(-50%,-50%) scale(1.25) rotate(90deg);opacity:1}}
+.t-hint{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:9;background:#fff;border:3px solid #EF4444;color:#B91C1C;font-weight:900;border-radius:18px;padding:8px 18px;font-size:clamp(14px,2vw,20px);animation:wHint 1s ease-in-out infinite}
+.e-door{z-index:2;padding:0;border:0;background:none}
+.e-door svg{display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.12))}
+.t-hop{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.25)!important;border:5px solid #fff!important;border-radius:8px}
+.t-hop b{font-size:clamp(16px,3vw,34px);font-weight:900;color:#78716C}
+.t-hop.nx{background:rgba(254,240,138,.85)!important;animation:hopGlow2 1.1s ease-in-out infinite}
+@keyframes hopGlow2{50%{background:rgba(254,240,138,.4)}}
+.t-smoke circle{animation:tSmoke 3s ease-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+.t-smoke circle+circle{animation-delay:1.5s}
+@keyframes tSmoke{0%{opacity:0;transform:translateY(10px) scale(.6)}30%{opacity:.9}100%{opacity:0;transform:translateY(-40px) scale(1.4)}}
+.h-stage.town .h-owl{width:17%}
 
 </style>
 </head>
@@ -3989,7 +4009,7 @@ ACCS.sz_hat={n:'برنيطة قش',lvl:999,svg:'<ellipse cx="0" cy="1" rx="28" r
 function winterSky(svg){return season()==='winter'?svg.replace('<circle cx="980" cy="-130" r="44" fill="#FDE047"/>','<rect y="-210" width="1100" height="540" fill="#64748B" opacity=".35"/><g fill="#CBD5E1"><ellipse cx="300" cy="-150" rx="120" ry="40"/><ellipse cx="380" cy="-170" rx="80" ry="44"/><ellipse cx="820" cy="-130" rx="130" ry="40"/><ellipse cx="900" cy="-150" rx="70" ry="36"/></g>'):svg;}
 function hOwlAcc(room){
   if(S.acc||(typeof fameToday==='function'&&S.fame&&fameToday(S).length))return undefined;
-  if(!(['balcony','street','garden'].includes(room)||(room==='school'&&typeof schoolOff==='function'&&schoolOff())))return undefined;
+  if(!(['balcony','street','garden','town'].includes(room)||(room==='school'&&typeof schoolOff==='function'&&schoolOff())))return undefined;
   const s=season();return s==='winter'?'sz_beanie':s==='summer'?'sz_hat':undefined;
 }
 /* falling weather layer */
@@ -4619,7 +4639,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797176402';
+const KANZ_V='1797185268';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -5095,35 +5115,355 @@ A.hRoom=d=>{
 };
 const __render26=render;
 render=function(){if(H.walking){H.wPending=true;return;}const r=__render26.apply(this,arguments);if(H.fadeIn){H.fadeIn=false;const st=$('#house .h-stage');if(st){st.classList.remove('w-fade');void st.offsetWidth;st.classList.add('w-fade');}}return r;};
-/* =================== v27: جواهر بتمشّي صاحبتها بإيدها — ومن الباب لغرفة/مكان تاني بدون أي تحميل =================== */
-hGoRoom=function(){};            // ما عاد في انتقال بعد ثانية عالطرف
-const PAN={on:false};
-const PAN_SPEED=520;              // وحدة بالثانية (سرعة مشي طبيعية)
+/* =================== v28: الحارة — شارع واحد طويل متّصل + بيت بطابقين ودرج =================== */
+/* ---------- رسم الحارة ---------- */
+const TW=6000;                      // عرض الحارة
+const TOWN={home:[100,900],shop:[1100,1900],road:[2060,2390],school:[2450,3450],park:[3500,4800],grandma:[4850,5650]};
+const TDOOR={home:[200,360],shop:[1610,1790],school:[2860,3040],grandma:[5160,5340]};
+const TS=0.8,TBASE=452,tX=x=>x*TS,tY=y=>(y-330)*TS+TBASE,TWS=TW*TS;   // الحارة مرسومة بوحدات أكبر وبتنعرض مصغّرة
+const hpw=(x,y)=>hp(tX(x),tY(y)),hbw=(x,y,w,h)=>hbox(tX(x),tY(y),w*TS,h*TS);   // أبواب (x من-لـ)
+const TP=(d,f,l,w,ex)=>'<path d="'+d+'" fill="'+f+'" stroke="'+(l||'none')+'" stroke-width="'+(w||5)+'" stroke-linejoin="round" stroke-linecap="round"'+(ex||'')+'/>';
+const TR=(x,y,w,h,f,l,rx,ex)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(rx||0)+'" fill="'+f+'"'+(l?' stroke="'+l+'" stroke-width="5"':'')+(ex||'')+'/>';
+function tTree(x,base,r,c){c=c||['#22C55E','#15803D','#4ADE80'];
+  return '<g><ellipse cx="'+x+'" cy="'+(base+4)+'" rx="'+r*0.9+'" ry="12" fill="#000" opacity=".1"/>'+TR(x-r*.16,base-r*2.1,r*.32,r*2.1,'#A15A2E','#713F12',r*.12)+
+    '<circle cx="'+x+'" cy="'+(base-r*2.3)+'" r="'+r+'" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="5"/><circle cx="'+(x-r*.55)+'" cy="'+(base-r*1.95)+'" r="'+r*.62+'" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="5"/><circle cx="'+(x+r*.6)+'" cy="'+(base-r*1.9)+'" r="'+r*.58+'" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="5"/>'+
+    '<circle cx="'+(x-r*.3)+'" cy="'+(base-r*2.6)+'" r="'+r*.3+'" fill="'+c[2]+'" opacity=".9"/></g>';}
+function tLamp(x,base){return '<g>'+TR(x-8,base-330,16,330,'#475569','#1E293B',6)+TP('M'+x+' '+(base-322)+'q0-44 46-44h24','none','#475569',12)+'<ellipse cx="'+(x+76)+'" cy="'+(base-364)+'" rx="26" ry="13" fill="#FEF08A" stroke="#1E293B" stroke-width="4"/>'+TR(x-20,base-10,40,12,'#334155',null,4)+'</g>';}
+function tWin(x,y,w,h,cur,box){   // شباك بإطار وستارة وحوض ورد
+  let s=TR(x-8,y-8,w+16,h+16,'#fff','#3B2A6B',8)+TR(x,y,w,h,'#BAE6FD','#3B2A6B',4)+TP('M'+(x+w/2)+' '+y+'v'+h+'M'+x+' '+(y+h/2)+'h'+w,'none','#fff',6)+TP('M'+(x+8)+' '+(y+10)+'l'+w*.3+' 0l-'+w*.25+' '+h*.35+'z','#E0F2FE');
+  if(cur)s+=TP('M'+x+' '+y+'h'+w*.28+'q-'+w*.1+' '+h*.5+' 0 '+h+'H'+x+'z',cur,'#3B2A6B',3)+TP('M'+(x+w)+' '+y+'h-'+w*.28+'q'+w*.1+' '+h*.5+' 0 '+h+'H'+(x+w)+'z',cur,'#3B2A6B',3);
+  if(box)s+=TR(x-14,y+h+4,w+28,28,'#B45309','#713F12',6)+[0,1,2,3].map(i=>'<circle cx="'+(x+i*w/3)+'" cy="'+(y+h)+'" r="13" fill="'+['#F472B6','#FDE047','#A78BFA','#FB7185'][i]+'" stroke="#9D174D" stroke-width="3"/>').join('');
+  return s;}
+function tDoor(x0,x1,base,top,c,lc){const w=x1-x0;
+  return TR(x0-14,top-14,w+28,base-top+14,'#fff','#3B2A6B',14)+TP('M'+x0+' '+base+'V'+(top+w/2)+'a'+w/2+' '+w/2+' 0 0 1 '+w+' 0V'+base+'z',c,lc,6)+
+    TR(x0+w*.18,top+w*.6,w*.64,(base-top)*.28,'none',null,8,' stroke="'+lc+'" stroke-width="4" opacity=".5"')+TR(x0+w*.18,top+w*.6+(base-top)*.34,w*.64,(base-top)*.28,'none',null,8,' stroke="'+lc+'" stroke-width="4" opacity=".5"')+
+    '<circle cx="'+(x1-w*.18)+'" cy="'+(base-(base-top)*.42)+'" r="9" fill="#FDE047" stroke="#B45309" stroke-width="3"/>'+TR(x0-30,base-6,w+60,14,'#D6D3D1','#78716C',4);}
+function townFar(){   // طبقة بعيدة (بتتحرك أبطأ)
+  let s='<path d="M0 230Q500 120 1000 210T2000 200T3000 190T4000 210V340H0z" fill="#BBF7D0"/><path d="M0 270Q600 200 1200 260T2400 250T3600 260T4000 255V340H0z" fill="#A7F3D0"/>';
+  const cols=['#C7D2FE','#FBCFE8','#BAE6FD','#DDD6FE','#FDE68A'];
+  for(let i=0,x=40;x<4000;i++,x+=210){const h=120+((i*53)%110),w=110+((i*31)%50);s+='<rect x="'+x+'" y="'+(330-h)+'" width="'+w+'" height="'+h+'" fill="'+cols[i%5]+'" opacity=".75"/>';
+    for(let r=0;r<Math.floor(h/45);r++)s+='<rect x="'+(x+16)+'" y="'+(330-h+16+r*42)+'" width="'+(w-32)+'" height="14" rx="4" fill="#fff" opacity=".45"/>';}
+  return s;
+}
+function townNear(){
+  let s='<defs><pattern id="tTile" width="90" height="60" patternUnits="userSpaceOnUse"><rect width="90" height="60" fill="#ECE7E3"/><path d="M0 .5H90M.5 0V30M45 30V60M0 30.5H90" stroke="#D6CFC9" stroke-width="3"/></pattern>'+
+    '<pattern id="tBrick" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#F9A8D4"/><path d="M0 .5H60M0 15.5H60M.5 0V15M30 15V30" stroke="#F472B6" stroke-width="2.5" opacity=".7"/></pattern>'+
+    '<pattern id="tSide" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#FDE68A"/><path d="M0 .5H40" stroke="#FACC15" stroke-width="3"/></pattern>'+
+    '<pattern id="tGrass" width="70" height="50" patternUnits="userSpaceOnUse"><rect width="70" height="50" fill="#86EFAC"/><path d="M10 30l4-12 4 12M44 46l3-10 3 10" stroke="#22C55E" stroke-width="3" fill="none"/></pattern></defs>';
+  // الرصيف (قطعة وحدة) + حافة ورا
+  s+='<rect y="326" width="'+TW+'" height="1600" fill="url(#tTile)"/><rect y="318" width="'+TW+'" height="16" fill="#A8A29E"/>';
+  /* ===== بيتنا ===== */
+  s+='<ellipse cx="500" cy="334" rx="440" ry="16" fill="#000" opacity=".08"/>';
+  s+=TR(130,-30,740,360,'url(#tBrick)','#9D174D',4);
+  s+=TP('M90 -24L500 -205L910 -24z','#EC4899','#9D174D',7)+[0,1,2,3].map(i=>TP('M'+(150+i*50)+' '+(-50-i*24)+'h'+(700-i*100),'none','#DB2777',5,' opacity=".6"')).join('');
+  s+=TR(700,-200,56,110,'#BE185D','#831843',6)+TR(690,-210,76,20,'#9D174D',null,6);
+  s+='<g class="t-smoke"><circle cx="728" cy="-226" r="16" fill="#F1F5F9"/><circle cx="744" cy="-252" r="22" fill="#F8FAFC"/></g>';
+  s+='<path d="M500 -150c-12-14-36-4-24 14l24 18 24-18c12-18-12-28-24-14z" fill="#fff"/>';
+  // البلكونة فوق يسار + بابها
+  s+=tDoor(200,300,110,-6,'#C4B5FD','#6D28D9');
+  s+=TR(130,96,320,22,'#A78BFA','#5B21B6',8)+TP('M140 40H440','none','#6D28D9',10)+[0,1,2,3,4,5,6,7,8,9].map(i=>TP('M'+(150+i*32)+' 40v56','none','#7C3AED',6)).join('');
+  s+='<circle cx="400" cy="28" r="18" fill="#F472B6" stroke="#9D174D" stroke-width="3"/>'+TR(384,40,32,26,'#F97316','#9A3412',4);
+  s+=tWin(560,-10,250,120,'#C084FC',true);
+  // تحت: باب البيت + شباك
+  s+=tDoor(TDOOR.home[0],TDOOR.home[1],330,180,'#A855F7','#6D28D9');
+  s+=TR(196,320,170,14,'#FDE68A','#B45309',4)+'<text x="280" y="160" text-anchor="middle" font-size="30">🏠</text>';
+  s+=tWin(520,170,260,110,'#F9A8D4',true);
+  s+=TR(820,240,40,90,'#60A5FA','#1D4ED8',8)+TR(812,232,56,20,'#3B82F6','#1D4ED8',6);
+  s+='<g>'+[[110,320,'#16A34A'],[150,318,'#22C55E'],[860,320,'#16A34A'],[900,318,'#22C55E']].map(b=>'<ellipse cx="'+b[0]+'" cy="'+b[1]+'" rx="40" ry="28" fill="'+b[2]+'" stroke="#15803D" stroke-width="4"/>').join('')+'</g>';
+  s+=tTree(990,330,52)+tLamp(1050,330);
+  /* ===== الدكانة ===== */
+  s+='<ellipse cx="1500" cy="334" rx="420" ry="14" fill="#000" opacity=".08"/>';
+  s+=TR(1120,-40,760,370,'url(#tSide)','#B45309',4)+TR(1100,-60,800,30,'#FBBF24','#B45309',8);
+  s+=TR(1300,-150,400,84,'#fff','#B91C1C',8)+'<text x="1500" y="-94" text-anchor="middle" font-size="50" font-weight="900" fill="#DC2626" font-family="sans-serif">الدكانة</text>';
+  for(let i=0;i<10;i++)s+=TP('M'+(1110+i*78)+' 20h78v62q-39 30-78 0z',i%2?'#fff':'#EF4444','#991B1B',4);
+  s+=TP('M1110 20h780','none','#991B1B',8);
+  s+=TR(1160,120,420,200,'#E0F2FE','#3B2A6B',8);
+  [150,210,270].forEach(y=>s+=TR(1172,y+30,396,8,'#B45309',null,3));
+  s+=['🍎','🍌','🥕','🍭','🧃','🥛','🍞','🧀','🍇'].map((e,i)=>'<text x="'+(1190+(i%5)*76)+'" y="'+(172+Math.floor(i/5)*62)+'" font-size="42">'+e+'</text>').join('');
+  s+='<g transform="translate(1520 262)"><circle r="34" fill="#B45309" stroke="#78350F" stroke-width="4"/><circle cx="-26" cy="-26" r="12" fill="#B45309" stroke="#78350F" stroke-width="4"/><circle cx="26" cy="-26" r="12" fill="#B45309" stroke="#78350F" stroke-width="4"/><ellipse cy="10" rx="16" ry="11" fill="#FDE68A"/><circle cx="-11" cy="-6" r="4" fill="#3B2A6B"/><circle cx="11" cy="-6" r="4" fill="#3B2A6B"/></g>';
+  s+=tDoor(TDOOR.shop[0],TDOOR.shop[1],330,130,'#F97316','#9A3412')+'<text x="1700" y="230" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="sans-serif">أهلا</text>';
+  s+='<g>'+TR(1180,300,120,40,'#B45309','#713F12',4)+'<circle cx="1210" cy="296" r="15" fill="#EF4444"/><circle cx="1240" cy="292" r="15" fill="#F97316"/><circle cx="1270" cy="296" r="15" fill="#84CC16"/>'+TR(1320,300,120,40,'#B45309','#713F12',4)+'<circle cx="1350" cy="294" r="15" fill="#FDE047"/><circle cx="1380" cy="292" r="15" fill="#FDE047"/><circle cx="1410" cy="296" r="15" fill="#A855F7"/></g>';
+  s+=tTree(1960,330,44,['#4ADE80','#16A34A','#86EFAC']);
+  /* ===== الشارع الفرعي + الإشارة ===== */
+  s+=TP('M2190 180h70l140 146H2050z','#4B5563','#374151',4)+TP('M2225 190v40M2225 250v40M2225 300v20','none','#FDE047',6);
+  s+=TR(2050,326,350,1600,'#4B5563');
+  for(let i=0;i<7;i++)s+=TR(2068+i*48,360,30,320,'#F8FAFC',null,4);
+  s+=TR(2042,318,16,16,'#A8A29E')+TR(2392,318,16,16,'#A8A29E');
+  /* ===== المدرسة ===== */
+  s+='<ellipse cx="2950" cy="334" rx="520" ry="16" fill="#000" opacity=".08"/>';
+  s+=TR(2470,-110,960,440,'url(#tSide)','#B45309',4)+TR(2450,-140,1000,40,'#F97316','#C2410C',10);
+  s+=TR(2860,-200,180,74,'#F97316','#C2410C',10)+'<circle cx="2950" cy="-60" r="54" fill="#fff" stroke="#0891B2" stroke-width="8"/>'+TP('M2950 -60v-32M2950 -60l24 14','none','#164E63',8);
+  s+=TP('M2700 -140v-70','none','#475569',8)+TP('M2704 -210h86l-14 22 14 22h-86z','#22C55E','#15803D',5);
+  s+=TR(2830,20,240,56,'#fff','#B45309',8)+'<text x="2950" y="60" text-anchor="middle" font-size="36" font-weight="900" fill="#9A3412" font-family="sans-serif">مدرستي</text>';
+  [2510,2640,3180,3310].forEach(x=>{s+=tWin(x,-80,90,80,null,false)+tWin(x,110,90,80,null,false);});
+  const off=typeof schoolOff==='function'&&schoolOff();
+  s+=tDoor(TDOOR.school[0],TDOOR.school[1],330,110,off?'#64748B':'#B45309',off?'#334155':'#78350F');
+  if(off)s+=TP('M2900 236q50 24 100 0','none','#94A3B8',8,' stroke-dasharray="12 6"')+TR(2934,240,32,28,'#FBBF24','#B45309',5)+TR(2870,140,160,60,'#fff','#EC4899',12)+'<text x="2950" y="180" text-anchor="middle" font-size="26" font-weight="800" fill="#BE185D" font-family="sans-serif">عطلة 🌈</text>';
+  s+=tTree(3475,330,48);
+  /* ===== الحديقة ===== */
+  s+=TR(3510,120,1280,212,'url(#tGrass)')+TP('M3510 120q320-50 640 0t640 0V332H3510z','url(#tGrass)');
+  s+=tTree(3580,300,70)+tTree(4700,300,78,['#22C55E','#15803D','#FCA5A5']);
+  // المرجوحة
+  s+=TP('M3700 330l60-300h240l60 300','none','#B91C1C',18)+TP('M3700 330l60-300h240l60 300','none','#EF4444',11)+TR(3756,22,248,18,'#EF4444','#B91C1C',9);
+  // الزحليقة
+  s+=TP('M4300 330V90M4350 330V90','none','#1D4ED8',10)+[120,160,200,240,280].map(y=>TP('M4300 '+y+'h50','none','#2563EB',6)).join('');
+  s+=TR(4290,74,80,20,'#F59E0B','#B45309',6)+TP('M4360 84q90 30 120 150q14 60 60 92','none','#CA8A04',34)+TP('M4360 84q90 30 120 150q14 60 60 92','none','#FACC15',24);
+  s+=TR(4150,270,120,14,'#B45309','#713F12',4)+TR(4160,284,10,40,'#713F12')+TR(4250,284,10,40,'#713F12')+TR(4150,240,120,12,'#B45309','#713F12',4);
+  // السياج والبوابة
+  s+='<g>';for(let x=3510;x<4790;x+=56){if(x>3990&&x<4110)continue;s+=TP('M'+x+' 330v-74l14-14 14 14v74z','#FFF4E0','#D9B98A',4);}
+  s+=TR(3510,268,480,12,'#FFF4E0','#D9B98A',6)+TR(4110,268,680,12,'#FFF4E0','#D9B98A',6)+'</g>';
+  s+=TP('M3990 330V170q60-60 120 0V330','none','#15803D',16)+TR(3994,140,112,40,'#fff','#15803D',10)+'<text x="4050" y="168" text-anchor="middle" font-size="22" font-weight="800" fill="#15803D" font-family="sans-serif">الحديقة</text>';
+  s+='<g>'+[3540,3590,3640,4480,4540,4600,4650].map((x,i)=>'<circle cx="'+x+'" cy="'+(344+(i%2)*6)+'" r="14" fill="'+['#F472B6','#FDE047','#A78BFA','#FB7185'][i%4]+'" stroke="#9D174D" stroke-width="3"/>').join('')+'</g>';
+  s+=tLamp(4820,330);
+  /* ===== بيت ستّي ===== */
+  s+='<ellipse cx="5250" cy="334" rx="420" ry="16" fill="#000" opacity=".08"/>';
+  s+=TR(4880,30,740,300,'#FFE4E6','#BE123C',4);
+  for(let y=60;y<330;y+=34)s+=TP('M4886 '+y+'h728','none','#FECDD3',3);
+  s+=TP('M4840 36L5250 -170L5660 36z','#FB7185','#BE123C',7)+TP('M4920 10h660M5010 -40h480M5110 -95h280','none','#E11D48',5,' opacity=".6"');
+  s+=TR(5480,-150,56,100,'#A16207','#713F12',6)+'<g class="t-smoke"><circle cx="5508" cy="-170" r="16" fill="#F1F5F9"/><circle cx="5524" cy="-198" r="22" fill="#F8FAFC"/></g>';
+  s+=tWin(4950,90,190,120,'#FDA4AF',true)+'<text x="5050" y="200" font-size="56">🐈</text>'+tWin(5380,90,190,120,'#FDA4AF',true);
+  s+=tDoor(TDOOR.grandma[0],TDOOR.grandma[1],330,150,'#7C3AED','#4C1D95');
+  s+=TR(5150,-20,200,52,'#fff','#BE123C',10)+'<text x="5250" y="15" text-anchor="middle" font-size="28" font-weight="800" fill="#BE123C" font-family="sans-serif">بيت ستّي 💜</text>';
+  s+=tTree(5740,330,60)+tTree(5900,330,48,['#4ADE80','#16A34A','#86EFAC']);
+  return s;
+}
+function townCam(){const c=ui.townCam==null?0:ui.townCam;return Math.max(0,Math.min(TWS-1100,c));}
+function tNearT(c){return 'translate('+(-c)+' 0) translate(0 '+TBASE+') scale('+TS+') translate(0 -330)';}
+function tFarT(c){return 'translate('+(-c*.5)+' 0) translate(0 '+(TBASE-330+20)+')';}
+function townSVG(){
+  const c=townCam();
+  return '<g class="t-far" transform="'+tFarT(c)+'" data-tc="no">'+townFar()+'</g><g class="t-near" transform="'+tNearT(c)+'" data-tc="no">'+townNear()+'</g>';
+}
+/* ---------- الحارة كغرفة ---------- */
+HROOM.town=()=>skyCity()+townSVG();
+OWL_HOME.town=[tX(600),640];
+const TOWN_TIP='👆 مشّي صاحبتك عالرصيف، ولما توصلي لباب اكبسي عليه لتفوتي';
+HTIP.town=TOWN_TIP;
+const TOWN_OV=()=>{
+  const red=(ui.light||'red')==='red',off=typeof schoolOff==='function'&&schoolOff();
+  let h='';
+  // الإشارة
+  h+='<div class="t-light" style="'+hpw(2016,326)+';width:'+(70*TS/VBX*100)+'%"><svg viewBox="0 0 70 360" width="100%"><rect x="27" y="120" width="16" height="240" rx="6" fill="#334155"/><rect x="4" y="0" width="62" height="130" rx="14" fill="#111827" stroke="#0B1220" stroke-width="4"/><circle cx="35" cy="34" r="22" fill="'+(red?'#EF4444':'#7F1D1D')+'"/><circle cx="35" cy="94" r="22" fill="'+(red?'#14532D':'#22C55E')+'"/><text x="35" y="42" text-anchor="middle" font-size="22">'+(red?'🧍':'')+'</text><text x="35" y="102" text-anchor="middle" font-size="22">'+(red?'':'🚶')+'</text></svg></div>';
+  h+='<button class="h-hot" data-act="hLight" aria-label="الإشارة" style="'+hbw(1990,-40,90,180)+'"></button>';
+  // سيارات بالشارع الفرعي (بتمشي بس لما الإشارة حمرا للمشاة)
+  if(red)h+='<div class="t-car" style="left:'+(tX(2225)/VBX*100)+'%;width:'+(150/VBX*100)+'%">'+CAR('#3B82F6')+'</div><div class="t-car c2" style="left:'+(tX(2225)/VBX*100)+'%;width:'+(150/VBX*100)+'%">'+CAR('#EF4444')+'</div>';
+  // أبواب
+  Object.keys(TDOOR).forEach(k=>{const d=TDOOR[k];h+='<button class="h-hot t-door" data-act="tDoor" data-v="'+k+'" aria-label="باب" style="'+hbw(d[0]-20,110,d[1]-d[0]+40,230)+'"></button>';});
+  // المرجوحة
+  const on=H.at&&H.at.room==='town'&&H.at.cls==='on-swing';
+  h+='<div class="h-swing'+(on?' go':'')+'" style="'+hbw(3810,32,140,300)+'"><svg viewBox="0 0 140 300" width="100%" height="100%" preserveAspectRatio="none"><path d="M20 0v270M120 0v270" stroke="#78350F" stroke-width="5"/><rect x="6" y="264" width="128" height="18" rx="6" fill="#F59E0B" stroke="#B45309" stroke-width="3"/></svg>'+(on?'<div class="h-swinger">'+charSvg(S.character,'100%',undefined,'laugh')+'</div>':'')+'</div>';
+  h+='<button class="h-hot" data-act="tSwing" aria-label="المرجوحة" style="'+hbw(3760,40,240,290)+'"></button><button class="h-hot" data-act="tSlide" aria-label="الزحليقة" style="'+hbw(4290,70,240,260)+'"></button>';
+  h+='<button class="h-hot" data-act="hFlowers" aria-label="الورد" style="'+hbw(3520,320,160,50)+'"></button>';
+  if(season()!=='winter')h+='<div class="h-fly" style="left:'+(tX(3700)/VBX*100)+'%;top:44%">🦋</div><div class="h-fly f2" style="left:'+(tX(4450)/VBX*100)+'%;top:48%">🦋</div>';
+  h+='<button class="h-cat" data-act="hCat" style="'+hpw(880,250)+'">🐱</button>';
+  h+='<button class="h-hot" data-act="tGcat" aria-label="بسّة ستّي" style="'+hbw(5040,120,100,90)+'"></button>';
+  // حجلة قدام المدرسة بالعطلة
+  if(off&&typeof HOP!=='undefined'){const e=hopExp();
+    h+=HOP.map(q=>'<button class="h-hot hop-sq t-hop'+(q.n===e?' nx':'')+'" data-act="hHop" data-v="'+q.n+'" aria-label="'+HOP_W[q.n-1]+'" style="'+hbox(tHopX(q.x)-q.w*.4,q.y+24-q.w*.4,q.w*.8,q.w*.8)+'"><b>'+q.n+'</b></button>').join('');}
+  return '<div class="town-ov" style="transform:translateX('+(-townCam()/1100*100)+'%)">'+h+'</div>';
+};
+const tHopX=x=>tX(2470)+(x-100)*0.86;
+HEXTRA.town=TOWN_OV;
+OUTDOOR.town=true;
+/* الكاميرا بتلحقها */
+function townWorldX(){return (ui.townAt||OWL_HOME.town)[0];}
+function townFollow(){const x=townWorldX();let c=townCam();if(x-c<260)c=x-260;if(x-c>840)c=x-840;ui.townCam=Math.max(0,Math.min(TWS-1100,c));}
+function townApplyCam(c){   // تحريك الكاميرا بدون إعادة رسم
+  ui.townCam=c;const f=$('#house .t-far'),n=$('#house .t-near'),o=$('#house .town-ov');
+  if(f)f.setAttribute('transform',tFarT(c));if(n)n.setAttribute('transform',tNearT(c));if(o)o.style.transform='translateX('+(-c/1100*100)+'%)';
+}
+function townAnimCam(from,to,ms){
+  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;townApplyCam(from+(to-from)*e);
+    const o=$('#house .h-owl');if(o&&ui.townAt&&!H.drag)o.style.left=((ui.townAt[0]-(from+(to-from)*e))/VBX*100)+'%';if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+/* قبل الرسم: مكان صاحبتها بالشاشة = مكانها بالحارة - الكاميرا */
+const __render28=render;
+render=function(){
+  if(ui.room==='street'||ui.room==='garden'){ui.townAt=[tX(ui.room==='garden'?3900:1500),640];ui.townCam=ui.townAt[0]-550;ui.room='town';}
+  if(ui.view==='pet'&&(ui.room||'bed')==='town'&&!H.drag){
+    ui.townAt=ui.townAt||OWL_HOME.town.slice();const c0=townCam();townFollow();const c1=townCam();
+    if(c0!==c1){ui.townCam=c0;H.townCamTo=c1;}
+    ui.owlAt=ui.owlAt||{};ui.owlAt.town=[ui.townAt[0]-townCam(),ui.townAt[1]];
+    if(H.at&&H.at.room==='town'&&H.at.wxy)H.at.xy=[H.at.wxy[0]-townCam(),H.at.wxy[1]];
+  }
+  const r=__render28.apply(this,arguments);
+  if(H.townCamTo!=null&&ui.view==='pet'&&ui.room==='town'){const to=H.townCamTo;H.townCamTo=null;townAnimCam(townCam(),to,520);}
+  if(ui.view==='pet'){const st=$('#house .h-stage');if(st)st.classList.toggle('town',(ui.room||'bed')==='town');}
+  if(ui.view==='pet'){   // القائمة: ضوّي أيقونة المكان
+    const room=ui.room||'bed';let k=room;
+    if(room==='town'){const x=townWorldX();k=x<tX(TOWN.road[1])?'street':x<tX(TOWN.park[0]-50)?'school':x<tX(TOWN.grandma[0]-50)?'garden':'grandma';}
+    if(room==='stairsUp'||room==='stairsDown')k=room==='stairsUp'?'bed':'living';
+    if(k!==room){const b=document.querySelector('.h-rooms [data-v="'+k+'"]');if(b)b.classList.add('on');}
+  }
+  return r;
+};
+/* إفلات صاحبتها بالحارة */
+HDROP.town=(x,y)=>{
+  const c=townCam(),wx=x+c,yy=Math.max(430,Math.min(650,y));
+  const red=(ui.light||'red')==='red',r0=tX(TOWN.road[0]),r1=tX(TOWN.road[1]),from=H.crossFrom;H.crossFrom=null;
+  if(wx>r0-20&&wx<r1+20){
+    if(red){const back=from==='r'?r1+70:r0-70;ui.townAt=[back,yy];H.at=null;hAnim('h-wiggle',900,'sad');hSay('استني! 🔴','الإشارة حمرا، السيارات ماشية');render();return true;}
+    ui.townAt=[from==='r'?r0-80:r1+80,yy];H.at=null;hAnim('h-land',500,'laugh');hSay('قطعنا الشارع بأمان! ✅','برافو، استنيتي الإشارة الخضرا');try{earnCoins('cross',3);petAction('tickle');}catch(e){}render();return true;
+  }
+  if(from&&((from==='l'&&wx>r1)||(from==='r'&&wx<r0))){   // قطعت بالسحب
+    if(red){const back=from==='r'?r1+70:r0-70;ui.townAt=[back,yy];hAnim('h-wiggle',900,'sad');hSay('استني! 🔴','لازم تستني الإشارة الخضرا');render();return true;}
+    try{earnCoins('cross',3);}catch(e){}hSay('قطعنا الشارع بأمان! ✅','');
+  }
+  // على باب؟
+  for(const k of Object.keys(TDOOR)){const d=TDOOR[k];if(wx>tX(d[0])-20&&wx<tX(d[1])+20&&y<560){ui.townAt=[tX((d[0]+d[1])/2),640];townEnter(k);return true;}}
+  // المرجوحة / الزحليقة
+  if(wx>tX(3760)&&wx<tX(4000)&&y<560){A.tSwing();return true;}
+  if(wx>tX(4290)&&wx<tX(4420)&&y<420){A.tSlide();return true;}
+  ui.townAt=[Math.max(60,Math.min(TWS-60,wx)),Math.max(480,yy)];H.at=null;hAnim('h-land',500);render();return true;
+};
+document.addEventListener('pointerdown',e=>{   // من أي جهة من الشارع الفرعي بلّشت
+  if(ui.room!=='town'||!e.target.closest('#house .h-owl'))return;
+  const wx=townWorldX();H.crossFrom=wx<tX(TOWN.road[0])?'l':wx>tX(TOWN.road[1])?'r':null;
+},true);
+Object.assign(A,{
+  tSwing:()=>{const wx=tX(3880);H.at={room:'town',wxy:[wx,tY(300)],cls:'on-swing'};ui.townAt=[wx,640];hSay('ويييي! 🎢','أعلى! أعلى!');try{petAction('ball');}catch(e){}render();
+    clearTimeout(H.swT);H.swT=setTimeout(()=>{if(H.at&&H.at.cls==='on-swing'){H.at=null;if(ui.view==='pet')render();}},6000);},
+  tSlide:()=>{const c=townCam();H.at={room:'town',wxy:[tX(4330),tY(84)],cls:'sliding'};hSay('زحليقة! 🛝','يا سلااام');try{petAction('ball');}catch(e){}render();
+    const o=$('#house .h-owl');if(o){const p=(xx,yy)=>({left:((tX(xx)-c)/VBX*100)+'%',top:((tY(yy)-VBY0)/VBH*100)+'%'});o.animate([p(4330,84),p(4440,130),p(4500,260),p(4570,330)],{duration:1500,easing:'ease-in',fill:'forwards'});}
+    setTimeout(()=>{H.at=null;ui.townAt=[tX(4620),640];hAnim('h-land',500,'laugh');if(ui.view==='pet')render();},1550);},
+  tGcat:()=>{hSay('مياو! 🐈','بسّة ستّي قاعدة عالشباك');render();},
+  tDoor:d=>{const k=d.v,dd=TDOOR[k],tx=tX((dd[0]+dd[1])/2),x0=townWorldX();
+    const o=$('#house .h-owl'),c=townCam();
+    const go=()=>{ui.townAt=[tx,640];townEnter(k);};
+    if(o&&Math.abs(tx-x0)>40){const ms=Math.min(1800,Math.abs(tx-x0)*1.6);o.classList.add('walkin','moving');
+      o.animate([{left:((x0-c)/VBX*100)+'%'},{left:((tx-c)/VBX*100)+'%'}],{duration:ms,easing:'linear',fill:'forwards'}).onfinish=go;}
+    else go();}
+});
+/* ---------- الدخول من الأبواب والطلعة ---------- */
+const TENTER={home:'living',shop:'shop',school:'school',grandma:'grandma'};
+function doorFx(after){   // صاحبتها بتفوت من الباب: بتصغر وبتختفي، والمكان الجديد بيبيّن بنعومة
+  const o=$('#house .h-owl');H.walking=true;
+  if(o){o.style.transition='transform .32s ease-in, opacity .32s';o.style.transform='translate(-50%,-100%) scale(.82)';o.style.opacity='0';}
+  setTimeout(()=>{H.walking=false;after();},330);
+}
+function townEnter(k){
+  if(k==='school'&&typeof schoolOff==='function'&&schoolOff()){hSay('المدرسة نايمة اليوم 😴',(typeof schoolBackWord==='function'&&schoolBackWord()?'منرجع عليها '+schoolBackWord():''),true,3500);render();return;}
+  chime('tap');
+  doorFx(()=>{ui.room=TENTER[k];ui.owlAt=ui.owlAt||{};ui.owlAt[ui.room]=k==='home'?[150,640]:[170,640];H.at=null;H.sleeping=false;H.bathing=false;H.fadeIn=true;H.enterFx=true;
+    const HG={living:'رجعنا عالبيت! 🏠',shop:'الدكانة! 🏪',school:'المدرسة! 🏫',grandma:'بيت ستّي! 👵'};hSay(HG[ui.room]||'','',false,1600);render();});
+}
+function townExit(from){
+  const k=from==='living'?'home':from;const d=TDOOR[k];if(!d)return;
+  chime('tap');
+  doorFx(()=>{ui.room='town';ui.townAt=[tX((d[0]+d[1])/2),640];ui.townCam=Math.max(0,Math.min(TWS-1100,ui.townAt[0]-550));H.at=null;H.fadeIn=true;H.enterFx=true;
+    hSay(k==='home'?'طلعنا عالحارة! ☀️':'رجعنا عالشارع 🚶‍♀️','',false,1500);render();});
+}
+const __render28b=render;
+render=function(){const r=__render28b.apply(this,arguments);if(H.enterFx&&ui.view==='pet'){H.enterFx=false;const o=$('#house .h-owl');if(o)o.animate([{transform:'translate(-50%,-100%) scale(.82)',opacity:0},{transform:'translate(-50%,-100%) scale(1)',opacity:1}],{duration:340,easing:'ease-out'});}return r;};
 
-function panStage(){return $('#house .h-stage');}
-function panStart(side,nb){
-  const cur=ui.room||'bed',stage=panStage();if(!stage||!HROOM[nb])return false;
-  const conns=wConnectors(cur,nb);
-  let walk=[cur].concat(conns,[nb]);                 // بترتيب المشي
-  let vis=side==='l'?walk.slice().reverse():walk;    // بترتيب الشاشة (يسار ← يمين)
-  const pans=vis.map(wPanel);let x=0;const pos={};
-  pans.forEach((p,i)=>{p._x=x;if(p.room)pos[p.room]=x;x+=p.w;});
-  const total=x;
+/* ---------- الدرج: طابق فوق وطابق تحت ---------- */
+const STAIR={top:[440,640],bot:[880,640]};   // راس الدرج (بالطابق الفوقاني) وأسفله (بالتحتاني)
+function stairWall(y0,c1,c2){return '<rect y="'+y0+'" width="1100" height="870" fill="'+c1+'"/>'+[0,1,2,3,4,5,6,7,8,9,10].map(i=>'<rect x="'+(i*110)+'" y="'+y0+'" width="55" height="870" fill="'+c2+'" opacity=".5"/>').join('');}
+function stairsSVG(){   // مشهد طويل: فوق (y -210..660) وتحت (660..1530)
+  let s='<g data-tc="no">';
+  s+=stairWall(-210,'#F3E8FF','#EDE9FE')+stairWall(660,'#E0F2FE','#DBEAFE');
+  // صور عالحيط
+  s+=TR(140,-60,150,110,'#fff','#7C3AED',10)+'<path d="M150 40l40-50 34 34 26-26 40 42z" fill="#86EFAC"/><circle cx="250" cy="-30" r="14" fill="#FDE047"/>';
+  s+=TR(860,-40,130,130,'#fff','#EC4899',10)+'<path d="M925 40c-24-28-64-6-40 26l40 30 40-30c24-32-16-54-40-26z" fill="#F472B6"/>';
+  s+=TR(160,840,160,120,'#fff','#0EA5E9',10)+'<circle cx="240" cy="900" r="34" fill="#FDE68A" stroke="#B45309" stroke-width="4"/><path d="M200 950q40-40 80 0" fill="#86EFAC"/>'+TR(700,820,220,150,'#fff','#F472B6',10)+'<path d="M712 950l60-70 40 40 40-30 56 60z" fill="#A7F3D0"/>';
+  s+=TR(600,-120,180,240,'#BAE6FD','#7C3AED',10)+'<path d="M690 -114v228M606 0h168" stroke="#fff" stroke-width="7"/>'+'<ellipse cx="190" cy="656" rx="150" ry="14" fill="#F472B6" opacity=".7"/>';
+  // أرضية الطابق الفوقاني (فيها فتحة للدرج)
+  s+=TR(0,640,420,40,'#E2B58A','#92400E',4)+TR(900,640,200,40,'#E2B58A','#92400E',4)+TR(0,680,1100,30,'#C4B5FD');
+  s+=TR(420,680,480,30,'#A78BFA');
+  // الدرج
+  const n=14,x0=STAIR.top[0],y0=640,x1=STAIR.bot[0],y1=1510;
+  for(let i=0;i<n;i++){const sx=x0+(x1-x0)*i/n,sy=y0+(y1-y0)*(i+1)/n,w=(x1-x0)/n+2;
+    s+=TR(sx,sy-((y1-y0)/n),w+40,(y1-y0)/n,'#FDE68A','#B45309')+TR(sx,sy-((y1-y0)/n),w+40,12,'#F59E0B');}
+  s+=TP('M'+x0+' '+(y0+20)+'L'+(x1+40)+' '+(y1+10)+'L'+(x1+40)+' '+(y1+30)+'L'+(x0-10)+' '+(y0+40)+'z','#D97706','#92400E',4);
+  // درابزين
+  s+=TP('M'+(x0+10)+' '+(y0-100)+'L'+(x1+30)+' '+(y1-110),'none','#7C2D12',14);
+  for(let i=0;i<=n;i+=1){const bx=x0+10+(x1-x0+20)*i/n,by=y0-100+(y1-y0-10)*i/n;s+=TP('M'+bx+' '+by+'v100','none','#92400E',6);}
+  s+=TP('M520 540H900','none','#7C2D12',14)+[540,600,660,720,780,840,895].map(x=>TP('M'+x+' 540v100','none','#92400E',6)).join('');
+  // أرضية تحت
+  s+=TR(0,1510,1100,40,'#E2B58A','#92400E',4)+[1560,1610].map(y=>TP('M0 '+y+'h1100','none','#C98F5E',4)).join('')+TR(0,1550,1100,200,'#E2B58A');
+  // سجادة + نبتة
+  s+='<ellipse cx="420" cy="1530" rx="180" ry="24" fill="#F472B6" opacity=".8"/>'+TR(30,1400,70,110,'#F97316','#9A3412',10)+'<circle cx="65" cy="1380" r="46" fill="#22C55E" stroke="#15803D" stroke-width="5"/>';
+  return s+'</g>';
+}
+HROOM.stairsUp=()=>stairsSVG();
+HROOM.stairsDown=()=>'<g transform="translate(0 -870)">'+stairsSVG()+'</g>';
+OWL_HOME.stairsUp=[200,640];OWL_HOME.stairsDown=[200,640];
+HTIP.stairsUp='👆 اسحبي صاحبتك عالدرج لتنزل تحت، أو عالباب لغرفة النوم أو الحمّام';
+HTIP.stairsDown='👆 اسحبي صاحبتك عالدرج لتطلع فوق، أو عالباب للصالون أو المطبخ';
+HEXTRA.stairsUp=()=>'<button class="h-hot" data-act="stairGo" data-v="down" aria-label="انزلي" style="'+hbox(420,420,480,240)+'"></button>';
+HEXTRA.stairsDown=()=>'<button class="h-hot" data-act="stairGo" data-v="up" aria-label="اطلعي" style="'+hbox(560,0,460,640)+'"></button>';
+HDROP.stairsUp=(x,y)=>{if(x>420&&x<900){A.stairGo({v:'down'});return true;}ui.owlAt.stairsUp=[x<660?Math.max(80,Math.min(380,x)):Math.max(940,Math.min(1030,x)),640];hAnim('h-land',500);render();return true;};
+HDROP.stairsDown=(x,y)=>{if(x>560&&x<1000&&y<560){A.stairGo({v:'up'});return true;}ui.owlAt.stairsDown=[Math.max(80,Math.min(1020,x)),640];hAnim('h-land',500);render();return true;};
+A.stairGo=d=>{   // بتمشي عالدرج والكاميرا بتنزل/بتطلع معها
+  const down=d.v==='down',stage=$('#house .h-stage');if(!stage||H.walking)return;
+  const ov=document.createElement('div');ov.className='w-ov';
+  ov.innerHTML='<svg class="h-bg w-tall" viewBox="0 -210 1100 '+(VBH*2)+'" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:200%">'+stairsSVG()+'</svg><div class="w-walker moving" style="left:50%;top:50%">'+charSvg(S.character,'100%',undefined,'happy')+'</div>';
+  stage.appendChild(ov);H.walking=true;
+  const sv=ov.querySelector('.w-tall'),wk=ov.querySelector('.w-walker');
+  const A0=[STAIR.top[0]+20,640],B0=[STAIR.bot[0]+20,1510];const P=down?[A0,B0]:[B0,A0];
+  const dur=2200;const pct=(x,y,cam)=>({left:(x/VBX*100)+'%',top:((y-cam+210)/VBH*100)+'%'});
+  const camOf=y=>Math.max(0,Math.min(870,y-640));
+  const kf=[],kw=[];for(let i=0;i<=10;i++){const k=i/10,x=P[0][0]+(P[1][0]-P[0][0])*k,y=P[0][1]+(P[1][1]-P[0][1])*k,cam=camOf(y);kf.push({transform:'translateY('+(-cam/VBH*50)+'%)',offset:k});kw.push(Object.assign(pct(x,y,cam),{offset:k}));}
+  sv.animate(kf,{duration:dur,easing:'ease-in-out',fill:'forwards'});
+  const an=wk.animate(kw,{duration:dur,easing:'ease-in-out',fill:'forwards'});
+  hSay(down?'نازلين! ⬇️':'طالعين! ⬆️','',false,1400);
+  an.onfinish=()=>{H.walking=false;ui.room=down?'stairsDown':'stairsUp';ui.owlAt=ui.owlAt||{};ui.owlAt[ui.room]=down?[B0[0],640]:[A0[0]-60,640];H.at=null;render();};
+};
+/* ---------- القائمة: طريق مختصر ---------- */
+const __hRoom28=A.hRoom;
+A.hRoom=d=>{
+  let v=d.v;
+  if(v==='street'||v==='garden'||(v==='school'&&typeof schoolOff==='function'&&schoolOff())){
+    const wx=tX(v==='street'?1500:v==='garden'?3900:2950);
+    if(ui.room==='town'){ui.townAt=[wx,640];townFollow();render();return;}
+    chime('tap');ui.room='town';ui.townAt=[wx,640];ui.townCam=Math.max(0,Math.min(TWS-1100,wx-550));H.at=null;H.fadeIn=true;render();return;
+  }
+  __hRoom28(d);
+};
+/* الحجلة صارت بالحارة */
+if(typeof A.hHop==='function'){const __hop=A.hHop;A.hHop=d=>{
+  if(ui.room!=='town')return __hop(d);
+  const v=+d.v,e=hopExp();ui.hop=ui.hop||{n:0,rev:false};
+  if(v!==e){hAnim('h-wiggle',700,'happy');hSay('مش هاد 🙂','دوري على رقم '+HOP_W[e-1],true,2500);render();return;}
+  const q=HOP.find(x=>x.n===v);ui.hop.n++;ui.townAt=[tHopX(q.x),Math.min(650,q.y+60)];H.at=null;hAnim('h-jump',600,'laugh');
+  if(ui.hop.n>=10){const wasRev=ui.hop.rev;ui.hop={n:0,rev:!wasRev};hSay('برافو! خلّصتي الحجلة 🎉',wasRev?'العبي كمان مرة':'هلأ جرّبي بالعكس من ١٠ لـ ١',true,5000);try{petAction('ball');}catch(x){}}
+  else hSay(HOP_W[v-1],'',true,1400);
+  chime('tap');render();};}
+/* القبعة الشتوية: برّا بالحارة */
+OUTDOOR.stairsUp=false;OUTDOOR.stairsDown=false;
+/* =================== v27: جواهر بتمشّي صاحبتها بإيدها — من باب لباب، والكاميرا بتلحقها =================== */
+hGoRoom=function(){};            // ما عاد في انتقال بعد ثانية عالطرف
+/* مين جنب مين (نفس خريطة البيت بطابقين): [الغرفة، نوع الحيط/الباب] أو 'exit' = باب لبرّا */
+const NBR={
+  balcony:{r:['bed','balc']}, bed:{l:['balcony','balc'],r:['stairsUp','wall']}, stairsUp:{l:['bed','wall'],r:['bath','wall']}, bath:{l:['stairsUp','wall']},
+  living:{l:'exit',r:['stairsDown','wall']}, stairsDown:{l:['living','wall'],r:['kitchen','wall']}, kitchen:{l:['stairsDown','wall']},
+  shop:{l:'exit',r:'exit'}, school:{l:'exit',r:'exit'}, grandma:{l:'exit',r:'exit'}
+};
+W_CONN.balc={w:300,svg:()=>{   // باب زجاج بين غرفة النوم والبلكونة
+  let s='<rect y="-210" width="300" height="720" fill="#DDD6FE"/><rect x="0" y="-210" width="18" height="720" fill="#C4B5FD"/><rect x="282" y="-210" width="18" height="720" fill="#C4B5FD"/>';
+  s+='<rect y="500" width="300" height="170" fill="#E2B58A"/>'+[540,590,640].map(y=>'<path d="M0 '+y+'h300" stroke="#C98F5E" stroke-width="3"/>').join('');
+  s+='<rect x="60" y="120" width="180" height="382" rx="12" fill="#BAE6FD" stroke="#6D28D9" stroke-width="10"/><path d="M150 126v370M66 300h168" stroke="#fff" stroke-width="7"/><path d="M80 140l40 0-30 60z" fill="#E0F2FE"/>';
+  s+='<path d="M60 130q-30 180 0 372h-20V120z" fill="#C084FC" stroke="#6D28D9" stroke-width="4"/><path d="M240 130q30 180 0 372h20V120z" fill="#C084FC" stroke="#6D28D9" stroke-width="4"/>';
+  return s;}};
+const PAN={on:false};
+const PAN_SPEED=520;
+function panStart(side,nb,conn){
+  const cur=ui.room||'bed',stage=$('#house .h-stage');if(!stage||!HROOM[nb])return false;
+  const vis=(side==='l'?[nb,conn,cur]:[cur,conn,nb]).map(wPanel);
+  let x=0;const pos={};vis.forEach(p=>{if(p.room)pos[p.room]=x;x+=p.w;});const total=x;
   let strip='<div class="w-strip" style="width:'+(total/1100*100)+'%">';
-  pans.forEach(p=>{strip+='<svg class="h-bg w-pan" viewBox="0 -210 '+p.w+' '+VBH+'" preserveAspectRatio="none" style="width:'+(p.w/total*100)+'%" aria-hidden="true">'+wUniq(p.svg())+'</svg>';});
+  vis.forEach(p=>{strip+='<svg class="h-bg w-pan" viewBox="0 -210 '+p.w+' '+VBH+'" preserveAspectRatio="none" style="width:'+(p.w/total*100)+'%" aria-hidden="true">'+wUniq(p.svg())+'</svg>';});
   strip+='</div>';
   const ov=document.createElement('div');ov.className='w-ov pan';
   ov.innerHTML=strip+'<div class="w-walker" style="left:50%;top:80%">'+charSvg(S.character,'100%',(typeof hOwlAcc==='function'?hOwlAcc(nb):undefined),'happy')+'</div>';
   stage.appendChild(ov);
   try{if(typeof tocaApply==='function')tocaApply(ov);}catch(e){}
-  Object.assign(PAN,{on:true,side,cur,nb,total,ov,st:ov.querySelector('.w-strip'),wk:ov.querySelector('.w-walker'),
-    camA:pos[cur],camB:pos[nb],cam:pos[cur],last:performance.now(),dir:0,auto:null,fx:0,fy:0});
+  Object.assign(PAN,{on:true,side,cur,nb,total,ov,st:ov.querySelector('.w-strip'),wk:ov.querySelector('.w-walker'),camA:pos[cur],camB:pos[nb],cam:pos[cur],last:performance.now(),dir:0,auto:null,wx:null,wy:null});
   const o=$('#house .h-owl');if(o)o.style.visibility='hidden';
   panPaint();PAN.raf=requestAnimationFrame(panLoop);
   return true;
 }
 function panPaint(){PAN.st.style.transform='translateX('+(-PAN.cam/PAN.total*100)+'%)';}
-function panWalker(cx,cy){   // صاحبتها تحت إصبع جواهر
+function panWalker(cx,cy){
   const b=boxRect();if(!b)return;
   const x=Math.max(0,Math.min(1,(cx-b.left)/b.width)),y=Math.max(0,Math.min(1,(cy-b.top)/b.height));
   const vy=Math.max(580,Math.min(650,y*VBH+VBY0));
@@ -5132,31 +5472,65 @@ function panWalker(cx,cy){   // صاحبتها تحت إصبع جواهر
 function panLoop(t){
   if(!PAN.on)return;
   const dt=Math.min(.05,(t-PAN.last)/1000);PAN.last=t;
-  const toB=PAN.camB>PAN.camA?1:-1;   // اتجاه الكاميرا نحو الغرفة الجاية
-  let v=0;
-  if(PAN.auto!==null){v=(PAN.auto==='B'?toB:-toB)*PAN_SPEED*1.6;}
-  else if(PAN.dir)v=PAN.dir*toB*PAN_SPEED;
+  const toB=PAN.camB>PAN.camA?1:-1;let v=0;
+  if(PAN.auto!==null)v=(PAN.auto==='B'?toB:-toB)*PAN_SPEED*1.6;else if(PAN.dir)v=PAN.dir*toB*PAN_SPEED;
   if(v){PAN.cam+=v*dt;PAN.wk.classList.add('moving');}else PAN.wk.classList.remove('moving');
   const lo=Math.min(PAN.camA,PAN.camB),hi=Math.max(PAN.camA,PAN.camB);PAN.cam=Math.max(lo,Math.min(hi,PAN.cam));
+  if(PAN.auto==='B'&&PAN.tapWalk){   // بكبسة عالباب: هي اللي بتمشي لقدّام
+    const k=Math.abs(PAN.cam-PAN.camA)/Math.abs(PAN.camB-PAN.camA);const wx=PAN.side==='l'?(1-k)*80+k*900:(1-k)*1020+k*200;PAN.wk.style.left=(wx/1100*100)+'%';PAN.wx=wx;}
   panPaint();
   if(PAN.cam===PAN.camB&&(PAN.dir>0||PAN.auto==='B')){panCommit(PAN.nb);return;}
   if(PAN.cam===PAN.camA&&(PAN.auto==='A'||(PAN.dir<0&&PAN.auto===null))){panCommit(PAN.cur);return;}
   PAN.raf=requestAnimationFrame(panLoop);
 }
+const ROOM_HELLO={bed:'غرفتي! 💜',bath:'الحمّام! 🛁',living:'الصالون! 📺',kitchen:'المطبخ! 😋',balcony:'البلكونة! 🪴',stairsUp:'الدرج ⬇️',stairsDown:'الدرج ⬆️'};
 function panCommit(room){
   cancelAnimationFrame(PAN.raf);PAN.on=false;
   const x=Math.max(90,Math.min(1010,PAN.wx??550)),y=Math.max(580,Math.min(645,PAN.wy??640));
-  if(H.drag){H.drag=null;}
-  clearTimeout(H.edgeT);H.edgeT=null;
-  ui.owlAt=ui.owlAt||{};
-  if(room!==ui.room){ui.room=room;H.sleeping=false;H.bathing=false;H.at=null;H.slide='';
-    const HG={bed:'غرفتي! 💜',bath:'الحمّام! 🛁',living:'الصالون! 📺',kitchen:'المطبخ! 😋',balcony:'البلكونة! 🪴',street:'طلعنا عالشارع! 🚦',garden:'الحديقة! 🌳',shop:'الدكانة! 🏪',school:'المدرسة! 🏫',grandma:'بيت ستّي! 👵'};
-    if(HG[room])hSay(HG[room],'',false,1600);}
-  ui.owlAt[room]=[x,y];H.pending=false;
-  render();
+  H.drag=null;clearTimeout(H.edgeT);H.edgeT=null;ui.owlAt=ui.owlAt||{};
+  if(room!==ui.room){ui.room=room;H.sleeping=false;H.bathing=false;H.at=null;H.slide='';if(ROOM_HELLO[room])hSay(ROOM_HELLO[room],'',false,1500);}
+  ui.owlAt[room]=[x,y];H.pending=false;render();
 }
-/* المشي بالإصبع: ستايل مشي (مش محمولة) لما تكون عالأرض */
-let __walkIdle=null;
+/* الأبواب عأطراف الغرف (بتبيّن طول الوقت، وبتنكبس) */
+const EDGE_C={wall:['#FEF3C7','#A78BFA','#6D28D9'],balc:['#BAE6FD','#C084FC','#6D28D9'],exit:['#FEF3C7','#F97316','#9A3412'],front:['#FEF3C7','#A855F7','#6D28D9']};
+function edgeDoor(side,kind){
+  const c=EDGE_C[kind]||EDGE_C.wall,L=side==='l';
+  const pts=L?'0,0 64,40 64,500 0,540':'64,0 0,40 0,500 64,540';
+  const leaf=L?'64,40 30,62 30,490 64,500':'0,40 34,62 34,490 0,500';
+  return '<button class="h-hot e-door '+side+'" data-act="edgeGo" data-v="'+side+'" aria-label="باب" style="'+hbox(L?0:1046,110,54,540)+'"><svg viewBox="0 0 64 540" width="100%" height="100%" preserveAspectRatio="none"><polygon points="'+pts+'" fill="'+c[0]+'" stroke="'+c[2]+'" stroke-width="6" stroke-linejoin="round"/><polygon points="'+leaf+'" fill="'+c[1]+'" stroke="'+c[2]+'" stroke-width="4" stroke-linejoin="round"/>'+(kind==='exit'||kind==='front'?'<text x="32" y="22" text-anchor="middle" font-size="20">'+(kind==='front'?'🏠':'🚪')+'</text>':'')+'</svg></button>';
+}
+Object.keys(NBR).forEach(room=>{
+  const prev=HEXTRA[room];
+  HEXTRA[room]=function(){
+    let h=prev?prev.apply(this,arguments):'';
+    ['l','r'].forEach(sd=>{const n=NBR[room][sd];if(!n)return;
+      const kind=n==='exit'?(room==='living'?'front':'exit'):n[1];
+      if(n==='exit'&&room!=='living'&&sd==='r')return;   // باب طلعة واحد
+      h+=edgeDoor(sd,kind);});
+    return h;
+  };
+});
+function edgeTrigger(side,fromTap){
+  const room=ui.room||'bed',n=NBR[room]&&NBR[room][side];if(!n)return false;
+  if(n==='exit'){H.drag=null;clearTimeout(H.edgeT);if(typeof townExit==='function')townExit(room);return true;}
+  if(panStart(side,n[0],n[1])){if(fromTap){PAN.auto='B';PAN.tapWalk=true;PAN.wy=640;PAN.wk.style.top=((640-VBY0)/VBH*100)+'%';}else PAN.dir=1;return true;}
+  return false;
+}
+A.edgeGo=d=>{if(PAN.on||H.walking)return;PAN.tapWalk=false;edgeTrigger(d.v,true);};
+/* المشي بالإصبع */
+let __walkIdle=null,TSCROLL=null;
+function townScrollLoop(t){
+  if(!TSCROLL||!H.drag||ui.room!=='town'){TSCROLL=null;return;}
+  const dt=Math.min(.05,(t-TSCROLL.last)/1000);TSCROLL.last=t;
+  if(TSCROLL.v){
+    let c=townCam()+TSCROLL.v*dt;c=Math.max(0,Math.min(TWS-1100,c));
+    const red=(ui.light||'red')==='red',wx=c+TSCROLL.fx*1100,r0=tX(TOWN.road[0]),r1=tX(TOWN.road[1]);   // ممنوع تقطع والإشارة حمرا
+    if(red&&((TSCROLL.v>0&&wx>r0-50&&wx<r1)||(TSCROLL.v<0&&wx<r1+50&&wx>r0)))townHint(true);
+    else{townHint(false);townApplyCam(c);}
+  }
+  requestAnimationFrame(townScrollLoop);
+}
+function townHint(on){let el=$('#house .t-hint');if(on&&!el){const st=$('#house .h-stage');if(!st)return;el=document.createElement('div');el.className='t-hint';el.textContent='🔴 استني الإشارة الخضرا!';st.appendChild(el);}else if(!on&&el)el.remove();}
 document.addEventListener('pointermove',e=>{
   const d=H.drag;if(!d||d.kind!=='owl'||!d.moved)return;
   if(PAN.on){
@@ -5167,27 +5541,27 @@ document.addEventListener('pointermove',e=>{
     return;
   }
   const [,vy]=toVB(e.clientX-d.ox,e.clientY-d.oy);
-  const onFloor=vy>440;
-  d.el.classList.toggle('walkin',onFloor);d.el.classList.add('moving');
+  d.el.classList.toggle('walkin',vy>440);d.el.classList.add('moving');
   clearTimeout(__walkIdle);__walkIdle=setTimeout(()=>{if(d.el)d.el.classList.remove('moving');},160);
-  // وصلت لطرف الشاشة (الباب)؟ بتكمّل مشي للغرفة اللي جنبها
-  const hb=$('#house').getBoundingClientRect();
-  const side=e.clientX<hb.left+hb.width*.06?'l':e.clientX>hb.right-hb.width*.06?'r':'';
+  const hb=$('#house .h-stage').getBoundingClientRect();const fx=Math.max(0,Math.min(1,(e.clientX-hb.left)/hb.width));
+  if(ui.room==='town'){   // الحارة: الكاميرا بتمشي معها لما تقرّب عالطرف
+    const v=fx<.15?-(.15-fx)/.15*760:fx>.85?(fx-.85)/.15*760:0;
+    if(!TSCROLL){TSCROLL={v,fx,last:performance.now()};requestAnimationFrame(townScrollLoop);}else{TSCROLL.v=v;TSCROLL.fx=fx;}
+    return;
+  }
+  const side=fx<.06?'l':fx>.94?'r':'';
   if(!side)return;
-  const idx=HOUSE.findIndex(r=>r[0]===(ui.room||'bed'));
-  const nb=side==='l'?HOUSE[idx+1]:HOUSE[idx-1];
-  if(!nb)return;
   clearTimeout(H.edgeT);H.edgeT=null;
-  if(panStart(side,nb[0])){PAN.dir=1;panWalker(e.clientX,e.clientY);}
+  if(edgeTrigger(side,false)&&PAN.on)panWalker(e.clientX,e.clientY);
 });
-/* لما تشيل إصبعها بالنص: بتكمّل للغرفة الأقرب */
 document.addEventListener('pointerup',e=>{
+  TSCROLL=null;townHint(false);
   if(!PAN.on)return;
-  H.drag=null;   // hEnd ما يعمل إشي
+  H.drag=null;
   const done=Math.abs(PAN.cam-PAN.camA)/Math.abs(PAN.camB-PAN.camA);
   PAN.dir=0;PAN.auto=done>=.4?'B':'A';
 },true);
-document.addEventListener('pointercancel',e=>{if(!PAN.on)return;H.drag=null;PAN.dir=0;PAN.auto='A';},true);
+document.addEventListener('pointercancel',e=>{TSCROLL=null;townHint(false);if(!PAN.on)return;H.drag=null;PAN.dir=0;PAN.auto='A';},true);
 
 ;load();
 
