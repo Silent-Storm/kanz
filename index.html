@@ -4611,7 +4611,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797169010';
+const KANZ_V='1797169192';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -4977,10 +4977,11 @@ function wSide(w){   // رصيف + سما
   return s;
 }
 const W_CONN={
-  wall:{w:240,svg:()=>{   // حيط بين غرفتين فيه باب مفتوح
-    let s='<rect y="-210" width="240" height="720" fill="#DDD6FE"/><rect x="0" y="-210" width="14" height="720" fill="#C4B5FD"/><rect x="226" y="-210" width="14" height="720" fill="#C4B5FD"/>';
-    s+='<rect y="500" width="240" height="170" fill="#E2B58A"/>'+[540,590,640].map(y=>'<path d="M0 '+y+'h240" stroke="#C98F5E" stroke-width="3"/>').join('');
-    s+='<rect x="50" y="170" width="140" height="330" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="8"/><path d="M58 178l52 24v290l-52 10z" fill="#A78BFA" stroke="#6D28D9" stroke-width="5" stroke-linejoin="round"/><circle cx="98" cy="350" r="6" fill="#FDE047" stroke="#B45309" stroke-width="2"/>';
+  wall:{w:300,svg:()=>{   // حيط بين غرفتين فيه باب مفتوح والضو جاي من الغرفة التانية
+    let s='<rect y="-210" width="300" height="720" fill="#DDD6FE"/><rect x="0" y="-210" width="18" height="720" fill="#C4B5FD"/><rect x="282" y="-210" width="18" height="720" fill="#C4B5FD"/>';
+    s+='<rect y="500" width="300" height="170" fill="#E2B58A"/>'+[540,590,640].map(y=>'<path d="M0 '+y+'h300" stroke="#C98F5E" stroke-width="3"/>').join('');
+    s+='<rect x="64" y="130" width="172" height="372" rx="14" fill="#FFFBEB" stroke="#6D28D9" stroke-width="10"/><path d="M80 146h140v356H80z" fill="#FEF3C7"/><path d="M80 502l-30 120h200l-30-120z" fill="#FDE68A" opacity=".6"/>';
+    s+='<path d="M74 140l64 30v320l-64 12z" fill="#A78BFA" stroke="#6D28D9" stroke-width="6" stroke-linejoin="round"/><circle cx="124" cy="330" r="8" fill="#FDE047" stroke="#B45309" stroke-width="3"/>';
     return s;}},
   front:{w:420,svg:()=>{  // باب البيت من برّا
     let s=wSide(420);
@@ -5046,7 +5047,7 @@ function walkTo(to,done){
   const plan=wPlan(from,to);let vis=plan.seq.map(wPanel);if(plan.left)vis=vis.slice().reverse();
   const total=vis.reduce((a,p)=>a+p.w,0);
   // مكان نص غرفة البداية والنهاية على الشريط
-  let x=0;const ctr={};vis.forEach(p=>{if(p.room)ctr[p.room]=x+p.w/2;x+=p.w;});
+  let x=0;const ctr={},cc=[];vis.forEach(p=>{if(p.room)ctr[p.room]=x+p.w/2;else cc.push(x+p.w/2);x+=p.w;});
   const cFrom=ctr[from],cTo=ctr[to];
   const tx=c=>(-(c-550)/total*100);   // translateX كنسبة من عرض الشريط
   let strip='<div class="w-strip" style="width:'+(total/1100*100)+'%">';
@@ -5057,12 +5058,20 @@ function walkTo(to,done){
   ov.innerHTML=strip+'<div class="w-walker" style="'+hp(fxy[0],fxy[1])+'">'+charSvg(S.character,'100%',(typeof hOwlAcc==='function'?hOwlAcc(to):undefined),'happy')+'</div><div class="w-hint">اكبسي لتركضي 🏃‍♀️</div>';
   stage.appendChild(ov);
   try{if(typeof tocaApply==='function')tocaApply(ov);}catch(e){}
-  const dist=Math.abs(cTo-cFrom),dur=Math.max(1300,Math.min(3800,dist*0.95));
+  // خط الكاميرا: بتوقف شوي عند كل باب (عشان تبيّن إنها قطعت من الباب)
+  const doors=cc.filter(c=>(c-cFrom)*(cTo-c)>0).sort((p,q)=>plan.left?q-p:p-q);
+  const pts=[cFrom].concat(doors,[cTo]);let segT=[],tot=0;const SPEED=1.15,HOLD=420,T0=320,T1=420;
+  for(let i=1;i<pts.length;i++)segT.push(Math.abs(pts[i]-pts[i-1])/SPEED);
+  let travel=segT.reduce((a,b)=>a+b,0);const maxTravel=4200-T0-T1-HOLD*doors.length;if(travel>maxTravel){const k=maxTravel/travel;segT=segT.map(t=>t*k);travel=maxTravel;}
+  const dur=T0+travel+HOLD*doors.length+T1;
+  const kf=[{transform:'translateX('+tx(cFrom)+'%)',offset:0},{transform:'translateX('+tx(cFrom)+'%)',offset:T0/dur}];let t=T0;
+  for(let i=1;i<pts.length;i++){t+=segT[i-1];kf.push({transform:'translateX('+tx(pts[i])+'%)',offset:Math.min(1,t/dur)});if(i<pts.length-1){t+=HOLD;kf.push({transform:'translateX('+tx(pts[i])+'%)',offset:Math.min(1,t/dur)});}}
+  kf.push({transform:'translateX('+tx(cTo)+'%)',offset:1});
   const st=ov.querySelector('.w-strip'),wk=ov.querySelector('.w-walker');
   const pct=(a,b)=>({left:(a/VBX*100)+'%',top:((b-VBY0)/VBH*100)+'%'});
-  const a1=st.animate([{transform:'translateX('+tx(cFrom)+'%)'},{transform:'translateX('+tx(cFrom)+'%)',offset:.12},{transform:'translateX('+tx(cTo)+'%)',offset:.88},{transform:'translateX('+tx(cTo)+'%)'}],{duration:dur,easing:'linear',fill:'forwards'});
+  const a1=st.animate(kf,{duration:dur,easing:'linear',fill:'forwards'});
   const mid=[550,Math.max(fxy[1],600)];
-  const a2=wk.animate([pct(fxy[0],fxy[1]),Object.assign(pct(mid[0],mid[1]),{offset:.14}),Object.assign(pct(mid[0],mid[1]),{offset:.86}),pct(txy[0],txy[1])],{duration:dur,easing:'ease-in-out',fill:'forwards'});
+  const a2=wk.animate([pct(fxy[0],fxy[1]),Object.assign(pct(mid[0],mid[1]),{offset:T0/dur}),Object.assign(pct(mid[0],mid[1]),{offset:(dur-T1)/dur}),pct(txy[0],txy[1])],{duration:dur,easing:'linear',fill:'forwards'});
   wk.classList.add(plan.left?'go-l':'go-r');
   let fast=false;ov.addEventListener('pointerdown',e=>{e.stopPropagation();if(fast)return;fast=true;a1.playbackRate=2.4;a2.playbackRate=2.4;wk.classList.add('run');const h=ov.querySelector('.w-hint');if(h)h.remove();});
   H.walking=true;
