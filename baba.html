@@ -903,6 +903,14 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 .hop-next{animation:hopGlow 1.1s ease-in-out infinite}
 @keyframes hopGlow{50%{fill-opacity:.35}}
 @media (prefers-reduced-motion:reduce){.hop-next{animation:none}}
+/* v24: مهام جاهزة */
+.pre-box{background:#F5F3FF;border-radius:16px;padding:10px}
+.pre-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.pre-b{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border-radius:14px;padding:8px 4px;font-size:13px;font-weight:700;line-height:1.25;text-align:center;box-shadow:0 2px 0 #DDD6FE}
+.pre-b small{font-size:11px;color:var(--grey-d);font-weight:600}
+.pre-b.got{opacity:.55}
+.pre-b:active{transform:scale(.96)}
+.pre-hard{margin:10px 2px 0;font-weight:700;color:#7C3AED}
 
 </style>
 </head>
@@ -4560,7 +4568,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797163846';
+const KANZ_V='1797164418';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -4721,6 +4729,57 @@ A.hGranny=()=>{const L=grannyLines();const g=L[Math.floor(Math.random()*L.length
 
 /* تشخيص: كل خطأ بينعلّم بنسخة التطبيق، ولوحة بابا بتعرض بس أخطاء النسخة الحالية */
 (function(){const __dg=diagErr;diagErr=function(e,w){__dg(e,w);try{DIAG.v=KANZ_V;}catch(x){}};})();
+/* =================== v24: مهام جاهزة بشاشة "إضافة مهمة" + تعبئة الاسم تلقائياً =================== */
+// [رسمة, الاسم, جواهر, مجموعة, أصعب (لما تكبر شوي)]
+const PRESETS=[
+  ['bed','ترتيب السرير',10,'am'],['face','غسل الوجه',5,'am'],['teeth','تنظيف الأسنان',5,'am'],['hair','تمشيط الشعر',5,'am'],['uniform','لبس المدرسة لحالي',10,'am'],['breakfast','أكل الفطور',10,'am'],
+  ['backpack','تجهيز الشنطة',10,'sc'],['book','حل الوظيفة',15,'sc'],['homework','ورقة العمل',10,'sc'],['notebook','كتابة ٣ أسطر',10,'sc'],['letters','تدريب على الحروف',10,'sc'],['numbers','تدريب على الأرقام',10,'sc'],['story','قراءة قصة',10,'sc'],['memorize','حفظ نشيد',15,'sc'],['drawing','رسم وتلوين',5,'sc'],
+  ['toys','ترتيب الألعاب',10,'hm'],['shoes','ترتيب الأحذية',5,'hm'],['table','المساعدة بتحضير السفرة',10,'hm'],['plants','سقاية الزرع',5,'hm'],
+  ['shelf','ترتيب الرف',10,'hm',1],['trash','رمي الزبالة',10,'hm',1],['pet','إطعام الحيوان',10,'hm',1],['laundry','طوي الغسيل',15,'hm',1],['broom','كنس الغرفة',15,'hm',1],['wardrobe','ترتيب الخزانة',20,'hm',1],['dishes','جلي الصحون',20,'hm',1],
+  ['hands','غسل الإيدين قبل الأكل',5,'cl'],['bath','الدوش',10,'cl'],['towel','التنشيف بالمنشفة لحالي',5,'cl'],['sport','رياضة ١٥ دقيقة',10,'cl'],['nails','قص الأظافر لحالي',5,'cl',1],
+  ['fruit','أكل فاكهة',5,'fd'],['veggies','أكل خضرة',10,'fd'],['water','شرب ٤ كاسات مي',5,'fd'],['milk','شرب كاسة حليب',5,'fd'],['cleanplate','تخليص الصحن',10,'fd'],
+  ['manners','شكراً ومن فضلك',5,'mn'],['share','مشاركة الألعاب',10,'mn'],['sorry','الاعتذار لما أغلط',10,'mn'],['calm','الهدوء بدون صراخ',10,'mn'],['friends','مساعدة صاحبتي',10,'mn'],['helpmom','مساعدة ماما',10,'mn'],['helpdad','مساعدة بابا',10,'mn'],['grandma','زيارة أو مكالمة ستّي',10,'mn'],['prayer','الصلاة',10,'mn'],['quran','قراءة سورة',15,'mn'],
+  ['pajamas','لبس البيجامة',5,'pm'],['sleep','النوم بوقته',10,'pm']
+].filter(p=>LIB[p[0]]);
+const PGROUPS=[['am','🌅 الصبح'],['sc','🎒 المدرسة'],['hm','🧹 البيت'],['cl','🛁 نظافة ورياضة'],['fd','🍎 أكل'],['mn','💜 أخلاق'],['pm','🌙 المسا']];
+function presetTitle(k){const p=PRESETS.find(x=>x[0]===k);return p?p[1]:(LIB[k]?LIB[k].n:'');}
+
+function presetsHTML(){
+  const g=ui.pgroup||'am',have=t=>S.tasks.some(x=>(x.title||'').trim()===t);
+  const list=PRESETS.filter(p=>p[3]===g),easy=list.filter(p=>!p[4]),hard=list.filter(p=>p[4]);
+  const btn=p=>{const got=have(p[1]);return '<button type="button" class="pre-b'+(got?' got':'')+'" data-act="mPreset" data-v="'+p[0]+'">'+sized(LIB[p[0]].svg,40)+'<span>'+esc(p[1])+'</span><small>'+(got?'✓ عندها':'💎 '+p[2])+'</small></button>';};
+  let h='<div class="field pre-box"><label>📋 مهام جاهزة لصف أول <span class="small" style="font-weight:500">(اكبس وحدة بتتعبّى لحالها)</span></label>';
+  h+='<div class="lib-tabs">'+PGROUPS.map(x=>'<button type="button" class="'+(g===x[0]?'on':'')+'" data-act="mPGroup" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+  h+='<div class="pre-grid">'+easy.map(btn).join('')+'</div>';
+  if(hard.length)h+='<p class="small pre-hard">لما تكبر شوي 🌱</p><div class="pre-grid">'+hard.map(btn).join('')+'</div>';
+  return h+'</div>';
+}
+
+const __drawItem24=drawItemModal;
+drawItemModal=function(){
+  __drawItem24.apply(this,arguments);
+  const m=modalState;if(!m)return;
+  if(m.kind==='task'&&!m.id){const row=$('.modal .row');if(row)row.insertAdjacentHTML('afterend',presetsHTML());}
+  const inp=$('#mt');if(inp)inp.addEventListener('input',()=>{m.autoTitle=false;});
+};
+
+const __mIcon24=A.mIcon;
+A.mIcon=d=>{
+  const m=modalState;syncTitle();const empty=!(m.title||'').trim();
+  if(empty||m.autoTitle){m.title=m.kind==='task'?presetTitle(d.v):(LIB[d.v]?LIB[d.v].n:'');m.autoTitle=true;const i=$('#mt');if(i)i.value=m.title;}
+  __mIcon24(d);
+};
+A.mPreset=d=>{
+  const p=PRESETS.find(x=>x[0]===d.v);if(!p)return;const m=modalState;
+  m.title=p[1];m.icon=p[0];m.cat=LIB[p[0]].c;m.points=p[2];m.img='';m.manual=true;m.autoTitle=true;
+  drawItemModal();const md=$('.modal');if(md)md.scrollTo({top:0,behavior:'smooth'});chime('tap');
+};
+A.mPGroup=d=>{syncTitle();ui.pgroup=d.v;drawItemModal();};
+A.mSave=()=>{
+  syncTitle();const m=modalState;
+  if(m&&!(m.title||'').trim()&&!m.img&&m.icon&&LIB[m.icon]){m.title=m.kind==='task'?presetTitle(m.icon):LIB[m.icon].n;const i=$('#mt');if(i)i.value=m.title;}
+  saveItem();
+};
 
 ;load();
 
