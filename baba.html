@@ -943,6 +943,17 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 .cat-blink{transform-box:fill-box;transform-origin:50% 50%;animation:catBlink 4.5s infinite}
 @keyframes catBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @media (prefers-reduced-motion:reduce){.h-cat2 *{animation:none!important}}
+/* v26: المشي بين الأماكن */
+.w-ov{position:absolute;inset:0;overflow:hidden;z-index:8;touch-action:none;cursor:pointer}
+.w-strip{position:absolute;top:0;left:0;height:100%;display:flex;direction:ltr;will-change:transform}
+.w-strip>.w-pan{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;flex:none;height:100%!important;display:block;max-width:none!important}
+.w-walker{position:absolute;width:20%;transform:translate(-50%,-100%);z-index:2;filter:drop-shadow(0 8px 8px rgba(0,0,0,.12))}
+.w-walker>svg{animation:wStep .42s ease-in-out infinite;transform-origin:50% 100%}
+.w-walker.run>svg{animation-duration:.24s}
+@keyframes wStep{0%,100%{transform:translateY(0) rotate(-3deg)}25%{transform:translateY(-6%) rotate(0)}50%{transform:translateY(0) rotate(3deg)}75%{transform:translateY(-6%) rotate(0)}}
+.w-hint{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:20px;padding:6px 16px;font-weight:800;font-size:clamp(13px,1.8vw,18px);color:#4C1D95;box-shadow:0 3px 0 rgba(0,0,0,.08);z-index:3;animation:wHint 1.2s ease-in-out infinite}
+@keyframes wHint{50%{transform:translateX(-50%) scale(1.06)}}
+@media (max-width:599px) and (orientation:portrait){.w-walker{width:26%}}
 
 </style>
 </head>
@@ -4600,7 +4611,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797167686';
+const KANZ_V='1797169010';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -4954,6 +4965,125 @@ HDROP.grandma=function(x,y){
   }
   return __hdGrandma25?__hdGrandma25.apply(this,arguments):false;
 };
+/* =================== v26: المشي بين الأماكن — العالم متّصل والكاميرا بتلحقها =================== */
+const W_HOME={bed:1,bath:1,living:1,kitchen:1,balcony:1};
+function wBld(r){return r==='shop'||r==='grandma'||(r==='school'&&!(typeof schoolOff==='function'&&schoolOff()));}
+const W_SKY='<defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#E0F2FE"/></linearGradient></defs>';
+function wSide(w){   // رصيف + سما
+  let s=W_SKY+'<rect y="-210" width="'+w+'" height="760" fill="url(#wsky)"/>';
+  s+='<rect y="300" width="'+w+'" height="236" fill="#BBF7D0"/><rect y="530" width="'+w+'" height="140" fill="#E7E5E4"/><rect y="526" width="'+w+'" height="10" fill="#A8A29E"/>';
+  for(let x=0;x<w;x+=80)s+='<path d="M'+x+' 540v130" stroke="#D6D3D1" stroke-width="3"/>';
+  s+='<path d="M0 600h'+w+'" stroke="#D6D3D1" stroke-width="3"/>';
+  return s;
+}
+const W_CONN={
+  wall:{w:240,svg:()=>{   // حيط بين غرفتين فيه باب مفتوح
+    let s='<rect y="-210" width="240" height="720" fill="#DDD6FE"/><rect x="0" y="-210" width="14" height="720" fill="#C4B5FD"/><rect x="226" y="-210" width="14" height="720" fill="#C4B5FD"/>';
+    s+='<rect y="500" width="240" height="170" fill="#E2B58A"/>'+[540,590,640].map(y=>'<path d="M0 '+y+'h240" stroke="#C98F5E" stroke-width="3"/>').join('');
+    s+='<rect x="50" y="170" width="140" height="330" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="8"/><path d="M58 178l52 24v290l-52 10z" fill="#A78BFA" stroke="#6D28D9" stroke-width="5" stroke-linejoin="round"/><circle cx="98" cy="350" r="6" fill="#FDE047" stroke="#B45309" stroke-width="2"/>';
+    return s;}},
+  front:{w:420,svg:()=>{  // باب البيت من برّا
+    let s=wSide(420);
+    s+='<path d="M0 20h250l-20-70H0z" fill="#EC4899" stroke="#9D174D" stroke-width="5" stroke-linejoin="round"/><rect x="0" y="20" width="236" height="510" fill="#FBCFE8" stroke="#9D174D" stroke-width="5"/>';
+    s+='<rect x="76" y="250" width="120" height="280" rx="50" fill="#4C1D95"/><path d="M80 262l40 14v254H80z" fill="#A855F7" stroke="#6D28D9" stroke-width="4" stroke-linejoin="round"/>';
+    s+='<rect x="66" y="520" width="140" height="16" rx="6" fill="#FDE68A" stroke="#B45309" stroke-width="3"/><path d="M136 150c-10-12-30-2-20 12l20 14 20-14c10-14-10-24-20-12z" fill="#fff"/>';
+    s+='<g><rect x="330" y="330" width="18" height="200" rx="6" fill="#A15A2E"/><circle cx="339" cy="300" r="62" fill="#22C55E" stroke="#15803D" stroke-width="4"/></g>';
+    return s;}},
+  road:{w:380,svg:()=>{ // مقطع شارع بين مكانين برّا
+    let s=wSide(380);
+    s+='<rect x="20" y="120" width="120" height="180" fill="#C4B5FD" opacity=".7"/><rect x="150" y="160" width="100" height="140" fill="#FBCFE8" opacity=".7"/><rect x="260" y="100" width="110" height="200" fill="#A5F3FC" opacity=".7"/>';
+    s+='<g><rect x="186" y="250" width="10" height="280" rx="4" fill="#475569"/><path d="M191 252q0-30 30-30h14" stroke="#475569" stroke-width="8" fill="none"/><ellipse cx="240" cy="226" rx="16" ry="9" fill="#FDE047" stroke="#475569" stroke-width="4"/></g>';
+    s+='<g><rect x="56" y="370" width="16" height="160" rx="6" fill="#A15A2E"/><circle cx="64" cy="340" r="50" fill="#4ADE80" stroke="#15803D" stroke-width="4"/></g>';
+    s+='<g><rect x="300" y="440" width="44" height="90" rx="8" fill="#22C55E" stroke="#15803D" stroke-width="4"/><circle cx="322" cy="430" r="26" fill="#86EFAC" stroke="#15803D" stroke-width="4"/></g>';
+    return s;}},
+};
+function wFacade(r){   // واجهة مبنى مع باب مفتوح (الدكانة، المدرسة، بيت ستّي)
+  const c={shop:['#FDE68A','#B45309'],school:['#FDE68A','#B45309'],grandma:['#FFE4E6','#BE123C']}[r]||['#E0E7FF','#4338CA'];
+  let s=wSide(400);
+  s+='<rect x="60" y="0" width="340" height="530" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="5"/>';
+  if(r==='shop')s+=[0,1,2,3,4].map(i=>'<path d="M'+(60+i*68)+' 0h68v40q-34 22-68 0z" fill="'+(i%2?'#fff':'#EF4444')+'" stroke="#991B1B" stroke-width="3"/>').join('');
+  if(r==='school')s+='<rect x="46" y="-24" width="368" height="30" rx="8" fill="#F97316" stroke="#C2410C" stroke-width="4"/><rect x="150" y="60" width="160" height="44" rx="10" fill="#fff" stroke="#B45309" stroke-width="4"/><text x="230" y="92" text-anchor="middle" font-size="27" font-weight="800" fill="#9A3412" font-family="sans-serif">مدرستي</text>';
+  if(r==='grandma')s+='<path d="M40 6l190-110 190 110z" fill="#FB7185" stroke="#BE123C" stroke-width="5" stroke-linejoin="round"/>'+[110,140,320,350].map((x,i)=>'<circle cx="'+x+'" cy="520" r="12" fill="'+['#F472B6','#FDE047','#A78BFA','#F472B6'][i]+'" stroke="#9D174D" stroke-width="3"/>').join('');
+  s+='<rect x="170" y="250" width="120" height="280" rx="16" fill="#4C1D95"/><path d="M174 258l40 16v256h-40z" fill="'+(r==='grandma'?'#7C3AED':'#B45309')+'" stroke="'+c[1]+'" stroke-width="4" stroke-linejoin="round"/>';
+  s+='<rect x="90" y="180" width="60" height="56" rx="6" fill="#E0F2FE" stroke="'+c[1]+'" stroke-width="4"/><rect x="310" y="180" width="60" height="56" rx="6" fill="#E0F2FE" stroke="'+c[1]+'" stroke-width="4"/>';
+  return {w:400,svg:()=>s};
+}
+function wConnectors(a,b){
+  if(W_HOME[a]&&W_HOME[b])return ['wall'];
+  const out=[];
+  if(W_HOME[a])out.push('front');
+  if(wBld(a))out.push('fac:'+a);
+  if(!W_HOME[a]&&!W_HOME[b]&&!wBld(a)&&!wBld(b))out.push('road');
+  else if(!W_HOME[a]&&!W_HOME[b])out.push('road');
+  if(wBld(b))out.push('fac:'+b);
+  if(W_HOME[b])out.push('front');
+  return out;
+}
+let W_UID=0;
+function wUniq(svg){   // كل لوحة إلها ids خاصة (عشان النقوش والتدرّجات ما تتلخبط بين الغرف)
+  const n='_w'+(++W_UID);
+  return svg.replace(/id="([^"]+)"/g,(m,i)=>'id="'+i+n+'"').replace(/url\(#([^)]+)\)/g,(m,i)=>'url(#'+i+n+')').replace(/href="#([^"]+)"/g,(m,i)=>'href="#'+i+n+'"');
+}
+function wPanel(kind){
+  if(W_CONN[kind])return W_CONN[kind];
+  if(HROOM[kind])return {w:1100,svg:()=>HROOM[kind](),room:kind};
+  if(kind.startsWith('fac:'))return wFacade(kind.slice(4));
+  return W_CONN[kind];
+}
+function wPlan(from,to){
+  const i0=HOUSE.findIndex(r=>r[0]===from),i1=HOUSE.findIndex(r=>r[0]===to);
+  const step=i1>i0?1:-1;let mids=[];
+  for(let i=i0+step;i!==i1;i+=step)mids.push(HOUSE[i][0]);
+  if(mids.length>3){const k=mids.length;mids=[mids[Math.floor(k*.2)],mids[Math.floor(k*.5)],mids[Math.floor(k*.8)]].filter((v,j,a)=>a.indexOf(v)===j);}
+  const stops=[from].concat(mids,[to]);let seq=[];
+  stops.forEach((r,j)=>{seq.push(r);if(j<stops.length-1)seq=seq.concat(wConnectors(r,stops[j+1]));});
+  return {seq,left:i1>i0};   // left: الكاميرا بتمشي لليسار (نفس اتجاه القائمة)
+}
+function wOwlXY(room){return (H.at&&H.at.room===room?H.at.xy:((ui.owlAt&&ui.owlAt[room])||OWL_HOME[room]))||[560,640];}
+function walkTo(to,done){
+  const from=ui.room||'bed',stage=$('#house .h-stage');
+  if(!stage||!HROOM[from]||!HROOM[to]){done();return;}
+  const plan=wPlan(from,to);let vis=plan.seq.map(wPanel);if(plan.left)vis=vis.slice().reverse();
+  const total=vis.reduce((a,p)=>a+p.w,0);
+  // مكان نص غرفة البداية والنهاية على الشريط
+  let x=0;const ctr={};vis.forEach(p=>{if(p.room)ctr[p.room]=x+p.w/2;x+=p.w;});
+  const cFrom=ctr[from],cTo=ctr[to];
+  const tx=c=>(-(c-550)/total*100);   // translateX كنسبة من عرض الشريط
+  let strip='<div class="w-strip" style="width:'+(total/1100*100)+'%">';
+  vis.forEach(p=>{strip+='<svg class="h-bg w-pan" viewBox="0 -210 '+p.w+' '+VBH+'" preserveAspectRatio="none" style="width:'+(p.w/total*100)+'%" aria-hidden="true">'+wUniq(p.svg())+'</svg>';});
+  strip+='</div>';
+  const fxy=wOwlXY(from),txy=OWL_HOME[to]||[560,640];
+  const ov=document.createElement('div');ov.className='w-ov';
+  ov.innerHTML=strip+'<div class="w-walker" style="'+hp(fxy[0],fxy[1])+'">'+charSvg(S.character,'100%',(typeof hOwlAcc==='function'?hOwlAcc(to):undefined),'happy')+'</div><div class="w-hint">اكبسي لتركضي 🏃‍♀️</div>';
+  stage.appendChild(ov);
+  try{if(typeof tocaApply==='function')tocaApply(ov);}catch(e){}
+  const dist=Math.abs(cTo-cFrom),dur=Math.max(1300,Math.min(3800,dist*0.95));
+  const st=ov.querySelector('.w-strip'),wk=ov.querySelector('.w-walker');
+  const pct=(a,b)=>({left:(a/VBX*100)+'%',top:((b-VBY0)/VBH*100)+'%'});
+  const a1=st.animate([{transform:'translateX('+tx(cFrom)+'%)'},{transform:'translateX('+tx(cFrom)+'%)',offset:.12},{transform:'translateX('+tx(cTo)+'%)',offset:.88},{transform:'translateX('+tx(cTo)+'%)'}],{duration:dur,easing:'linear',fill:'forwards'});
+  const mid=[550,Math.max(fxy[1],600)];
+  const a2=wk.animate([pct(fxy[0],fxy[1]),Object.assign(pct(mid[0],mid[1]),{offset:.14}),Object.assign(pct(mid[0],mid[1]),{offset:.86}),pct(txy[0],txy[1])],{duration:dur,easing:'ease-in-out',fill:'forwards'});
+  wk.classList.add(plan.left?'go-l':'go-r');
+  let fast=false;ov.addEventListener('pointerdown',e=>{e.stopPropagation();if(fast)return;fast=true;a1.playbackRate=2.4;a2.playbackRate=2.4;wk.classList.add('run');const h=ov.querySelector('.w-hint');if(h)h.remove();});
+  H.walking=true;
+  a1.onfinish=()=>{H.walking=false;done();};
+}
+const __hRoom26=A.hRoom;
+A.hRoom=d=>{
+  if(H.walking||d.v===ui.room)return;
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||ui.view!=='pet'||!$('#house .h-stage')){__hRoom26(d);return;}
+  chime('tap');H.bub=null;
+  walkTo(d.v,()=>{
+    ui.room=d.v;ui.owlAt=ui.owlAt||{};ui.owlAt[d.v]=(OWL_HOME[d.v]||[560,640]).slice();H.sleeping=false;H.bathing=false;H.at=null;H.slide='';
+    const HG=Object.assign({bed:'غرفتي! 💜',bath:'الحمّام! 🛁',living:'الصالون! 📺',kitchen:'المطبخ! 😋',balcony:'البلكونة! 🪴',street:'طلعنا عالشارع! 🚦',garden:'الحديقة! 🌳'},window.HGO||{});
+    if(HG[d.v])hSay(HG[d.v],'',false,1800);
+    render();
+  });
+};
+/* ما في إعادة رسم وهي ماشية (كانت توقف المشوار بالنص) */
+const __render26=render;
+render=function(){if(H.walking){H.wPending=true;return;}return __render26.apply(this,arguments);};
 
 ;load();
 
