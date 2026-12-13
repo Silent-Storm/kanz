@@ -1201,7 +1201,7 @@ function newFamilyCode(){
 const SYNC_TXT={off:'الأجهزة مش مربوطة',loading:'عم يتصل…',online:'مربوط ومتزامن',offline:'بدون إنترنت، رح يتزامن لما يرجع',nosdk:'ما قدر يحمّل أداة المزامنة، تأكد من الإنترنت',error:'صار خطأ بالاتصال'};
 const SYNC_COL={off:'#A99BC6',loading:'#F59E0B',online:'#10B981',offline:'#F59E0B',nosdk:'#EF4444',error:'#EF4444'};
 function updateSyncBadges(){document.querySelectorAll('[data-sync]').forEach(el=>{el.innerHTML=syncBadge();});}
-function syncBadge(){const st=Sync.code?Sync.status:'off';let dg='';try{if(MODE==='parent'&&S&&S.diag&&Date.now()-S.diag.t<2*864e5)dg='<br><small style="color:#FCA5A5">⚠️ جهاز جواهر: '+esc(S.diag.w+' · '+S.diag.m+' · '+(S.diag.s||'').slice(0,90)+' · '+(S.diag.ua||''))+'</small>';}catch(e){}return '<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+SYNC_COL[st]+';margin-inline-end:6px"></i>'+SYNC_TXT[st]+dg;}
+function syncBadge(){const st=Sync.code?Sync.status:'off';let dg='';try{if(MODE==='parent'&&S&&S.diag&&S.diag.v===KANZ_V&&Date.now()-S.diag.t<2*864e5)dg='<br><small style="color:#FCA5A5">⚠️ جهاز جواهر: '+esc(S.diag.w+' · '+S.diag.m+' · '+(S.diag.s||'').slice(0,90)+' · '+(S.diag.ua||''))+'</small>';}catch(e){}return '<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+SYNC_COL[st]+';margin-inline-end:6px"></i>'+SYNC_TXT[st]+dg;}
 window.addEventListener('online',()=>{if(Sync.code&&!Sync.ref)Sync.start();else Sync.probe();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>Sync.probe(),800);});
 window.addEventListener('pageshow',ev=>{if(ev.persisted)setTimeout(()=>Sync.probe(),800);});
@@ -2839,7 +2839,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',()=>{if(S)saveLocal();});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 Sync.init();
-load();
+/* load() بيتنادى بآخر السكربت (build.py) بعد ما كل الملفات تتعرّف */
 
 /* =================== لوحة الشرف (school achievements) =================== */
 function starPts(cx,cy,R,r){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;p+=(i?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1);}return p+'z';}
@@ -4560,7 +4560,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797067749';
+const KANZ_V='1797163846';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -4718,6 +4718,11 @@ function grannyLines(){
   return base.concat(ex);
 }
 A.hGranny=()=>{const L=grannyLines();const g=L[Math.floor(Math.random()*L.length)];hSay(g[0],g[1],true,5000);const gr=$('#house .h-granny');if(gr){gr.classList.remove('wave');void gr.getBoundingClientRect();gr.classList.add('wave');}render();};
+
+/* تشخيص: كل خطأ بينعلّم بنسخة التطبيق، ولوحة بابا بتعرض بس أخطاء النسخة الحالية */
+(function(){const __dg=diagErr;diagErr=function(e,w){__dg(e,w);try{DIAG.v=KANZ_V;}catch(x){}};})();
+
+;load();
 
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
