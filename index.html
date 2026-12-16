@@ -1146,6 +1146,14 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 @media (max-width:370px){.xo-score{margin-top:48px}}
 .xo-cell.full svg{animation:none}.xo-cell.new svg{animation:pop .3s}
 .xo-h.my{animation:none}
+.xo-rot{display:none}
+@media (orientation:landscape) and (max-height:560px){
+.xo-bg .xo-card{display:none}
+.xo-rot{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;border-radius:28px;padding:26px 34px;border:4px solid #C084FC;text-align:center;color:#4C1D95}
+.xo-rot b{font-family:var(--head);font-size:24px}.xo-rot span{color:#6B7280}
+.xo-rot-ph{font-size:56px;animation:xoRot 1.8s ease-in-out infinite}
+@keyframes xoRot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+}
 
 </style>
 </head>
@@ -4803,7 +4811,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797443070';
+const KANZ_V='1797444021';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -5949,7 +5957,7 @@ function xoPaint(){
   const show=x&&(ui.xoOpen||invite);
   if(!show){if(el)el.remove();if(!x)ui.xoOpen=false;return;}
   if(!el){el=document.createElement('div');el.id='xo';el.className='xo-bg';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
-  let h='<div class="xo-card">';
+  let h='<div class="xo-rot"><div class="xo-rot-ph">📱</div><b>لفّ التلفون بالطول</b><span>لعبة <bdi>X O</bdi> بتشتغل بس بالطول</span></div><div class="xo-card">';
   if(invite&&!ui.xoOpen){
     h+='<div class="xo-big">🎮</div><h2 class="xo-h">'+(me==='c'?'بابا بدّو يلعب معك <bdi>X O</bdi>!':xoName('c')+' بدها تلعب معك <bdi>X O</bdi>!')+'</h2>'+
        '<button class="btn btn-gold btn-block xo-btn" data-act="xoAccept">يلّا نلعب! 🎉</button><button class="btn btn-block" data-act="xoNo">بعدين</button>';
