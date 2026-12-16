@@ -4618,7 +4618,7 @@ let s='<svg viewBox="0 0 1180 820" width="1180" height="820" class="fz-desk" pre
   s+='<g transform="translate(1048 656) rotate(-3) scale(.85)"><rect x="0" y="-6" width="62" height="12" fill="#FBBF24" stroke="#B45309" stroke-width="2"/><path d="M0 -6L-16 0 0 6z" fill="#FDE6C4" stroke="#B45309" stroke-width="2"/><path d="M-11 -2L-16 0-11 2z" fill="#334155"/><rect x="62" y="-6" width="8" height="12" fill="#94A3B8" stroke="#64748B" stroke-width="2"/><rect x="70" y="-6" width="12" height="12" rx="3" fill="#F9A8D4" stroke="#BE185D" stroke-width="2"/><path d="M4 -2h54" stroke="#FDE68A" stroke-width="2"/></g>';
   return s+'</svg>';}
 /* الحالة */
-function fzTasks(){return S.tasks.filter(t=>t.active&&isToday(t));}
+function fzTasks(){return S.tasks.filter(t=>t.active&&isToday(t)&&!(t.type==='once'&&taskStatus(S,t)==='done'&&!(S.log[t.id]&&S.log[t.id].date===dkey())));}
 function fzLeft(){return fzTasks().filter(t=>taskStatus(S,t)==='open').length;}
 function fzOn(){const f=S&&S.focus;if(!f||!f.on)return false;if(f.mode==='time'&&Date.now()>=f.until)return false;if(f.mode==='tasks'&&fzLeft()===0)return false;return true;}
 function fzLine(){
@@ -4801,7 +4801,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797432106';
+const KANZ_V='1797432186';
 (function(){
   let busy=false,last=0;
   function check(){
