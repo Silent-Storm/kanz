@@ -1139,6 +1139,11 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 .xo-cell.full{background:#FAF5FF}
 @media (max-width:440px){.xo-score{gap:5px}.xo-pl{padding:5px 8px;gap:4px}.xo-pl b{font-size:12px}.xo-pl svg{width:18px;height:18px}.xo-h{font-size:22px}}
 .xo-h,.xo-sub{direction:rtl;unicode-bidi:plaintext}
+/* xo fix: fixed cell size (Safari grew the cells) */
+.xo-board{--xs:min(104px,calc((100vw - 110px)/3));display:grid;grid-template-columns:repeat(3,var(--xs));grid-auto-rows:var(--xs);justify-content:center;width:auto}
+.xo-cell{position:relative;width:var(--xs);height:var(--xs);min-width:0;min-height:0;aspect-ratio:auto;padding:0;overflow:hidden}
+.xo-cell svg{position:absolute;left:14%;top:14%;width:72%;height:72%}
+@media (max-width:370px){.xo-score{margin-top:48px}}
 
 </style>
 </head>
@@ -4796,7 +4801,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797428098';
+const KANZ_V='1797431843';
 (function(){
   let busy=false,last=0;
   function check(){
