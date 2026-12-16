@@ -1144,6 +1144,8 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 .xo-cell{position:relative;width:var(--xs);height:var(--xs);min-width:0;min-height:0;aspect-ratio:auto;padding:0;overflow:hidden}
 .xo-cell svg{position:absolute;left:14%;top:14%;width:72%;height:72%}
 @media (max-width:370px){.xo-score{margin-top:48px}}
+.xo-cell.full svg{animation:none}.xo-cell.new svg{animation:pop .3s}
+.xo-h.my{animation:none}
 
 </style>
 </head>
@@ -4801,7 +4803,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797432186';
+const KANZ_V='1797443070';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -5965,12 +5967,13 @@ function xoPaint(){
     h+='<div class="xo-score"><span class="xo-pl c">'+XO_SYM.c+'<b>'+xoName('c')+'</b><i>'+x.sc.c+'</i></span><span class="xo-pl d">🤝<i>'+x.sc.d+'</i></span><span class="xo-pl p">'+XO_SYM.p+'<b>بابا</b><i>'+x.sc.p+'</i></span></div>';
     h+='<h2 class="xo-h'+(mine?' my':'')+'">'+head+'</h2><div class="xo-board'+(mine?' live':'')+'">';
     for(let i=0;i<9;i++){const v=x.b[i];const win=x.ln&&x.ln.indexOf(String(i))>=0;
-      h+='<button class="xo-cell'+(win?' win':'')+(v!=='-'?' full':'')+'" '+(v==='-'&&mine?'data-act="xoMove" data-v="'+i+'"':'disabled')+' aria-label="خانة '+(i+1)+'">'+(v!=='-'?XO_SYM[v]:'')+'</button>';}
+      const nw=v!=='-'&&el._b&&el._b[i]==='-';
+      h+='<button class="xo-cell'+(win?' win':'')+(v!=='-'?' full':'')+(nw?' new':'')+'" '+(v==='-'&&mine?'data-act="xoMove" data-v="'+i+'"':'disabled')+' aria-label="خانة '+(i+1)+'">'+(v!=='-'?XO_SYM[v]:'')+'</button>';}
     h+='</div>';
     if(x.st==='end')h+='<button class="btn btn-gold btn-block xo-btn" data-act="xoAgain">كمان مرّة! 🔁</button>';
     if(x.st==='end'&&x.w===me&&me==='c'&&xoSeen!==x.at+'w')h+='<div class="xo-conf">'+confettiHTML(40)+'</div>';
   }
-  el.innerHTML=h+'</div>';
+  h+='</div>';if(el._h!==h){el.innerHTML=h;el._h=h;el._b=x&&x.b;}
   if(x&&x.st==='end'&&xoSeen!==x.at+'e'){xoSeen=x.at+'e';
     if(MODE==='child'){if(x.w==='c'){chime('end');speak('ربحتِ! برافو');const g=earnCoins('xo',3);if(g)setTimeout(()=>toast('+3 🪙 لأنك ربحتِ'),300);}else if(x.w==='d')speak('تعادل!');else speak('بابا ربح. يلّا كمان مرّة');}}
   else if(x&&x.st==='play'&&x.t===me&&xoSeen!==x.at+'t'){xoSeen=x.at+'t';if(x.b!=='---------')chime('tap');}
