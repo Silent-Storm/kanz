@@ -1147,13 +1147,22 @@ body.focus-on .nav,body.focus-on::before{display:none!important}
 .xo-cell.full svg{animation:none}.xo-cell.new svg{animation:pop .3s}
 .xo-h.my{animation:none}
 .xo-rot{display:none}
-@media (orientation:landscape){
+@media (max-width:0px){
 .xo-bg .xo-card{display:none}
 .xo-rot{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;border-radius:28px;padding:26px 34px;border:4px solid #C084FC;text-align:center;color:#4C1D95}
 .xo-rot b{font-family:var(--head);font-size:24px}.xo-rot span{color:#6B7280}
 .xo-rot-ph{font-size:56px;animation:xoRot 1.8s ease-in-out infinite}
 @keyframes xoRot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 }
+
+/* ===== v32 التطبيق بالطول بس ===== */
+#rotLock{display:none}
+html.land #rotLock{display:flex;position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#6D28D9,#4C1D95);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+html.land body{overflow:hidden}
+#rotLock .rl-ph{font-size:84px;animation:xoRot 1.8s ease-in-out infinite}
+#rotLock b{font-family:var(--head);font-size:30px}
+#rotLock span{font-size:17px;color:#DDD6FE}
+@keyframes xoRot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 
 </style>
 </head>
@@ -4811,7 +4820,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797444131';
+const KANZ_V='1797444197';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -6019,6 +6028,22 @@ pToday=function(){
 };
 const __xoRender=render;
 render=function(){__xoRender.apply(this,arguments);try{xoPaint();}catch(e){diagErr(e,'xo');}};
+/* ===== v32 التطبيق بيشتغل بالطول بس (على الأجهزة اللمسية) ===== */
+function rlIsLand(){
+  try{if(screen.orientation&&screen.orientation.type)return screen.orientation.type.indexOf('landscape')===0;}catch(e){}
+  if(typeof window.orientation==='number')return Math.abs(window.orientation)===90;
+  return innerWidth>innerHeight;
+}
+function rlCheck(){
+  const touch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+  const land=touch&&rlIsLand();
+  document.documentElement.classList.toggle('land',land);
+  if(land&&!document.getElementById('rotLock')){const d=document.createElement('div');d.id='rotLock';d.setAttribute('role','alert');
+    d.innerHTML='<div class="rl-ph">📱</div><b>'+(MODE==='child'?'لفّي التابلت بالطول':'لفّ التلفون بالطول')+'</b><span>التطبيق بيشتغل بس بالطول</span>';document.body.appendChild(d);}
+}
+addEventListener('resize',rlCheck);addEventListener('orientationchange',()=>setTimeout(rlCheck,150));
+try{screen.orientation&&screen.orientation.addEventListener('change',rlCheck);}catch(e){}
+rlCheck();
 
 ;load();
 
