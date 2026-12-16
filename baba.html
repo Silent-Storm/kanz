@@ -4801,7 +4801,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797431843';
+const KANZ_V='1797432106';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -5944,7 +5944,7 @@ function xoPaint(){
   if(!S)return;
   const x=xoNow(S),me=xoMe();let el=$('#xo');
   const invite=x&&x.st==='inv'&&x.by!==me;
-  const show=x&&(ui.xoOpen||invite||(x.st!=='inv'&&ui.xoOpen!==false&&x.at>(ui.xoClosedAt||0)));
+  const show=x&&(ui.xoOpen||invite);
   if(!show){if(el)el.remove();if(!x)ui.xoOpen=false;return;}
   if(!el){el=document.createElement('div');el.id='xo';el.className='xo-bg';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
   let h='<div class="xo-card">';
