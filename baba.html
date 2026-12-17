@@ -1487,11 +1487,12 @@ function doneToday(s,withPending){const k=dkey();for(const id in s.log){const l=
 function pts(t){return t.points*(t.bonus?2:1);}
 function todaysDaily(s){return s.tasks.filter(t=>t.active&&(t.type==='daily'||t.type==='today')&&isToday(t));}
 /* reward limits: how many times per day / week */
-function periodStart(per){const d=new Date();d.setHours(0,0,0,0);if(per==='week')d.setDate(d.getDate()-d.getDay());return d.getTime();}
+function periodStart(per){const d=new Date();d.setHours(0,0,0,0);if(per==='week')d.setDate(d.getDate()-d.getDay());if(per==='month')d.setDate(1);return d.getTime();}
+function perThis(per){return per==='month'?'هالشهر':per==='week'?'هالأسبوع':'اليوم';}
 function limitUsed(s,r){if(!r.lim)return 0;const t0=periodStart(r.lim.per);return s.redeems.filter(x=>x.rid===r.id&&x.at>=t0).length+s.pending.filter(p=>p.kind==='reward'&&p.refId===r.id).length;}
 function limitLeft(s,r){return r.lim?Math.max(0,r.lim.n-limitUsed(s,r)):Infinity;}
-function limitBack(r){return r.lim&&r.lim.per==='week'?'بترجع يوم الأحد':'بكرة بترجع';}
-function limitTxt(lim){if(!lim)return 'بلا حد';const n=lim.n===1?'مرة':lim.n===2?'مرتين':lim.n+' مرات';return n+(lim.per==='week'?' بالأسبوع':' باليوم');}
+function limitBack(r){return r.lim&&r.lim.per==='month'?'بترجع أول الشهر':r.lim&&r.lim.per==='week'?'بترجع يوم الأحد':'بكرة بترجع';}
+function limitTxt(lim){if(!lim)return 'بلا حد';const n=lim.n===1?'مرة':lim.n===2?'مرتين':lim.n+' مرات';return n+(lim.per==='month'?' بالشهر':lim.per==='week'?' بالأسبوع':' باليوم');}
 function addHistory(s,id,title,amount,kind){if(s.history.some(h=>h.id===id))return;s.history.unshift({id,at:Date.now(),title,amount,kind});}
 function earn(s,amt){s.gems+=amt;s.totalEarned+=amt;}
 function checkBadges(s){s.stats.maxGems=Math.max(s.stats.maxGems||0,s.gems);const nb=[];for(const b of BADGES){if(!s.badges.includes(b.id)&&metricVal(s,b.metric)>=b.need){s.badges.push(b.id);nb.push(b.id);}}return nb;}
@@ -1562,7 +1563,7 @@ function childRequest(id){
   const r=S.rewards.find(x=>x.id===id);if(!r)return;
   if(S.pending.some(p=>p.kind==='reward'&&p.refId===id))return;
   if(stockLeft(S,r)<=0){toast('خلصت! استني بابا يجيب كمان');return;}
-  if(limitLeft(S,r)<=0){toast('خلصت '+(r.lim.per==='week'?'هالأسبوع':'اليوم')+'، '+limitBack(r));return;}
+  if(limitLeft(S,r)<=0){toast('خلصت '+perThis(r.lim.per)+'، '+limitBack(r));return;}
   if(isBedtime(S)){toast('وقت النوم!');return;}
   if(available(S)<r.cost){toast('ناقصك '+(r.cost-available(S))+' جوهرة');return;}
   const pid=uid();
@@ -1711,14 +1712,14 @@ function renderShop(){
   h+='<div class="grid2 shop-g">';
   list.forEach((r,i)=>{
     const isPend=pend.some(p=>p.refId===r.id);const left=stockLeft(S,r);const lleft=limitLeft(S,r);const limOut=lleft<=0&&!isPend;const out=(left<=0||limOut)&&!isPend;const can=av>=r.cost;
-    const stock=r.stock==null?(r.lim?'<span class="stock'+(limOut?' out':'')+'">'+(limOut?limitBack(r):'ضايل '+lleft+(r.lim.per==='week'?' هالأسبوع':' اليوم'))+'</span>':''):'<span class="stock'+(left<=0?' out':'')+'">'+(left<=0?'خلصت':'باقي '+Math.max(0,left))+'</span>';
+    const stock=r.stock==null?(r.lim?'<span class="stock'+(limOut?' out':'')+'">'+(limOut?limitBack(r):'ضايل '+lleft+' '+perThis(r.lim.per))+'</span>':''):'<span class="stock'+(left<=0?' out':'')+'">'+(left<=0?'خلصت':'باقي '+Math.max(0,left))+'</span>';
     const d='style="animation-delay:'+(i*.05)+'s"';
     const art='<div class="art" style="'+(out?'opacity:.5;filter:grayscale(1)':'')+'">'+pic(r,76)+'</div>';
     const isGoal=S.goal===r.id;
     const title='<div class="between" style="gap:4px"><b style="font-size:16px">'+esc(r.title)+'</b><div style="display:flex;gap:4px"><button class="spk" style="width:34px;height:34px;'+(isGoal?'background:var(--gold);color:var(--ink)':'')+'" data-act="setGoal" data-id="'+r.id+'" aria-label="هدفي">'+ic('star',16)+'</button><button class="spk" style="width:34px;height:34px" data-act="say" data-t="'+esc(r.title)+'" aria-label="اسمعي">'+ic('sound',16)+'</button></div></div>';
     let btn;
     if(isPend)btn='<span class="chip chip-wait" style="min-height:44px;display:flex;align-items:center;justify-content:center">بانتظار بابا</span>';
-    else if(limOut&&left>0)btn='<div class="btn" style="background:#E9E4F2;color:var(--grey-d);font-size:13px;line-height:1.3;padding:0 6px">خلصت '+(r.lim.per==='week'?'هالأسبوع':'اليوم')+'، '+limitBack(r)+'</div>';
+    else if(limOut&&left>0)btn='<div class="btn" style="background:#E9E4F2;color:var(--grey-d);font-size:13px;line-height:1.3;padding:0 6px">خلصت '+perThis(r.lim.per)+'، '+limitBack(r)+'</div>';
     else if(out)btn='<div class="btn" style="background:#E9E4F2;color:var(--grey-d);font-size:13px;line-height:1.3;padding:0 6px">خلصت! استني بابا يجيب</div>';
     else if(can)btn='<button class="btn btn-p" data-act="req" data-id="'+r.id+'">بدّي ياها · '+r.cost+'</button>';
     else btn='<div class="btn" style="background:#E9E4F2;color:var(--grey-d);font-size:14px">ناقصك '+(r.cost-av)+' · '+r.cost+'</div>';
@@ -2528,7 +2529,7 @@ function bedLine(){
 }
 
 /* reward editor: limit field */
-const LIM_OPTS=[null,{n:1,per:'day'},{n:2,per:'day'},{n:3,per:'day'},{n:1,per:'week'},{n:2,per:'week'},{n:3,per:'week'}];
+const LIM_OPTS=[null,{n:1,per:'day'},{n:2,per:'day'},{n:3,per:'day'},{n:1,per:'week'},{n:2,per:'week'},{n:3,per:'week'},{n:1,per:'month'},{n:2,per:'month'}];
 function limField(m){
   const key=l=>l?l.n+l.per:'none';const cur=key(m.lim||null);
   return '<div class="field"><label>كم مرة مسموح؟</label><div class="qchips">'+LIM_OPTS.map((l,i)=>'<button type="button" class="'+(key(l)===cur?'on':'')+'" data-act="mLim" data-v="'+i+'">'+limitTxt(l)+'</button>').join('')+'</div></div>';
@@ -4820,7 +4821,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797444197';
+const KANZ_V='1797520947';
 (function(){
   let busy=false,last=0;
   function check(){
