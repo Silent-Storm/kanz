@@ -1184,6 +1184,38 @@ html.land body{overflow:hidden}
 .rw-lockbox{display:flex;flex-direction:column;gap:5px;background:#F3F0FA;border-radius:14px;padding:8px 10px;font-size:13px;font-weight:700;color:#5B21B6;line-height:1.35;text-align:center}
 .rw-lockbox .bar{height:8px}.rw-lockbox b{font-size:14px}
 .rw-goldglow{filter:drop-shadow(0 0 18px #FDE047) drop-shadow(0 0 40px rgba(245,158,11,.8))}
+/* ===== v34 طقس حقيقي ===== */
+.fx-rain.hv{width:2.5px;height:30px;background:linear-gradient(rgba(147,197,253,0),rgba(59,130,246,.8))}
+.fx-rain.dz{width:1.5px;height:12px;opacity:.6}
+.season-fx.windy .fx-rain{transform:rotate(16deg)}
+.season-fx.windy .fx-fall{animation-name:fxBlow}
+@keyframes fxBlow{0%{transform:translate(0,-5vh) rotate(0)}100%{transform:translate(-40vw,110vh) rotate(540deg)}}
+.fx-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:fxFlash 9s linear infinite}
+@keyframes fxFlash{0%,91%,93.5%,100%{opacity:0}92%{opacity:.55}93%{opacity:.1}94%{opacity:.4}95%{opacity:0}}
+.fx-fog{position:absolute;left:-20%;right:-20%;top:20%;height:60%;background:radial-gradient(ellipse at center,rgba(241,245,249,.55),rgba(241,245,249,0) 70%);animation:fxFog 30s ease-in-out infinite alternate}
+.fx-fog.f2{top:45%;animation-duration:42s;animation-direction:alternate-reverse}
+@keyframes fxFog{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+.fx-cloud{position:absolute;left:-30%;width:220px;height:60px;border-radius:60px;background:rgba(255,255,255,.55);filter:blur(4px);animation:fxCloud 90s linear infinite}
+.fx-cloud::before{content:"";position:absolute;left:40px;top:-30px;width:110px;height:80px;border-radius:50%;background:inherit}
+@keyframes fxCloud{to{transform:translateX(160vw)}}
+.fx-tint{position:absolute;inset:0;pointer-events:none;transition:background 2s}
+html[data-wx="cloud"] .fx-tint,html[data-wx="fog"] .fx-tint{background:rgba(100,116,139,.1)}
+html[data-wx="drizzle"] .fx-tint{background:rgba(71,85,105,.12)}
+html[data-wx="rain"] .fx-tint{background:rgba(51,65,85,.17)}
+html[data-wx="storm"] .fx-tint{background:rgba(30,41,59,.26)}
+html[data-part="dawn"] .fx-tint{box-shadow:inset 0 0 0 100vmax rgba(253,186,116,.08)}
+html[data-part="dusk"] .fx-tint{box-shadow:inset 0 0 0 100vmax rgba(249,115,22,.13)}
+/* صباح الخير حسب الطقس */
+.mood-screen{border-radius:0;transition:background 1s}
+.mood-screen.wx-clear{background:linear-gradient(180deg,#7DD3FC,#E0F2FE 60%,#FEF9C3)}
+.mood-screen.wx-part{background:linear-gradient(180deg,#93C5FD,#E0F2FE 60%,#F8FAFC)}
+.mood-screen.wx-cloud,.mood-screen.wx-fog{background:linear-gradient(180deg,#94A3B8,#CBD5E1 55%,#E2E8F0)}
+.mood-screen.wx-drizzle,.mood-screen.wx-rain{background:linear-gradient(180deg,#64748B,#94A3B8 55%,#CBD5E1)}
+.mood-screen.wx-storm{background:linear-gradient(180deg,#334155,#64748B 55%,#94A3B8)}
+.mood-screen.wx-snow{background:linear-gradient(180deg,#CBD5E1,#F1F5F9)}
+.mood-screen.part-dawn.wx-clear,.mood-screen.part-dawn.wx-part{background:linear-gradient(180deg,#FDBA74,#FDE68A 45%,#E0F2FE)}
+.mood-screen.part-dusk.wx-clear,.mood-screen.part-dusk.wx-part{background:linear-gradient(180deg,#F97316,#FDBA74 45%,#FCE7F3)}
+.wx-chip{background:rgba(255,255,255,.85);border-radius:999px;padding:8px 16px;font-weight:800;font-size:17px;color:#1E293B;box-shadow:0 4px 12px rgba(0,0,0,.08)}
 
 </style>
 </head>
@@ -4516,7 +4548,7 @@ fxHTML=function(){
 };
 const __hWin20=hWin;
 hWin=function(x,y){
-  let s=__hWin20(x,y);const se=season();
+  let s=__hWin20(x,y);const se=typeof wxLook==='function'?wxLook():season();
   if(S&&S.settings&&S.settings.seasonFx===false&&se!=='winter'&&se!=='autumn')return s;
   const id='wc'+x+'_'+(y<0?'m'+(-y):y),X0=x+12,Y0=y+12;
   const clip='<clipPath id="'+id+'"><rect x="'+X0+'" y="'+Y0+'" width="176" height="146" rx="8"/></clipPath>';
@@ -4566,7 +4598,7 @@ function fzNight(){const h=new Date().getHours();return h>=18||h<6;}
 function fzPeriod(h){return h<5?'بالليل':h<12?'الصبح':h<15?'الضهر':h<18?'العصر':'المسا';}
 function fzHijri(d){try{const p=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).formatToParts(d);const g=t=>(p.find(x=>x.type===t)||{}).value||'';return g('day')+' '+g('month')+' '+g('year').replace(/[^\d]/g,'');}catch(e){return '';}}
 function fzWindow(){
-  const se=season(),night=fzNight(),h=new Date().getHours();
+  const se=typeof wxLook==='function'?wxLook():season(),night=fzNight(),h=new Date().getHours();
   const sky=night?'#1E1B4B':se==='winter'?'#A5B4C8':h<9?'#BAE6FD':h>=16?'#FBCFE8':'#7DD3FC';
   let s='<g clip-path="url(#wc)"><rect x="922" y="102" width="216" height="296" fill="'+sky+'"/>';
   if(night){s+='<circle cx="1090" cy="150" r="20" fill="#FEF3C7"/><circle cx="1082" cy="144" r="20" fill="'+sky+'"/>';
@@ -4782,7 +4814,7 @@ const WINS={
 };
 function curOpen(room){const c=S&&S.pet&&S.pet.cur;return !(c&&c[room]);}
 function winPane(px,py,pw,ph,id){
-  const se=season(),night=fzNight(),h=new Date().getHours();
+  const se=typeof wxLook==='function'?wxLook():season(),night=fzNight(),h=new Date().getHours();
   const sky=night?'#1E1B4B':se==='winter'?'#A5B4C8':h<9?'#BAE6FD':h>=16?'#FBCFE8':'#7DD3FC';
   let s='<clipPath id="'+id+'"><rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" rx="6"/></clipPath><g clip-path="url(#'+id+')"><rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" fill="'+sky+'"/>';
   const R=Math.min(pw,ph)*.12;
@@ -4846,7 +4878,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797573781';
+const KANZ_V='1797574018';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -6114,6 +6146,131 @@ Object.assign(A,{
   mWDay:d=>{syncTitle();const w=modalState.when;const i=+d.v;w.days=w.days||[];w.days=w.days.includes(i)?w.days.filter(x=>x!==i):w.days.concat(i);drawItemModal();},
   rwOpen:d=>{mutate(s=>{const r=s.rewards.find(x=>x.id===d.id);if(r)r.open=!r.open;});render();const r=S.rewards.find(x=>x.id===d.id);toast(r&&r.open?'🔓 فتحتها! جواهر بتقدر تطلبها':'🔒 رجعت مقفولة');}
 });
+
+/* ===== v34 طقس حقيقي من اللد + تناسق مع الفصول ===== */
+const WX_URL='https://api.open-meteo.com/v1/forecast?latitude=31.95&longitude=34.89&current=weather_code,temperature_2m,wind_speed_10m,is_day,precipitation,cloud_cover&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset&timezone=Asia%2FJerusalem&forecast_days=1';
+let WX=null;
+try{WX=JSON.parse(localStorage.getItem('kanz_wx')||'null');}catch(e){}
+function wxKind(code){
+  if(code==null)return null;
+  if(code>=95)return 'storm';
+  if(code>=71&&code<=77||code===85||code===86)return 'snow';
+  if(code===65||code===67||code===82||code===81)return 'rain';
+  if(code>=61&&code<=67||code===80)return 'rain';
+  if(code>=51&&code<=57)return 'drizzle';
+  if(code===45||code===48)return 'fog';
+  if(code===3)return 'cloud';
+  if(code===2)return 'part';
+  return 'clear';
+}
+async function wxLoad(force){
+  if(MODE!=='child'&&MODE!=='parent')return;
+  if(!force&&WX&&Date.now()-WX.at<30*60000)return;
+  try{
+    const r=await fetch(WX_URL,{cache:'no-store'});if(!r.ok)return;const j=await r.json();const c=j.current||{},d=j.daily||{};
+    const code=c.weather_code;
+    WX={at:Date.now(),code,k:wxKind(code),heavy:[65,67,82,99,97].includes(code)||(c.precipitation||0)>=4,t:Math.round(c.temperature_2m),wind:Math.round(c.wind_speed_10m||0),cloud:c.cloud_cover||0,
+      day:c.is_day!==0,dk:wxKind(d.weather_code&&d.weather_code[0]),tmax:d.temperature_2m_max?Math.round(d.temperature_2m_max[0]):null,tmin:d.temperature_2m_min?Math.round(d.temperature_2m_min[0]):null,
+      rainSum:d.precipitation_sum?d.precipitation_sum[0]:0,sunset:d.sunset?d.sunset[0]:'',sunrise:d.sunrise?d.sunrise[0]:''};
+    try{localStorage.setItem('kanz_wx',JSON.stringify(WX));}catch(e){}
+    wxApply();if(typeof render==='function')render();
+  }catch(e){}
+}
+/* الطقس الحالي، وإذا ما في إنترنت منرجع للفصل */
+function wx(){
+  if(WX&&Date.now()-WX.at<6*3600000&&WX.k)return WX;
+  const s=season();return {k:s==='winter'?'part':'clear',t:s==='summer'?31:s==='winter'?15:23,wind:8,fallback:true,day:true};
+}
+const wxWet=()=>['rain','drizzle','storm','snow'].includes(wx().k);
+const wxGrey=()=>['rain','drizzle','storm','snow','cloud','fog'].includes(wx().k);
+const wxWindy=()=>wx().wind>=30;
+/* شكل "الجو" للشبابيك والساعة: رمادي وشتي بس إذا فعلاً في غيم/مطر */
+function wxLook(){const s=season();if(wxWet()||wxGrey())return 'winter';return s==='winter'?'clear':s;}
+function wxPart(){const h=new Date().getHours()+new Date().getMinutes()/60;const w=wx();
+  let ss=17,sr=6.5;try{if(w.sunset){const d=new Date(w.sunset);ss=d.getHours()+d.getMinutes()/60;}if(w.sunrise){const d=new Date(w.sunrise);sr=d.getHours()+d.getMinutes()/60;}}catch(e){}
+  if(h<sr-.3||h>ss+.6)return 'night';if(h<sr+1.2)return 'dawn';if(h>ss-1&&h<=ss+.6)return 'dusk';if(h>=11&&h<14.5)return 'noon';return 'day';}
+function wxApply(){const w=wx();const r=document.documentElement;r.dataset.wx=w.k;r.dataset.part=wxPart();r.classList.toggle('wx-wind',wxWindy());r.classList.toggle('wx-heavy',!!w.heavy);}
+
+/* السما بالمشاهد البرّانية */
+winterSky=function(svg){
+  const k=wx().k;const SUN='<circle cx="980" cy="-130" r="44" fill="#FDE047"/>';
+  if(['rain','drizzle','storm','snow','cloud','fog'].includes(k)){
+    const dark=k==='storm'?'#334155':k==='rain'?'#475569':'#64748B',op=k==='storm'?.55:k==='rain'?.42:.32,cl=k==='storm'?'#94A3B8':'#CBD5E1';
+    return svg.replace(SUN,'<rect y="-210" width="1100" height="540" fill="'+dark+'" opacity="'+op+'"/><g fill="'+cl+'"><ellipse cx="300" cy="-150" rx="120" ry="40"/><ellipse cx="380" cy="-170" rx="80" ry="44"/><ellipse cx="820" cy="-130" rx="130" ry="40"/><ellipse cx="900" cy="-150" rx="70" ry="36"/><ellipse cx="560" cy="-175" rx="100" ry="34"/></g>'+(k==='fog'?'<rect y="-60" width="1100" height="700" fill="#F1F5F9" opacity=".45"/>':''));
+  }
+  if(k==='part')return svg.replace(SUN,SUN+'<g fill="#fff" opacity=".95"><ellipse cx="930" cy="-110" rx="70" ry="26"/><ellipse cx="960" cy="-126" rx="40" ry="24"/><ellipse cx="380" cy="-150" rx="90" ry="28"/></g>');
+  return svg;
+};
+/* برك المي بس بعد مطر حقيقي */
+const PUD=/<ellipse cx="\d+" cy="\d+" rx="\d+" ry="\d+" fill="#93C5FD" opacity="\.8\d?"\/>/g;
+function wxPuddles(svg,pts){svg=svg.replace(PUD,'');const w=wx();if(!(wxWet()||(w.rainSum||0)>=1))return svg;
+  return svg+pts.map(p=>'<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="'+p[2]+'" ry="'+Math.round(p[2]/6)+'" fill="#93C5FD" opacity=".8"/>').join('');}
+const __wxGarden=HROOM.garden;HROOM.garden=()=>wxPuddles(__wxGarden(),[[300,610,90],[880,640,70]]);
+const __wxStreet=HROOM.street;HROOM.street=()=>wxPuddles(__wxStreet(),[[160,600,80],[820,610,70]]);
+
+/* طبقة الجو المتحركة: حسب الطقس الحقيقي، والفصل بيضيف لمسته */
+fxHTML=function(){
+  if(MODE!=='child'||!S||S.settings.seasonFx===false)return '';
+  const s=season(),w=wx(),k=w.k;let h='';const R=(i,a,b)=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return a+(x-Math.floor(x))*(b-a);};
+  const rain=(n,cls,d1,d2)=>{for(let i=0;i<n;i++)h+='<i class="'+cls+'" style="left:'+R(i,-5,105).toFixed(1)+'%;animation-duration:'+R(i+3,d1,d2).toFixed(2)+'s;animation-delay:-'+R(i+7,0,2).toFixed(2)+'s"></i>';};
+  const fall=(n,em,d1,d2,f1,f2)=>{for(let i=0;i<n;i++)h+='<i class="fx-fall" style="left:'+R(i+40,0,100).toFixed(1)+'%;animation-duration:'+R(i+11,d1,d2).toFixed(1)+'s;animation-delay:-'+R(i+5,0,12).toFixed(1)+'s;font-size:'+R(i,f1,f2).toFixed(0)+'px">'+em[i%em.length]+'</i>';};
+  if(k==='storm'){rain(46,'fx-rain hv',.5,.8);h+='<div class="fx-flash"></div>';}
+  else if(k==='rain')rain(w.heavy?42:28,'fx-rain'+(w.heavy?' hv':''),w.heavy?.55:.8,w.heavy?.9:1.3);
+  else if(k==='drizzle')rain(14,'fx-rain dz',1.3,2);
+  else if(k==='snow')fall(26,['❄','❅','❆'],7,12,12,22);
+  if(k==='fog')h+='<div class="fx-fog"></div><div class="fx-fog f2"></div>';
+  if(k==='cloud'||k==='part'||k==='fog')for(let i=0;i<(k==='part'?2:4);i++)h+='<div class="fx-cloud" style="top:'+R(i+3,2,16).toFixed(0)+'%;animation-duration:'+R(i+9,70,120).toFixed(0)+'s;animation-delay:-'+R(i+1,0,90).toFixed(0)+'s;transform:scale('+R(i,.7,1.3).toFixed(2)+')"></div>';
+  /* لمسة الفصل إذا ما في مطر */
+  if(!wxWet()){
+    if(s==='autumn'||wxWindy())fall(wxWindy()?14:9,s==='spring'?['🌸','💮']:['🍂','🍁','🍂'],wxWindy()?5:9,wxWindy()?9:15,14,22);
+    else if(s==='spring')fall(9,['🌸','🌸','💮'],8,15,14,22);
+    else if(s==='summer'&&k==='clear'&&w.day!==false)for(let i=0;i<8;i++)h+='<i class="fx-spark" style="left:'+R(i+20,0,100).toFixed(1)+'%;top:'+R(i+9,5,85).toFixed(1)+'%;animation-duration:'+R(i+13,8,16).toFixed(1)+'s;animation-delay:-'+R(i+2,0,14).toFixed(1)+'s;font-size:'+R(i,14,24).toFixed(0)+'px">✨</i>';
+  }
+  h+='<div class="fx-tint"></div>';
+  return '<div class="season-fx s-'+s+' w-'+k+(wxWindy()?' windy':'')+'" aria-hidden="true">'+h+'</div>';
+};
+placeFx=function(){
+  wxApply();
+  let el=document.getElementById('seasonFx');const want=fxHTML();
+  if(!want){if(el)el.remove();return;}
+  const w=wx();const key=season()+w.k+(w.heavy?1:0)+(wxWindy()?1:0)+wxPart()+(S.settings.seasonFx===false?0:1);
+  if(el&&el.dataset.k===key)return;
+  if(el)el.remove();document.body.insertAdjacentHTML('beforeend',want.replace('<div class="season-fx','<div id="seasonFx" data-k="'+key+'" class="season-fx'));
+};
+/* لبس الشخصية برّا حسب الطقس الحقيقي */
+ACCS.sz_umb={n:'مظلة',lvl:999,svg:'<g transform="scale(1.45) translate(0 4)"><path d="M0 -6v-30" stroke="#374151" stroke-width="2.5"/><path d="M-34 -30q34-34 68 0q-8-6-17 0q-8-6-17 0q-9-6-17 0q-9-6-17 0z" fill="#EC4899" stroke="#9D174D" stroke-width="2" stroke-linejoin="round"/><path d="M0 -50v-4" stroke="#374151" stroke-width="3" stroke-linecap="round"/></g>'};
+ACCS.sz_sun={n:'نضّارة شمس',lvl:999,svg:'<g transform="translate(0 22)"><rect x="-17" y="-4" width="14" height="10" rx="4" fill="#1F2937"/><rect x="3" y="-4" width="14" height="10" rx="4" fill="#1F2937"/><path d="M-3 0h6" stroke="#1F2937" stroke-width="2.5"/><path d="M-14 -2l4 -1" stroke="#9CA3AF" stroke-width="1.5"/></g>'};
+hOwlAcc=function(room){
+  if(S.acc||(typeof fameToday==='function'&&S.fame&&fameToday(S).length))return undefined;
+  if(!(['balcony','street','garden','town'].includes(room)||(room==='school'&&typeof schoolOff==='function'&&schoolOff())))return undefined;
+  const w=wx();
+  if(wxWet()&&w.k!=='snow')return 'sz_umb';
+  if(w.t<=14||w.k==='snow')return 'sz_beanie';
+  if(w.k==='clear'&&w.day!==false&&w.t>=29)return 'sz_sun';
+  if(season()==='summer'&&w.t>=26)return 'sz_hat';
+  return undefined;
+};
+/* الشخصية بتحكي عن طقس اليوم الحقيقي */
+function wxLine(){const w=wx();if(w.fallback)return null;const t=w.t+'°';
+  return {storm:['في عاصفة برّا! ⛈️','خلّيكِ جوّا البيت اليوم'],rain:['اليوم ماطرة ☔','خدي المظلة والجاكيت · '+t],drizzle:['في رشرشة خفيفة 🌦️','جاكيت خفيف بيكفّي · '+t],snow:['ثلج!! ❄️','البسي كتير دفا'],
+    fog:['في ضباب الصبح 🌫️','انتبهي وإنتِ ماشية'],cloud:['الجو مغيّم اليوم ☁️','الحرارة '+t],part:['شمس وغيم اليوم ⛅','الحرارة '+t],
+    clear:w.t>=30?['اليوم حر كتير ☀️','اشربي مي كتير · '+t]:w.t<=14?['شمس بس برد 🥶','البسي جاكيت · '+t]:['اليوم شمس حلوة ☀️','الحرارة '+t]}[w.k];}
+const __wxBl=buddyLines;
+buddyLines=function(){const out=__wxBl();const L=wxLine();
+  /* شيل جملة "أهلاً بالشتا ☔" إذا ما في مطر حقيقي */
+  const o=out.filter(x=>!(x&&x[0]&&/^أهلاً بالشتا/.test(x[0])&&!wxWet()));
+  if(L)o.unshift(L);return o;};
+/* شاشة صباح الخير */
+const __wxMood=renderMood;
+renderMood=function(){const h=__wxMood();const L=wxLine();
+  const p=L?'<div class="wx-chip">'+esc(L[0])+' · '+wx().t+'°</div>':'';
+  return h.replace('<main class="screen mood-screen">','<main class="screen mood-screen wx-'+wx().k+' part-'+wxPart()+'">'+p);};
+setInterval(()=>{wxLoad();try{const el=document.getElementById('seasonFx');if(el&&el.dataset.k&&el.dataset.k.indexOf(wxPart())<0)placeFx();}catch(e){}},5*60000);
+addEventListener('online',()=>wxLoad(true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wxLoad();});
+setTimeout(()=>wxLoad(),1500);
+/* سما الحارة كمان حسب الطقس */
+const __wxTown=HROOM.town;HROOM.town=()=>winterSky(__wxTown());
 
 ;load();
 
