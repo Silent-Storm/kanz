@@ -4885,7 +4885,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797699348';
+const KANZ_V='1797699665';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -5652,7 +5652,8 @@ A.stairGo=d=>{   // بتمشي عالدرج والكاميرا بتنزل/بتط
   sv.animate(kf,{duration:dur,easing:'ease-in-out',fill:'forwards'});
   const an=wk.animate(kw,{duration:dur,easing:'ease-in-out',fill:'forwards'});
   hSay(down?'نازلين! ⬇️':'طالعين! ⬆️','',false,1400);
-  an.onfinish=()=>{H.walking=false;ui.room=down?'stairsDown':'stairsUp';ui.owlAt=ui.owlAt||{};ui.owlAt[ui.room]=down?[B0[0],640]:[A0[0]-60,640];H.at=null;render();};
+  let done=false;const fin=()=>{if(done)return;done=true;try{ov.remove();}catch(e){}H.walking=false;ui.room=down?'stairsDown':'stairsUp';ui.owlAt=ui.owlAt||{};ui.owlAt[ui.room]=down?[B0[0],640]:[960,640];H.at=null;render();};
+  an.onfinish=fin;setTimeout(fin,dur+800);
 };
 /* ---------- القائمة: طريق مختصر ---------- */
 const __hRoom28=A.hRoom;
@@ -5676,6 +5677,8 @@ if(typeof A.hHop==='function'){const __hop=A.hHop;A.hHop=d=>{
   chime('tap');render();};}
 /* القبعة الشتوية: برّا بالحارة */
 OUTDOOR.stairsUp=false;OUTDOOR.stairsDown=false;
+/* أمان: أي مشي عالدرج علق (مثلاً التطبيق راح للخلفية) بينشال */
+const __stairRender=render;render=function(){if(!H.walking)document.querySelectorAll('#house .w-ov').forEach(e=>{if(!e.classList.contains('pan'))e.remove();});return __stairRender.apply(this,arguments);};
 /* =================== v27: جواهر بتمشّي صاحبتها بإيدها — من باب لباب، والكاميرا بتلحقها =================== */
 hGoRoom=function(){};            // ما عاد في انتقال بعد ثانية عالطرف
 /* مين جنب مين (نفس خريطة البيت بطابقين): [الغرفة، نوع الحيط/الباب] أو 'exit' = باب لبرّا */
@@ -6334,14 +6337,15 @@ function moonSVG(cx,cy,r,bg,noGlow){cx=+cx;cy=+cy;const p=moonPhase();const k=(1
 function starsSVG(n,x0,y0,w,h,op,seed){let s='';for(let i=0;i<n;i++){const R=v=>{const x=Math.sin((i+seed)*v)*43758.5453;return x-Math.floor(x);};
   s+='<circle class="sk-star" cx="'+(x0+R(12.9)*w).toFixed(0)+'" cy="'+(y0+R(78.2)*h).toFixed(0)+'" r="'+(1.2+R(3.7)*2.2).toFixed(1)+'" fill="#FEF9C3" opacity="'+(op*(.5+R(9.1)*.5)).toFixed(2)+'" style="animation-delay:-'+(R(5.5)*4).toFixed(1)+'s"/>';}return s;}
 /* سما المشاهد البرّانية */
+let MOON_AT=null;
 skyCity=function(){
-  const k=skyNow();
+  const k=skyNow();MOON_AT=null;
   let s='<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+k.top+'"/><stop offset=".55" stop-color="'+k.bot+'"/><stop offset="1" stop-color="'+mixc(k.bot,'#ffffff',.3)+'"/></linearGradient></defs><rect y="-210" width="1100" height="1500" fill="url(#hsky)"/>';
   if(k.stars>.05)s+='<g>'+starsSVG(40,0,-205,1100,380,k.stars,3)+'</g>';
   s+='<!--sun-->';
   if(!k.night&&k.df>-.05&&k.df<1.05){const x=90+920*k.df,y=250-410*Math.sin(Math.PI*Math.max(0,Math.min(1,k.df)));const low=Math.sin(Math.PI*Math.max(0,Math.min(1,k.df)))<.3;
     s+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(low?110:90)+'" fill="'+(low?'#FB923C':'#FDE047')+'" opacity=".18"/><circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(low?50:44)+'" fill="'+(low?'#F97316':'#FDE047')+'"/>';}
-  else if(k.night){const x=100+900*k.nf,y=200-330*Math.sin(Math.PI*k.nf);s+='<!--moon-->'+moonSVG(x.toFixed(0),y.toFixed(0),36,k.top)+'<!--/moon-->';}
+  else if(k.night){const x=120+860*k.nf,y=-48-26*Math.sin(Math.PI*k.nf);MOON_AT=moonPhase()>.03&&moonPhase()<.97?[x,y,32]:null;s+=moonSVG(x.toFixed(0),y.toFixed(0),32,k.top);}
   s+='<!--/sun-->';
   const cl=mixc('#ffffff',k.top,Math.min(.75,k.dark*1.2));
   s+='<g class="h-cloud"><ellipse cx="180" cy="-120" rx="70" ry="26" fill="'+cl+'"/><ellipse cx="230" cy="-138" rx="46" ry="30" fill="'+cl+'"/></g><g class="h-cloud c2"><ellipse cx="820" cy="-90" rx="80" ry="26" fill="'+cl+'"/><ellipse cx="770" cy="-110" rx="44" ry="28" fill="'+cl+'"/></g>';
@@ -6360,7 +6364,7 @@ winterSky=function(svg){
 /* الضو على المشهد: برّا بيغمق مع المسا والشبابيك بتضوي، جوّا الضو من اللمبة */
 function sceneShade(out){
   const k=skyNow();if(k.dark<.03)return '';
-  if(out){return '<rect class="sk-shade" x="-400" y="-400" width="1900" height="7000" fill="'+mixc('#0B1026',k.top,.35)+'" opacity="'+(k.dark*.72).toFixed(2)+'" pointer-events="none"/>';}
+  if(out){const m=MOON_AT;const mk=m?'<defs><mask id="shm"><rect x="-400" y="-400" width="1900" height="7000" fill="#fff"/><circle cx="'+m[0].toFixed(0)+'" cy="'+m[1].toFixed(0)+'" r="'+(m[2]*1.08).toFixed(0)+'" fill="#000"/></mask></defs>':'';return mk+'<rect class="sk-shade" x="-400" y="-400" width="1900" height="7000" fill="'+mixc('#0B1026',k.top,.35)+'" opacity="'+(k.dark*.72).toFixed(2)+'" pointer-events="none"'+(m?' mask="url(#shm)"':'')+'/>';}
   return '<defs><radialGradient id="inLight" cx=".5" cy=".18" r=".85"><stop offset="0" stop-color="#FDE68A" stop-opacity=".16"/><stop offset=".45" stop-color="#1E1B4B" stop-opacity="'+(k.dark*.18).toFixed(2)+'"/><stop offset="1" stop-color="#0B1026" stop-opacity="'+(k.dark*.6).toFixed(2)+'"/></radialGradient></defs><rect x="-400" y="-400" width="1900" height="7000" fill="url(#inLight)" pointer-events="none"/>';
 }
 function litWindows(svg){const k=skyNow();if(k.dark<.3)return svg;
@@ -6371,7 +6375,7 @@ function litGlow(s){const k=skyNow();if(k.dark<.3)return '';const m=s.match(/<g 
   return m?'<g class="t-lit" transform="'+m[1]+'">'+g+'</g>':g;}
 for(const key of Object.keys(HROOM)){const f=HROOM[key];if(typeof f!=='function')continue;
   HROOM[key]=function(){let s=f.apply(this,arguments);const out=s.indexOf('id="hsky"')>=0;
-    let mo='';if(out){s=litWindows(s);s=s.replace(/<!--moon-->([\s\S]*?)<!--\/moon-->/,(m,x)=>{mo=x;return '';});}return s+sceneShade(out)+(out?litGlow(s):'')+mo;};}
+    if(out)s=litWindows(s);return s+sceneShade(out)+(out?litGlow(s):'');};}
 /* الشباك من جوّا بيورجي نفس السما */
 const __skWin=hWin;
 hWin=function(x,y){let s=__skWin(x,y);const k=skyNow();
@@ -6390,7 +6394,7 @@ function skyLayer(){
   const day=k.dark<.02&&!['cloud','rain','drizzle','storm','fog','snow'].includes(k.k);
   r.setProperty('--sk-col',day?'0':'.62');
   const key=Math.round(k.stars*10)+'|'+(k.night?1:0);
-  if(el.dataset.k!==key){el.dataset.k=key;el.querySelector('.sl-stars').innerHTML=k.stars>.05?starsSVG(46,0,0,1000,420,k.stars,11)+(k.night?moonSVG(690,560,22,k.top):''):'';}
+  if(el.dataset.k!==key){el.dataset.k=key;el.querySelector('.sl-stars').innerHTML=k.stars>.05?starsSVG(46,0,0,1000,420,k.stars,11):'';}
   document.body.classList.toggle('sk-night',k.dark>.4);
 }
 const __skRender=render;
