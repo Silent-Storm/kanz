@@ -4892,7 +4892,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797700385';
+const KANZ_V='1797700512';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -6420,11 +6420,11 @@ function birdSVG(){
     '<g class="bd-tail" style="transform-origin:255px 365px">'+'<g transform="rotate(-10 168 420)">'+bImg('tail',70,330,197,179)+'</g></g>'+
     '<g class="bd-legs">'+bImg('leg',330,480,128,181)+bImg('leg',390,485,128,181)+'</g>'+
     '<g class="bd-torso" style="transform-origin:372px 520px">'+bImg('body',200,220,345,310)+
-      '<g class="bd-head" style="transform-origin:440px 270px">'+bImg('head',330,70,253,208)+
-        '<g class="bd-eye" style="transform-origin:520px 150px"><ellipse cx="520" cy="150" rx="14" ry="16" fill="#2A1A14"/><circle cx="516" cy="143" r="4.5" fill="#fff"/></g>'+
-        '<g class="bd-bc">'+bImg('beakC',560,150,96,67)+'</g><g class="bd-bo" opacity="0">'+bImg('beakO',556,140,98,91)+'</g></g>'+
+      '<g class="bd-head" style="transform-origin:408px 320px">'+bImg('head',298,120,253,208)+
+        '<g class="bd-eye" style="transform-origin:488px 200px"><ellipse cx="488" cy="200" rx="14" ry="16" fill="#2A1A14"/><circle cx="484" cy="193" r="4.5" fill="#fff"/></g>'+
+        '<g class="bd-bc">'+bImg('beakC',528,200,96,67)+'</g><g class="bd-bo" opacity="0">'+bImg('beakO',524,190,98,91)+'</g></g>'+
       '<g class="bd-wf" style="transform-origin:420px 300px"><g transform="rotate(5 301 369)">'+bImg('wingF',175,270,253,198)+'</g></g>'+
-      '<g class="bd-wo" opacity="0" style="transform-origin:300px 420px">'+bImg('wingO',150,170,333,280)+'</g>'+
+      '<g class="bd-wo" opacity="0" style="transform-origin:360px 300px"><g transform="translate(380 140) scale(-1 1)">'+bImg('wingO',0,0,333,280)+'</g></g>'+
     '</g></g></svg>';
 }
 const BRD_T=new WeakMap();
@@ -6444,7 +6444,7 @@ function brdAct(svg){
 }
 function brdFlap(svg,ms){const wo=svg.querySelector('.bd-wo'),wf=svg.querySelector('.bd-wf'),lg=svg.querySelector('.bd-legs');
   wo.animate([{opacity:1},{opacity:1}],{duration:ms});wf.animate([{opacity:0},{opacity:0}],{duration:ms});lg.animate([{transform:'translateY(-40px) scaleY(.6)'},{transform:'translateY(-40px) scaleY(.6)'}],{duration:ms});
-  wo.animate([{transform:'rotate(0) scaleY(1)'},{transform:'rotate(-30deg) scaleY(-.6)'},{transform:'rotate(0) scaleY(1)'}],{duration:180,iterations:Math.ceil(ms/180)});}
+  wo.animate([{transform:'rotate(0) scaleY(1)'},{transform:'rotate(-60deg) scaleX(.85)'},{transform:'rotate(0) scaleY(1)'}],{duration:180,iterations:Math.ceil(ms/180)});}
 /* كل عصفور بيعمل شي كل شوي */
 setInterval(()=>{document.querySelectorAll('svg.brd').forEach(s=>{const t=BRD_T.get(s)||0;if(Date.now()<t)return;BRD_T.set(s,Date.now()+1500+Math.random()*2600);brdAct(s);});},700);
 /* لما يطير: رفرفة حقيقية */
