@@ -1229,6 +1229,7 @@ html[data-wx="storm"] .fx-tint{background:rgba(30,41,59,.26)}
 .h-bird.svgb svg{width:100%;height:auto;display:block;overflow:visible}
 .h-stage.town .h-bird.svgb{width:clamp(50px,7.8vw,86px)}
 .brd{transform-origin:50% 90%}
+.h-bird.svgb{pointer-events:auto;cursor:pointer}
 
 </style>
 </head>
@@ -4891,7 +4892,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797702427';
+const KANZ_V='1797703144';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -6437,23 +6438,66 @@ setInterval(()=>{document.querySelectorAll('svg.brd').forEach(s=>{const t=BRD_T.
 function brdFlap(svg,on){
   if(!on){svg.dataset.fly='';bf(svg,1);return;}
   svg.dataset.fly='1';let k=0;const f=()=>{if(!svg.dataset.fly)return;if(svg.dataset.land)bf(svg,8);else bf(svg,k++%2?7:6);setTimeout(f,95);};f();}
-function birdFly(el,away,back){
-  if(!el||el.dataset.flying)return;const svg=el.querySelector('svg.brd');if(!svg)return;el.dataset.flying='1';
-  const dx=innerWidth*.7,dy=-innerHeight*.6;
-  const T=(x,y)=>({transform:'translate(calc(-50% + '+x+'px),calc(-92% + '+y+'px))'});
-  bf(svg,5);
-  setTimeout(()=>{brdFlap(svg,true);
-    const out=el.animate([T(0,0),Object.assign(T(8,-34),{offset:.14}),Object.assign(T(dx*.35,dy*.45),{offset:.5}),T(dx,dy)],{duration:1700,easing:'ease-in',fill:'forwards'});
-    away&&away();
-    out.onfinish=()=>{el.style.visibility='hidden';
-      setTimeout(()=>{if(!el.isConnected)return;el.style.visibility='';
-        const inn=el.animate([T(-dx*.8,dy),Object.assign(T(-dx*.25,dy*.35),{offset:.55}),Object.assign(T(0,-30),{offset:.86}),T(0,0)],{duration:1900,easing:'ease-out',fill:'forwards'});
-        setTimeout(()=>{svg.dataset.land='1';},1900*.72);
-        inn.onfinish=()=>{svg.dataset.land='';brdFlap(svg,false);inn.cancel();out.cancel();el.dataset.flying='';back&&back();};
-      },4000+Math.random()*4000);};
-  },140);
+/* ===== حالة كل عصفور محفوظة برّا الرسم، حتى ما يرجع "برمشة" لما الشاشة تنرسم من جديد ===== */
+const BST={};
+const BPERCH={balcony:[[[110,334],[1010,334]],[[160,652],[940,652]]],school:[[[120,208],[1000,208]]]};
+function pctOf(x,y,town){const s=town?hpw(x,y):hp(x,y);const m=s.match(/left:([-\d.]+)%;top:([-\d.]+)%/);return [+m[1],+m[2]];}
+function bFace(svg,left){const g=svg.querySelector('.bd-all');if(!g)return;let w=g.querySelector('.bd-flip');if(!w){w=document.createElementNS('http://www.w3.org/2000/svg','g');w.setAttribute('class','bd-flip');while(g.firstChild)w.appendChild(g.firstChild);g.appendChild(w);}
+  w.setAttribute('transform',left?'translate(360 0) scale(-1 1)':'');}
+function bSet(el,p){el.style.left=p[0].toFixed(2)+'%';el.style.top=p[1].toFixed(2)+'%';}
+function bindBirds(){
+  const room=ui.room||'bed';const now=Date.now();
+  document.querySelectorAll('#house .h-bird.svgb').forEach((el,i)=>{
+    const bid=room+':'+(el.dataset.i||i);el.dataset.bid=bid;
+    let st=BST[bid];const home=[parseFloat(el.style.left),parseFloat(el.style.top)];
+    if(!st)st=BST[bid]={home,pos:home.slice(),face:0};
+    if(st.pos)bSet(el,st.pos);
+    const svg=el.querySelector('svg.brd');if(svg)bFace(svg,st.face);
+    if(st.away&&now<st.until){el.style.visibility='hidden';el.dataset.flying='1';}
+  });
 }
-A.hBird=()=>{const el=$('#house .h-bird.svgb');if(!el)return;birdFly(el);hSay('تغريد! 🐦','العصفور طار وراجع');};
+const __bRender=render;render=function(){const r=__bRender.apply(this,arguments);try{bindBirds();}catch(e){}return r;};
+function bEl(bid){return document.querySelector('#house .h-bird.svgb[data-bid="'+bid+'"]');}
+function flyPath(el,from,to,dur,done){   /* طيران بقوس بين نقطتين (بالنسبة المئوية) */
+  const svg=el.querySelector('svg.brd');brdFlap(svg,true);bFace(svg,to[0]<from[0]);
+  const lift=Math.max(8,Math.abs(to[0]-from[0])*.35);
+  const kf=[];for(let i=0;i<=12;i++){const t=i/12,x=from[0]+(to[0]-from[0])*t,y=from[1]+(to[1]-from[1])*t-lift*Math.sin(Math.PI*t);kf.push({left:x+'%',top:y+'%'});}
+  const a=el.animate(kf,{duration:dur,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(()=>{svg.dataset.land='1';},dur*.78);
+  a.onfinish=()=>{svg.dataset.land='';brdFlap(svg,false);bSet(el,to);a.cancel();done&&done();};
+}
+function birdFly(el){
+  if(!el||el.dataset.flying)return;const svg=el.querySelector('svg.brd');if(!svg)return;const bid=el.dataset.bid;const st=BST[bid];if(!st)return;
+  el.dataset.flying='1';const wait=5000+Math.random()*4000;st.away=true;st.until=Date.now()+wait+2600;
+  const from=st.pos.slice(),dir=from[0]<50?1:-1,off=[from[0]+dir*90,from[1]-70];
+  bf(svg,5);setTimeout(()=>flyPath(el,from,off,1700,()=>{el.style.visibility='hidden';}),140);
+  setTimeout(()=>{st.away=false;const e=bEl(bid);if(!e){return;}const sv=e.querySelector('svg.brd');
+    /* بيرجع على بقعة جديدة أو نفس المكان */
+    const to=pickPerch(bid)||st.pos;const start=[to[0]-dir*90,to[1]-70];bSet(e,start);e.style.visibility='';e.dataset.flying='1';
+    flyPath(e,start,to,1900,()=>{st.pos=to;e.dataset.flying='';});},wait+1800);
+}
+function pickPerch(bid){const room=bid.split(':')[0];const P=BPERCH[room];if(!P)return null;const seg=P[Math.floor(Math.random()*P.length)];
+  const t=.08+Math.random()*.84;return pctOf(seg[0][0]+(seg[1][0]-seg[0][0])*t,seg[0][1]+(seg[1][1]-seg[0][1])*t);}
+/* بيمشي بنطّات صغيرة عالدرابزين/الأرض، أو بيطير لمكان تاني */
+function birdWalk(el){const st=BST[el.dataset.bid];if(!st)return;const svg=el.querySelector('svg.brd');const all=svg.querySelector('.bd-all');
+  const n=2+Math.floor(Math.random()*4),dir=Math.random()<.5?-1:1,step=1.1+Math.random()*.8;
+  const room=(el.dataset.bid||'').split(':')[0];const town=room==='town';
+  let minX=2,maxX=96;if(town){const h=st.home[0];minX=h-6;maxX=h+6;}
+  el.dataset.flying='1';bFace(svg,dir<0);st.face=dir<0?1:0;let i=0;
+  const hop=()=>{if(!el.isConnected){return;}const nx=Math.max(minX,Math.min(maxX,st.pos[0]+dir*step));const from=st.pos.slice();st.pos=[nx,st.pos[1]];
+    bf(svg,5);el.animate([{left:from[0]+'%'},{left:nx+'%'}],{duration:230,easing:'linear'});bSet(el,st.pos);
+    tw(all,230,t=>'translate(0 '+(-14*bump(t)).toFixed(1)+')',()=>{bf(svg,1);all.removeAttribute('transform');if(++i<n)setTimeout(hop,140);else{el.dataset.flying='';}});};
+  hop();}
+setInterval(()=>{if(ui.view!=='pet'||(typeof H!=='undefined'&&H.drag))return;
+  document.querySelectorAll('#house .h-bird.svgb').forEach(el=>{if(el.dataset.flying||el.style.visibility==='hidden')return;const st=BST[el.dataset.bid];if(!st)return;
+    if(Date.now()<(st.next||0))return;st.next=Date.now()+5000+Math.random()*7000;
+    const r=Math.random(),room=el.dataset.bid.split(':')[0];
+    if(r<.55)birdWalk(el);
+    else if(r<.8&&BPERCH[room]){const to=pickPerch(el.dataset.bid);if(to){el.dataset.flying='1';bf(el.querySelector('svg.brd'),5);setTimeout(()=>flyPath(el,st.pos.slice(),to,1500,()=>{st.pos=to;el.dataset.flying='';}),140);}}
+  });},1000);
+/* الكبسة على العصفور نفسه بتطيّره */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#house .h-bird.svgb');if(b){birdFly(b);if(typeof chime==='function')chime('tap');}},true);
+A.hBird=()=>{document.querySelectorAll('#house .h-bird.svgb').forEach(el=>birdFly(el));hSay('تغريد! 🐦','العصفور طار وراجع');};
 A.hSBirds=()=>{document.querySelectorAll('#house .h-bird.svgb').forEach((e,i)=>setTimeout(()=>birdFly(e),i*180));hSay('طاروا العصافير! 🐦','',false,1800);};
 const TBIRDS=[[880,430],[2720,425],[3420,432],[4420,428],[5650,430]];
 const __tbHex=HEXTRA.town;
@@ -6462,7 +6506,7 @@ HEXTRA.town=function(){let h=__tbHex.apply(this,arguments);
   if(typeof wxWet==='function'&&wxWet())return h;
   TBIRDS.forEach((p,i)=>{h+='<div class="h-bird svgb t-bird" data-i="'+i+'" style="'+hpw(p[0],p[1])+'">'+birdSVG()+'</div><button class="h-hot" data-act="tBird" data-v="'+i+'" aria-label="عصفور" style="'+hbw(p[0]-45,p[1]-80,90,90)+'"></button>';});
   return h;};
-A.tBird=d=>{const el=document.querySelector('.t-bird[data-i="'+d.v+'"]');if(el)birdFly(el);if(typeof chime==='function')chime('tap');};
+A.tBird=d=>{const el=document.querySelector('#house .t-bird[data-i="'+d.v+'"]');if(el)birdFly(el);if(typeof chime==='function')chime('tap');};
 setInterval(()=>{if(ui.view!=='pet')return;const o=$('#house .h-owl');if(!o)return;const ob=o.getBoundingClientRect();
   document.querySelectorAll('#house .h-bird.svgb').forEach(b=>{if(b.dataset.flying)return;const r=b.getBoundingClientRect();if(Math.abs((r.left+r.width/2)-(ob.left+ob.width/2))<ob.width*.6&&Math.abs(r.bottom-ob.bottom)<ob.height*.6)birdFly(b);});},350);
 
