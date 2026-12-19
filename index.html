@@ -4885,7 +4885,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797618501';
+const KANZ_V='1797698815';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -6320,9 +6320,11 @@ function skyNow(){
   return {t,sr,ss,top,bot,mid:mixc(top,bot,.5),dark,stars,df,night,nf,k};
 }
 function moonPhase(){const syn=29.530588,ref=Date.UTC(2000,0,6,18,14);return (((Date.now()-ref)/864e5)%syn+syn)%syn/syn;}
+let MOON_N=0;
 function moonSVG(cx,cy,r,bg){const p=moonPhase();const lit=p<.5?p*2:(1-p)*2;const dx=(p<.5?-1:1)*2*r*lit;
-  if(lit<.04)return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+bg+'" stroke="#FEF3C7" stroke-width="1.5" opacity=".5"/>';
-  return '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*1.9)+'" fill="#FEF3C7" opacity=".12"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#FEF3C7"/>'+(lit<.97?'<circle cx="'+(cx+dx)+'" cy="'+cy+'" r="'+(r*1.02)+'" fill="'+bg+'"/>':'<circle cx="'+(cx-8)+'" cy="'+(cy-6)+'" r="'+(r*.2)+'" fill="#FDE68A" opacity=".6"/>');}
+  if(lit<.04)return '';
+  const id='mn'+(MOON_N++);
+  return '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*1.9)+'" fill="#FEF3C7" opacity=".12"/>'+(lit<.97?'<defs><mask id="'+id+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#fff"/><circle cx="'+(cx+dx)+'" cy="'+cy+'" r="'+(r*1.02)+'" fill="#000"/></mask></defs><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#FEF3C7" mask="url(#'+id+')"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#FEF3C7"/><circle cx="'+(cx-8)+'" cy="'+(cy-6)+'" r="'+(r*.2)+'" fill="#FDE68A" opacity=".6"/>');}
 function starsSVG(n,x0,y0,w,h,op,seed){let s='';for(let i=0;i<n;i++){const R=v=>{const x=Math.sin((i+seed)*v)*43758.5453;return x-Math.floor(x);};
   s+='<circle class="sk-star" cx="'+(x0+R(12.9)*w).toFixed(0)+'" cy="'+(y0+R(78.2)*h).toFixed(0)+'" r="'+(1.2+R(3.7)*2.2).toFixed(1)+'" fill="#FEF9C3" opacity="'+(op*(.5+R(9.1)*.5)).toFixed(2)+'" style="animation-delay:-'+(R(5.5)*4).toFixed(1)+'s"/>';}return s;}
 /* سما المشاهد البرّانية */
@@ -6382,7 +6384,7 @@ function skyLayer(){
   const day=k.dark<.02&&!['cloud','rain','drizzle','storm','fog','snow'].includes(k.k);
   r.setProperty('--sk-col',day?'0':'.62');
   const key=Math.round(k.stars*10)+'|'+(k.night?1:0);
-  if(el.dataset.k!==key){el.dataset.k=key;el.querySelector('.sl-stars').innerHTML=k.stars>.05?starsSVG(46,0,0,1000,420,k.stars,11)+(k.night?moonSVG(820,110,30,k.top):''):'';}
+  if(el.dataset.k!==key){el.dataset.k=key;el.querySelector('.sl-stars').innerHTML=k.stars>.05?starsSVG(46,0,0,1000,420,k.stars,11):'';}
   document.body.classList.toggle('sk-night',k.dark>.4);
 }
 const __skRender=render;
