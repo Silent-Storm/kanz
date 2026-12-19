@@ -4892,7 +4892,7 @@ A.hCur=d=>{const room=d.room;const wasOpen=curOpen(room);
   render();};
 Object.keys(WINS).forEach(room=>{const prev=HEXTRA[room];HEXTRA[room]=()=>{const [x,y,w,h]=WINS[room];return (prev?prev():'')+'<button class="h-hot" data-act="hCur" data-room="'+room+'" aria-label="الستارة" style="'+hbox(x-20,y-24,w+40,h+30)+';z-index:2"></button>';};});
 /* ---- تحديث تلقائي: لما ينزل إصدار جديد على الموقع، التطبيق بيحدّث حاله ---- */
-const KANZ_V='1797705710';
+const KANZ_V='1797705790';
 (function(){
   let busy=false,last=0;
   function check(){
@@ -6517,6 +6517,23 @@ const __rsMoon=renderSleep;
 renderSleep=function(){const h=__rsMoon.apply(this,arguments);
   const m=typeof moonSVG==='function'?moonSVG(50,50,30,'#1E1B4B'):'';
   return h.replace('<div class="sleep-moon">'+X.special.moon+'</div>','<div class="sleep-moon">'+(m?'<svg viewBox="0 0 100 100" style="overflow:visible">'+m+'</svg>':'')+'</div>');};
+/* نضّارة الشمس بتقعد على العيون بالزبط، حسب مكان عيون كل شخصية */
+const EYEPOS={};
+function eyePos(id){if(id in EYEPOS)return EYEPOS[id];const c=CHARS.find(x=>x.id===id);let r=null;
+  try{const s=(c&&c.m&&c.m.happy)||'';const m=s.match(/<g class="blink"><ellipse cx="([\d.]+)" cy="([\d.]+)"[^>]*><\/ellipse><ellipse cx="([\d.]+)"/);if(m)r=[+m[1],+m[3],+m[2]];}catch(e){}
+  return EYEPOS[id]=r;}
+function glassesSVG(e){const[l,r,y]=e,w=Math.max(7.5,(r-l)*.42),h=w*.78;
+  return '<g class="glasses"><rect x="'+(l-w).toFixed(1)+'" y="'+(y-h).toFixed(1)+'" width="'+(2*w).toFixed(1)+'" height="'+(2*h).toFixed(1)+'" rx="'+(h*.9).toFixed(1)+'" fill="#1F2937"/><rect x="'+(r-w).toFixed(1)+'" y="'+(y-h).toFixed(1)+'" width="'+(2*w).toFixed(1)+'" height="'+(2*h).toFixed(1)+'" rx="'+(h*.9).toFixed(1)+'" fill="#1F2937"/>'+
+    '<path d="M'+(l+w).toFixed(1)+' '+(y-h*.35).toFixed(1)+'Q'+((l+r)/2).toFixed(1)+' '+(y-h*.9).toFixed(1)+' '+(r-w).toFixed(1)+' '+(y-h*.35).toFixed(1)+'" stroke="#1F2937" stroke-width="2.2" fill="none"/>'+
+    '<path d="M'+(l-w*.55).toFixed(1)+' '+(y-h*.45).toFixed(1)+'l'+(w*.5).toFixed(1)+' -'+(h*.3).toFixed(1)+'M'+(r-w*.55).toFixed(1)+' '+(y-h*.45).toFixed(1)+'l'+(w*.5).toFixed(1)+' -'+(h*.3).toFixed(1)+'" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round"/></g>';}
+const __csGl=charSvg;
+charSvg=function(id,s,acc,mood,form){
+  const eff=acc!==undefined?acc:((typeof S!=='undefined'&&S&&id===S.character)?S.acc:'');
+  if(eff!=='sz_sun'||mood==='sleep'||mood==='laugh'||id==='phoenix')return __csGl.call(this,id,s,eff==='sz_sun'&&(mood==='sleep'||mood==='laugh')?'':acc,mood,form);
+  const e=eyePos(id);if(!e)return __csGl.call(this,id,s,acc,mood,form);
+  const out=__csGl.call(this,id,s,'',mood,form);const i=out.lastIndexOf('</svg>');
+  return out.slice(0,i)+glassesSVG(e)+out.slice(i);
+};
 
 ;load();
 
